@@ -192,7 +192,8 @@ enum ruGender monsterGender(const creature *monst) {
     if (!canSeeMonster(monst) && !rogue.playbackOmniscience) {
         return RU_NEUT; // "что-то"
     }
-    return ruNounGender(hallucinatedName(monst) ? hallucinatedName(monst) : monst->info.monsterName);
+    const enum ruGender gender = ruNounGender(hallucinatedName(monst) ? hallucinatedName(monst) : monst->info.monsterName);
+    return gender == RU_PLURAL ? RU_MASC : gender; // pronoun tables have no plural column
 }
 
 // ---- Items: nouns with plural forms, adjective agreement, numerals ----
@@ -257,6 +258,73 @@ static const ruItemNoun itemNouns[] = {
               {"лозы", "лоз", "лозам", "лозы", "лозами", "лозах"}},
     {RU_MASC, {"заряд", "заряда", "заряду", "заряд", "зарядом", "заряде"},
               {"заряды", "зарядов", "зарядам", "заряды", "зарядами", "зарядах"}},
+    // terrain (tileCatalog descriptions); the prepositional slot holds the locative ("на полу", "на мосту")
+    {RU_FEM,     {"пустота", "пустоты", "пустоте", "пустоту", "пустотой", "пустоте"}},
+    {RU_FEM,     {"стена", "стены", "стене", "стену", "стеной", "стене"}},
+    {RU_FEM,     {"земля", "земли", "земле", "землю", "землёй", "земле"}},
+    {RU_MASC,    {"ковёр", "ковра", "ковру", "ковёр", "ковром", "ковре"}},
+    {RU_MASC,    {"пол", "пола", "полу", "пол", "полом", "полу"}},
+    {RU_FEM,     {"дверь", "двери", "двери", "дверь", "дверью", "двери"}},
+    {RU_FEM,     {"лестница", "лестницы", "лестнице", "лестницу", "лестницей", "лестнице"}},
+    {RU_MASC,    {"выход", "выхода", "выходу", "выход", "выходом", "выходе"}},
+    {RU_MASC,    {"портал", "портала", "порталу", "портал", "порталом", "портале"}},
+    {RU_MASC,    {"факел", "факела", "факелу", "факел", "факелом", "факеле"}},
+    {RU_MASC,    {"нарост", "нароста", "наросту", "нарост", "наростом", "наросте"}},
+    {RU_FEM,     {"решётка", "решётки", "решётке", "решётку", "решёткой", "решётке"}},
+    {RU_FEM,     {"баррикада", "баррикады", "баррикаде", "баррикаду", "баррикадой", "баррикаде"}},
+    {RU_MASC,    {"рычаг", "рычага", "рычагу", "рычаг", "рычагом", "рычаге"}},
+    {RU_FEM,     {"статуя", "статуи", "статуе", "статую", "статуей", "статуе"}},
+    {RU_FEM,     {"арка", "арки", "арке", "арку", "аркой", "арке"}},
+    {RU_MASC,    {"алтарь", "алтаря", "алтарю", "алтарь", "алтарём", "алтаре"}},
+    {RU_FEM,     {"клетка", "клетки", "клетке", "клетку", "клеткой", "клетке"}},
+    {RU_MASC,    {"постамент", "постамента", "постаменту", "постамент", "постаментом", "постаменте"}},
+    {RU_MASC,    {"гроб", "гроба", "гробу", "гроб", "гробом", "гробу"}},
+    {RU_FEM,     {"ловушка", "ловушки", "ловушке", "ловушку", "ловушкой", "ловушке"}},
+    {RU_FEM,     {"дыра", "дыры", "дыре", "дыру", "дырой", "дыре"}},
+    {RU_FEM,     {"отдушина", "отдушины", "отдушине", "отдушину", "отдушиной", "отдушине"}},
+    {RU_FEM,     {"плита", "плиты", "плите", "плиту", "плитой", "плите"}},
+    {RU_MASC,    {"знак", "знака", "знаку", "знак", "знаком", "знаке"}},
+    {RU_MASC,    {"сосуд", "сосуда", "сосуду", "сосуд", "сосудом", "сосуде"}},
+    {RU_FEM,     {"вода", "воды", "воде", "воду", "водой", "воде"}},
+    {RU_NEUT,    {"болото", "болота", "болоту", "болото", "болотом", "болоте"}},
+    {RU_FEM,     {"пропасть", "пропасти", "пропасти", "пропасть", "пропастью", "пропасти"}},
+    {RU_MASC,    {"край", "края", "краю", "край", "краем", "краю"}},
+    {RU_FEM,     {"лава", "лавы", "лаве", "лаву", "лавой", "лаве"}},
+    {RU_NEUT,    {"пятно", "пятна", "пятну", "пятно", "пятном", "пятне"}},
+    {RU_FEM,     {"тень", "тени", "тени", "тень", "тенью", "тени"}},
+    {RU_FEM,     {"сера", "серы", "сере", "серу", "серой", "сере"}},
+    {RU_MASC,    {"мост", "моста", "мосту", "мост", "мостом", "мосту"}},
+    {RU_FEM,     {"поросль", "поросли", "поросли", "поросль", "порослью", "поросли"}},
+    {RU_MASC,    {"лишайник", "лишайника", "лишайнику", "лишайник", "лишайником", "лишайнике"}},
+    {RU_NEUT,    {"сено", "сена", "сену", "сено", "сеном", "сене"}},
+    {RU_FEM,     {"лужа", "лужи", "луже", "лужу", "лужей", "луже"}},
+    {RU_MASC,    {"помёт", "помёта", "помёту", "помёт", "помётом", "помёте"}},
+    {RU_FEM,     {"кучка", "кучки", "кучке", "кучку", "кучкой", "кучке"}},
+    {RU_FEM,     {"груда", "груды", "груде", "груду", "грудой", "груде"}},
+    {RU_NEUT,    {"стекло", "стекла", "стеклу", "стекло", "стеклом", "стекле"}},
+    {RU_MASC,    {"налёт", "налёта", "налёту", "налёт", "налётом", "налёте"}},
+    {RU_PLURAL,  {"угли", "углей", "углям", "угли", "углями", "углях"}},
+    {RU_FEM,     {"сеть", "сети", "сети", "сеть", "сетью", "сети"}},
+    {RU_PLURAL,  {"заросли", "зарослей", "зарослям", "заросли", "зарослями", "зарослях"}},
+    {RU_MASC,    {"лес", "леса", "лесу", "лес", "лесом", "лесу"}},
+    {RU_MASC,    {"кристалл", "кристалла", "кристаллу", "кристалл", "кристаллом", "кристалле"}},
+    {RU_PLURAL,  {"кандалы", "кандалов", "кандалам", "кандалы", "кандалами", "кандалах"}},
+    {RU_MASC,    {"свет", "света", "свету", "свет", "светом", "свете"}},
+    {RU_NEUT,    {"сияние", "сияния", "сиянию", "сияние", "сиянием", "сиянии"}},
+    {RU_PLURAL,  {"клубы", "клубов", "клубам", "клубы", "клубами", "клубах"}},
+    {RU_NEUT,    {"облако", "облака", "облаку", "облако", "облаком", "облаке"}},
+    {RU_MASC,    {"взрыв", "взрыва", "взрыву", "взрыв", "взрывом", "взрыве"}},
+    {RU_FEM,     {"вспышка", "вспышки", "вспышке", "вспышку", "вспышкой", "вспышке"}},
+    {RU_MASC,    {"стебель", "стебля", "стеблю", "стебель", "стеблем", "стебле"}},
+    {RU_MASC,    {"стручок", "стручка", "стручку", "стручок", "стручком", "стручке"}},
+    {RU_FEM,     {"подстилка", "подстилки", "подстилке", "подстилку", "подстилкой", "подстилке"}},
+    {RU_PLURAL,  {"лозы", "лоз", "лозам", "лозы", "лозами", "лозах"}},
+    {RU_MASC,    {"пучок", "пучка", "пучку", "пучок", "пучком", "пучке"}},
+    {RU_PLURAL,  {"трубы", "труб", "трубам", "трубы", "трубами", "трубах"}},
+    {RU_FEM,     {"яма", "ямы", "яме", "яму", "ямой", "яме"}},
+    {RU_MASC,    {"шар", "шара", "шару", "шар", "шаром", "шаре"}},
+    {RU_FEM,     {"жаровня", "жаровни", "жаровне", "жаровню", "жаровней", "жаровне"}},
+    {RU_MASC,    {"занавес", "занавеса", "занавесу", "занавес", "занавесом", "занавесе"}},
     {RU_MASC, {"предмет", "предмета", "предмету", "предмет", "предметом", "предмете"},
               {"предметы", "предметов", "предметам", "предметы", "предметами", "предметах"}},
     // weapons
@@ -323,21 +391,30 @@ static boolean endsWith2(const char *word, size_t len, const char *ending) {
 }
 
 static boolean isAdjective(const char *word, size_t len) {
-    static const char *const endings[] = {"ый", "ий", "ой", "ая", "яя", "ое", "ее"};
-    for (int i = 0; i < 7; i++) {
+    static const char *const endings[] = {"ый", "ий", "ой", "ая", "яя", "ое", "ее", "ые", "ие"};
+    if (len > 4 && endsWith2(word, len, "ся")) {
+        return isAdjective(word, len - 2); // participle: "светящийся"
+    }
+    for (int i = 0; i < 9; i++) {
         if (endsWith2(word, len, endings[i])) return true;
     }
     return false;
 }
 
-// Declines an adjective given in any nominative singular form ("красный", "боевая", "синее").
+// Declines an adjective given in any nominative form ("красный", "боевая", "синее", "колючие", "светящийся").
 static void ruAdjective(char *out, const char *word, size_t len, enum ruGender gender, boolean plural, enum ruCase c) {
+    if (len > 4 && endsWith2(word, len, "ся")) {
+        ruAdjective(out, word, len - 2, gender, plural, c);
+        strcat(out, "ся");
+        return;
+    }
     const char last = word[len - 3];
     const boolean velar = (strchr("гкх", last) != NULL);
     const boolean sib = (strchr("жшчщ", last) != NULL);
     boolean stressed = false;
     enum ruAdjType type;
-    if (endsWith2(word, len, "яя") || ((endsWith2(word, len, "ий") || endsWith2(word, len, "ее")) && !velar && !sib)) {
+    if (endsWith2(word, len, "яя")
+        || ((endsWith2(word, len, "ий") || endsWith2(word, len, "ее") || endsWith2(word, len, "ие")) && !velar && !sib)) {
         type = ADJ_SOFT;
     } else if (velar) {
         type = ADJ_VELAR;
@@ -348,7 +425,7 @@ static void ruAdjective(char *out, const char *word, size_t len, enum ruGender g
         type = ADJ_HARD;
         stressed = endsWith2(word, len, "ой");
     }
-    const int column = plural ? 3 : (int) gender;
+    const int column = (plural || gender == RU_PLURAL) ? 3 : (int) gender;
     const char *ending = adjEndings[type][column][c];
     if (stressed && column == RU_MASC && (c == RU_NOM || c == RU_ACC)) {
         ending = "ой";
@@ -420,7 +497,7 @@ void ruPhrase(char *out, const char *adjPrefix, const char *adj, const char *adj
         p = end + 1;
     }
     if (noun) {
-        strcat(out, (f->nounPlural ? noun->pl : noun->sg)[f->nounCase]);
+        strcat(out, (f->nounPlural && noun->pl[0] ? noun->pl : noun->sg)[f->nounCase]);
     } else {
         strncat(out, head, headLen);
     }
@@ -451,6 +528,27 @@ void ruPhraseCase(char *out, const char *phrase, enum ruCase c) {
     ruForms f;
     ruCountForms(1, false, c, &f);
     ruPhrase(out, "", NULL, "", phrase, &f);
+}
+
+// "<prep> <phrase in case c>", with "во" before "в + consonant" ("во вспышке огня").
+void ruPrepPhrase(char *out, const char *prep, const char *phrase, enum ruCase c) {
+    char declined[COLS * 3];
+    ruPhraseCase(declined, phrase, c);
+    const boolean vo = !strcmp(prep, "в") && (declined[0] == 'в' || declined[0] == 'В')
+        && declined[1] && !strchr("аеёиоуыэюяАЕЁИОУЫЭЮЯ", declined[1]);
+    sprintf(out, "%s%s %s", prep, vo ? "о" : "", declined);
+}
+
+// "в" or "на" for being at a terrain: tiles you stand in, and hollow places, take "в".
+const char *ruTerrainPrep(const char *description, boolean standsIn) {
+    static const char *const hollow[] = {"тень", "пустота", "яма", "заросли", "лес"};
+    if (standsIn) {
+        return "в";
+    }
+    for (int i = 0; i < 5; i++) {
+        if (strstr(description, hollow[i])) return "в";
+    }
+    return "на";
 }
 
 const char *ruPluralWord(int n, const char *one, const char *few, const char *many) {

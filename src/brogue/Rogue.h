@@ -2192,7 +2192,7 @@ typedef struct creatureType {
 
 // Russian grammar (Russian.c)
 enum ruCase { RU_NOM, RU_GEN, RU_DAT, RU_ACC, RU_INS, RU_PRE, RU_CASES };
-enum ruGender { RU_MASC, RU_FEM, RU_NEUT };
+enum ruGender { RU_MASC, RU_FEM, RU_NEUT, RU_PLURAL }; // RU_PLURAL: nouns with no singular ("заросли")
 typedef struct ruForms { // the forms a counted noun phrase takes: "3 красных зелья"
     enum ruCase nounCase, adjCase;
     boolean nounPlural, adjPlural;
@@ -2986,7 +2986,7 @@ extern "C" {
     short printMonsterInfo(const creature *monst, short y, boolean dim, boolean highlight);
     enum displayGlyph getItemCategoryGlyph(const enum itemCategory theCategory);
     enum itemCategory getHallucinatedItemCategory(void);
-    void describedItemName(const item *theItem, char *description, int maxLength);
+    void describedItemName(const item *theItem, char *description, int maxLength, enum ruCase c);
     void describeHallucinatedItem(char *buf);
     short printItemInfo(const item *theItem, short y, boolean dim, boolean highlight);
     short printTerrainInfo(short x, short y, short py, const char *description, boolean dim, boolean highlight);
@@ -3264,6 +3264,9 @@ extern "C" {
     const char *ruPluralWord(int n, const char *one, const char *few, const char *many);
     const char *ruOwnForm(enum ruGender gender, boolean plural, enum ruCase c);
     void ruPhraseCase(char *out, const char *phrase, enum ruCase c);
+    void ruPrepPhrase(char *out, const char *prep, const char *phrase, enum ruCase c);
+    const char *ruTerrainPrep(const char *description, boolean standsIn);
+    void tileLocative(char *out, short x, short y, boolean along);
     boolean monsterIsInClass(const creature *monst, const short monsterClass);
     boolean chooseTarget(pos *returnLoc, short maxDistance, enum autoTargetMode targetingMode, const item *theItem);
     fixpt strengthModifier(const item *theItem);

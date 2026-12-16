@@ -530,7 +530,7 @@ static boolean forceWeaponHit(creature *defender, const item *theItem) {
         } else {
             otherMonster = NULL;
             strcpy(buf2, tileCatalog[pmap[defender->loc.x + newLoc.x - oldLoc.x][defender->loc.y + newLoc.y - oldLoc.y].layers[highestPriorityLayer(defender->loc.x + newLoc.x - oldLoc.x, defender->loc.y + newLoc.y - oldLoc.y, true)]].description);
-            strcpy(buf2Acc, buf2); // shortcut: terrain is not declined yet, upgrade with the terrain translation
+            ruPhraseCase(buf2Acc, buf2, RU_ACC);
         }
 
         forceDamage = distanceBetween(oldLoc, defender->loc);

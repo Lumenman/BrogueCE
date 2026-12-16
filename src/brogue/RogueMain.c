@@ -903,8 +903,8 @@ void startLevel(short oldLevelNumber, short stairDirection) {
         char msg[COLS * 3], itemDescription[COLS * 3] = "";
         
         // the message pane wraps so we don't need to limit the description
-        describedItemName(theItem, itemDescription, COLS * 3);
-        sprintf(msg, "Below you lies %s.", itemDescription);
+        describedItemName(theItem, itemDescription, COLS * 3, RU_NOM);
+        sprintf(msg, "Под тобой %s %s.", ruPluralWord(theItem->quantity, "лежит", "лежат", "лежат"), itemDescription);
         messageWithColor(msg, &itemMessageColor, 0);
     }
 

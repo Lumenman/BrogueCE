@@ -58,7 +58,7 @@ void updateFlavorText(void) {
             && rogue.armor->enchant2 == A_RESPIRATION
             && tileCatalog[pmapAt(player.loc)->layers[highestPriorityLayer(player.loc.x, player.loc.y, false)]].flags & T_RESPIRATION_IMMUNITIES) {
 
-            flavorMessage("A pocket of cool, clean air swirls around you.");
+            flavorMessage("Вокруг тебя закручивается облачко прохладного чистого воздуха.");
         } else if (player.status[STATUS_LEVITATING]) {
             describeLocation(buf, player.loc.x, player.loc.y);
             flavorMessage(buf);
@@ -182,24 +182,20 @@ void applyInstantTileEffectsToCreature(creature *monst) {
         && cellHasTerrainFlag((pos){ *x, *y }, T_LAVA_INSTA_DEATH)) {
 
         if (monst == &player) {
-            sprintf(buf, "you plunge into %s!",
-                    tileCatalog[pmap[*x][*y].layers[layerWithFlag(*x, *y, T_LAVA_INSTA_DEATH)]].description);
+            const char *lava = tileCatalog[pmap[*x][*y].layers[layerWithFlag(*x, *y, T_LAVA_INSTA_DEATH)]].description;
+            ruPrepPhrase(buf2, "в", lava, RU_ACC);
+            sprintf(buf, "ты падаешь %s!", buf2);
             message(buf, REQUIRE_ACKNOWLEDGMENT);
-            sprintf(buf, "Killed by %s",
-                    tileCatalog[pmap[*x][*y].layers[layerWithFlag(*x, *y, T_LAVA_INSTA_DEATH)]].description);
+            ruPrepPhrase(buf2, "в", lava, RU_PRE);
+            sprintf(buf, "Сгорел %s", buf2);
             gameOver(buf, true);
             return;
         } else { // it's a monster
             if (canSeeMonster(monst)) {
                 monsterName(buf, monst, true, RU_NOM);
                 s = tileCatalog[pmap[*x][*y].layers[layerWithFlag(*x, *y, T_LAVA_INSTA_DEATH)]].description;
-                // Skip over articles
-                if (strncmp(s, "a ", 2) == 0) {
-                    s += 2;
-                } else if (strncmp(s, "an ", 3) == 0) {
-                    s += 3;
-                }
-                sprintf(buf2, "%s мгновенно сгорает в %s!", buf, s);
+                ruPrepPhrase(buf3, "в", s, RU_PRE);
+                sprintf(buf2, "%s мгновенно сгорает %s!", buf, buf3);
                 messageWithColor(buf2, messageColorFromVictim(monst), 0);
             }
             killCreature(monst, false);
@@ -296,15 +292,15 @@ void applyInstantTileEffectsToCreature(creature *monst) {
         if (monst == &player) {
             if (!rogue.automationActive) {
                 // Don't interrupt exploration with this message.
-                sprintf(buf2, "you are stuck fast in %s!",
-                        tileCatalog[pmap[*x][*y].layers[layerWithFlag(*x, *y, T_ENTANGLES)]].description);
+                ruPrepPhrase(buf3, "в", tileCatalog[pmap[*x][*y].layers[layerWithFlag(*x, *y, T_ENTANGLES)]].description, RU_PRE);
+                sprintf(buf2, "ты накрепко застреваешь %s!", buf3);
                 message(buf2, 0);
             }
         } else if (canDirectlySeeMonster(monst)) { // it's a monster
             if (!rogue.automationActive) {
                 monsterName(buf, monst, true, RU_NOM);
-                sprintf(buf2, "%s накрепко застревает в %s!", buf,
-                        tileCatalog[pmap[*x][*y].layers[layerWithFlag(*x, *y, T_ENTANGLES)]].description);
+                ruPrepPhrase(buf3, "в", tileCatalog[pmap[*x][*y].layers[layerWithFlag(*x, *y, T_ENTANGLES)]].description, RU_PRE);
+                sprintf(buf2, "%s накрепко застревает %s!", buf, buf3);
                 message(buf2, 0);
             }
         }
@@ -332,8 +328,8 @@ void applyInstantTileEffectsToCreature(creature *monst) {
                 autoIdentify(rogue.armor);
             } else if (inflictDamage(NULL, &player, damage, &yellow, false)) {
                 killCreature(&player, false);
-                strcpy(buf2, tileCatalog[pmap[*x][*y].layers[layerWithFlag(*x, *y, T_CAUSES_EXPLOSIVE_DAMAGE)]].description);
-                sprintf(buf, "Killed by %s", buf2);
+                ruPrepPhrase(buf2, "в", tileCatalog[pmap[*x][*y].layers[layerWithFlag(*x, *y, T_CAUSES_EXPLOSIVE_DAMAGE)]].description, RU_PRE);
+                sprintf(buf, "Погиб %s", buf2);
                 gameOver(buf, true);
                 return;
             }
@@ -348,12 +344,16 @@ void applyInstantTileEffectsToCreature(creature *monst) {
             monsterName(buf, monst, true, RU_NOM);
 
             // Get explosive layer before damage in case a death DF replaces the explosion
-            strcpy(buf3, tileCatalog[pmap[*x][*y].layers[layerWithFlag(*x, *y, T_CAUSES_EXPLOSIVE_DAMAGE)]].description);
+            const char *blast = tileCatalog[pmap[*x][*y].layers[layerWithFlag(*x, *y, T_CAUSES_EXPLOSIVE_DAMAGE)]].description;
             if (inflictDamage(NULL, monst, damage, &yellow, false)) {
                 // if killed
-                sprintf(buf2, "%s %s %s.", buf,
-                        (monst->info.flags & MONST_INANIMATE) ? "разрушается от" : "погибает в",
-                        buf3);
+                if (monst->info.flags & MONST_INANIMATE) {
+                    ruPrepPhrase(buf3, "от", blast, RU_GEN);
+                    sprintf(buf2, "%s разрушается %s.", buf, buf3);
+                } else {
+                    ruPrepPhrase(buf3, "в", blast, RU_PRE);
+                    sprintf(buf2, "%s погибает %s.", buf, buf3);
+                }
                 messageWithColor(buf2, messageColorFromVictim(monst), 0);
                 killCreature(monst, false);
                 refreshDungeonCell((pos){ *x, *y });
@@ -361,8 +361,7 @@ void applyInstantTileEffectsToCreature(creature *monst) {
             } else {
                 // if survived
                 monsterName(buf, monst, true, RU_ACC);
-                sprintf(buf2, "%s охватывает %s.",
-                        tileCatalog[pmap[*x][*y].layers[layerWithFlag(*x, *y, T_CAUSES_EXPLOSIVE_DAMAGE)]].description, buf);
+                sprintf(buf2, "%s охватывает %s.", blast, buf);
                 messageWithColor(buf2, messageColorFromVictim(monst), 0);
             }
         }
@@ -535,7 +534,9 @@ static void applyGradualTileEffectsToCreature(creature *monst, short ticks) {
                 messageWithColor(tileCatalog[pmap[x][y].layers[layer]].flavorText, &badMessageColor, 0);
                 if (inflictDamage(NULL, &player, damage, tileCatalog[pmap[x][y].layers[layer]].backColor, true)) {
                     killCreature(&player, false);
-                    sprintf(buf, "Killed by %s", tileCatalog[pmap[x][y].layers[layer]].description);
+                    char where[COLS * 2];
+                    ruPrepPhrase(where, "в", tileCatalog[pmap[x][y].layers[layer]].description, RU_PRE);
+                    sprintf(buf, "Погиб %s", where);
                     gameOver(buf, true);
                     return;
                 }

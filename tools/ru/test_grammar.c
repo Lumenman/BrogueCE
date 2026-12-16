@@ -20,7 +20,34 @@ static void check(const char *adj, const char *phrase, int quantity, boolean num
     }
 }
 
+static void checkPrep(const char *prep, const char *phrase, enum ruCase c, const char *expected) {
+    char out[200];
+    ruPrepPhrase(out, prep, phrase, c);
+    if (strcmp(out, expected) != 0) {
+        printf("FAIL: %s %s case %d -> \"%s\", expected \"%s\"\n", prep, phrase, c, out, expected);
+        failures++;
+    }
+}
+
 int main(void) {
+    checkPrep("на", "земля", RU_PRE, "на земле");
+    checkPrep("на", "мраморный пол", RU_PRE, "на мраморном полу");
+    checkPrep("по", "шаткий верёвочный мост", RU_DAT, "по шаткому верёвочному мосту");
+    checkPrep("в", "вспышка огня", RU_PRE, "во вспышке огня");
+    checkPrep("в", "густые заросли", RU_PRE, "в густых зарослях");
+    checkPrep("над", "железные кандалы", RU_INS, "над железными кандалами");
+    checkPrep("в", "клубящееся пламя", RU_PRE, "в клубящемся пламени");
+    checkPrep("от", "светящийся знак", RU_GEN, "от светящегося знака");
+    checkPrep("в", "плещущаяся вода", RU_ACC, "в плещущуюся воду");
+    checkPrep("над", "тлеющие угли", RU_INS, "над тлеющими углями");
+    checkPrep("в", "лужа зелёной крови", RU_PRE, "в луже зелёной крови");
+    checkPrep("над", "лестница вниз", RU_INS, "над лестницей вниз");
+    checkPrep("из", "магический знак", RU_GEN, "из магического знака");
+    checkPrep("в", "пустой гроб", RU_PRE, "в пустом гробу");
+    if (strcmp(ruTerrainPrep("густая тень", false), "в") || strcmp(ruTerrainPrep("земля", false), "на")) {
+        printf("FAIL: terrain preposition\n");
+        failures++;
+    }
     check("красный", "зелье", 1, true, RU_NOM, "красное зелье");
     check("красный", "зелье", 3, true, RU_NOM, "красных зелья");
     check("красный", "зелье", 5, true, RU_ACC, "красных зелий");

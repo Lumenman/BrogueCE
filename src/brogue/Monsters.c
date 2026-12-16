@@ -4511,10 +4511,11 @@ void monsterDetails(char buf[], const creature *monst) {
     if (!(monst->info.flags & MONST_ATTACKABLE_THRU_WALLS)
         && cellHasTerrainFlag(monst->loc, T_OBSTRUCTS_PASSABILITY)) {
         // If the monster is trapped in impassible terrain, explain as much.
-        sprintf(newText, "%s is trapped %s %s.\n     ",
-                capMonstName,
-                (tileCatalog[pmapAt(monst->loc)->layers[layerWithFlag(monst->loc.x, monst->loc.y, T_OBSTRUCTS_PASSABILITY)]].mechFlags & TM_STAND_IN_TILE) ? "in" : "on",
-                tileCatalog[pmapAt(monst->loc)->layers[layerWithFlag(monst->loc.x, monst->loc.y, T_OBSTRUCTS_PASSABILITY)]].description);
+        const floorTileType *trap = &tileCatalog[pmapAt(monst->loc)->layers[layerWithFlag(monst->loc.x, monst->loc.y, T_OBSTRUCTS_PASSABILITY)]];
+        char where[COLS * 2];
+        ruPrepPhrase(where, ruTerrainPrep(trap->description, (trap->mechFlags & TM_STAND_IN_TILE) != 0), trap->description, RU_PRE);
+        sprintf(newText, "%s застрял$a %s.\n     ", capMonstName, where);
+        resolvePronounEscapes(newText, monst);
         strcat(buf, newText);
     }
 

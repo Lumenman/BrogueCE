@@ -1493,10 +1493,10 @@ enum ruGender itemGender(const item *theItem) {
 }
 
 const char *itemEnding(const item *theItem, const char *masc, const char *fem, const char *neut, const char *plural) {
-    if (theItem->quantity > 1) {
+    const enum ruGender gender = itemGender(theItem);
+    if (theItem->quantity > 1 || gender == RU_PLURAL) {
         return plural;
     }
-    const enum ruGender gender = itemGender(theItem);
     return gender == RU_MASC ? masc : gender == RU_FEM ? fem : neut;
 }
 
@@ -5069,7 +5069,8 @@ static boolean zapInner(pos originLoc, pos targetLoc, bolt *theBolt, boolean hid
                     || (theBolt->boltEffect == BE_TUNNELING && (pmap[x2][y2].flags & IMPREGNABLE)))
                 && i < MAX_BOLT_LENGTH - max(DCOLS, DROWS)) {
 
-                sprintf(buf, "заряд отражается от %s", tileText(x2, y2)); // shortcut: terrain name is still English
+                ruPrepPhrase(boltName, "от", tileText(x2, y2), RU_GEN);
+                sprintf(buf, "заряд отражается %s", boltName); // boltName is free here: it is rebuilt before each use
                 if (projectileReflects(shootingMonst, NULL)) {
                     // If it scores another reflection roll, reflect at caster, unless it's already reflected.
                     numCells = reflectBolt(originLoc.x, originLoc.y, listOfCoordinates, i, !alreadyReflected);
@@ -6232,11 +6233,12 @@ static void throwItem(item *theItem, creature *thrower, pos targetLoc, short max
             //  applyInstantTileEffectsToCreature(monst);
             //}
         } else {
-            // shortcut: the terrain the liquid splashes on is left out until terrain names are translated.
             ruForms liquidForms;
+            char where[COLS * 2];
             ruCountForms(1, false, RU_NOM, &liquidForms);
             ruPhrase(buf2, "", potionTable[theItem->kind].flavor, "", "жидкость", &liquidForms);
-            sprintf(buf, "колба разбивается, и %s безвредно растекается.", buf2);
+            tileLocative(where, x, y, true);
+            sprintf(buf, "колба разбивается, и %s безвредно растекается %s.", buf2, where);
             message(buf, 0);
             // hallucination is the only malevolent potion that splashes harmlessly when thrown
             if (theItem->kind == POTION_HALLUCINATION) {

@@ -108,6 +108,17 @@ const char *tileText(short x, short y) {
     return tileCatalog[pmap[x][y].layers[highestPriorityLayer(x, y, false)]].description;
 }
 
+// "на земле", "в мелкой воде"; along: "по земле" (moving across a surface).
+void tileLocative(char *out, short x, short y, boolean along) {
+    const floorTileType *tile = &tileCatalog[pmap[x][y].layers[highestPriorityLayer(x, y, false)]];
+    const char *prep = ruTerrainPrep(tile->description, (tile->mechFlags & TM_STAND_IN_TILE) != 0);
+    if (along && !strcmp(prep, "на")) {
+        ruPrepPhrase(out, "по", tile->description, RU_DAT);
+    } else {
+        ruPrepPhrase(out, prep, tile->description, RU_PRE);
+    }
+}
+
 void describedItemBasedOnParameters(short theCategory, short theKind, short theQuantity, short theOriginDepth, char *buf) {
     item *tempItem = initializeItem();
     tempItem->category = theCategory;
@@ -127,14 +138,16 @@ void describedItemBasedOnParameters(short theCategory, short theKind, short theQ
 /// @param theItem The item
 /// @param buf The item description
 /// @param maxLength The maximum length of the description
-void describedItemName(const item *theItem, char *description, int maxLength) {
+void describedItemName(const item *theItem, char *description, int maxLength, enum ruCase c) {
     if (rogue.playbackOmniscience || (!player.status[STATUS_HALLUCINATING])) {
-        itemName(theItem, description, true, true, NULL);
+        itemNameCase(theItem, description, true, true, NULL, c);
         if (strlen(description) > maxLength) {
-            itemName(theItem, description, false, true, NULL);
+            itemNameCase(theItem, description, false, true, NULL, c);
         }
     } else {
-        describeHallucinatedItem(description);
+        char name[COLS * 3];
+        describeHallucinatedItem(name);
+        ruPhraseCase(description, name, c);
     }
 }
 
@@ -149,10 +162,12 @@ void describeLocation(char buf[DCOLS], short x, short y) {
 
     char subject[COLS * 3] = "";
     char verb[COLS * 3] = "";
-    char preposition[COLS * 3] = "";
+    const char *preposition = "";
+    enum ruCase objectCase = RU_PRE;
     char object[COLS * 3] = "";
     char itemLocation[COLS * 3] = "";
     char adjective[COLS * 3] = "";
+    char phrase[COLS * 3] = "";
 
     assureCosmeticRNG;
 
@@ -160,7 +175,8 @@ void describeLocation(char buf[DCOLS], short x, short y) {
     // describe the player's location when there is no item there
     if ((x == player.loc.x) && (y == player.loc.y) && !theItem) {
         if (player.status[STATUS_LEVITATING]) {
-            sprintf(buf, "you are hovering above %s.", tileText(x, y));
+            ruPrepPhrase(object, "над", tileText(x, y), RU_INS);
+            sprintf(buf, "ты паришь %s.", object);
         } else {
             strcpy(buf, tileFlavor(x, y));
         }
@@ -195,16 +211,16 @@ void describeLocation(char buf[DCOLS], short x, short y) {
     if (magicItem && !(pmap[x][y].flags & DISCOVERED)) {
         switch (itemMagicPolarity(magicItem)) {
             case 1:
-                strcpy(object, magicItem->category == AMULET ? "the Amulet of Yendor" : "benevolent magic");
+                strcpy(object, magicItem->category == AMULET ? "Амулета Йендора" : "доброй магии");
                 break;
             case -1:
-                strcpy(object, "malevolent magic");
+                strcpy(object, "злой магии");
                 break;
             default:
-                strcpy(object, "mysterious magic");
+                strcpy(object, "загадочной магии");
                 break;
         }
-        sprintf(buf, "you can detect the aura of %s here.", object);
+        sprintf(buf, "ты ощущаешь здесь ауру %s.", object);
         restoreRNG;
         return;
     }
@@ -216,24 +232,23 @@ void describeLocation(char buf[DCOLS], short x, short y) {
         && monsterRevealed(monst)) {
 
         strcpy(adjective, (((!player.status[STATUS_HALLUCINATING] || rogue.playbackOmniscience) && !monst->info.isLarge)
-                           || (player.status[STATUS_HALLUCINATING] && !rogue.playbackOmniscience && rand_range(0, 1)) ? "small" : "large"));
+                           || (player.status[STATUS_HALLUCINATING] && !rogue.playbackOmniscience && rand_range(0, 1)) ? "слабое" : "сильное"));
         if (pmap[x][y].flags & DISCOVERED) {
-            strcpy(object, tileText(x, y));
             if (monst->bookkeepingFlags & MB_SUBMERGED) {
-                strcpy(preposition, "under ");
+                ruPrepPhrase(object, "под", tileText(x, y), RU_INS);
             } else if (monsterDormant) {
-                strcpy(preposition, "coming from within ");
+                ruPrepPhrase(phrase, "из", tileText(x, y), RU_GEN);
+                sprintf(object, "исходящее %s", phrase);
             } else if (standsInTerrain) {
-                strcpy(preposition, "in ");
+                ruPrepPhrase(object, "в", tileText(x, y), RU_PRE);
             } else {
-                strcpy(preposition, "over ");
+                ruPrepPhrase(object, "над", tileText(x, y), RU_INS);
             }
         } else {
-            strcpy(object, "here");
-            strcpy(preposition, "");
+            strcpy(object, "здесь");
         }
 
-        sprintf(buf, "you can sense a %s psychic emanation %s%s.", adjective, preposition, object);
+        sprintf(buf, "ты чувствуешь %s психическое излучение %s.", adjective, object);
         restoreRNG;
         return;
     }
@@ -255,11 +270,11 @@ void describeLocation(char buf[DCOLS], short x, short y) {
             } else {
                 strcpy(object, tileCatalog[pmap[x][y].rememberedTerrain].description);
             }
-            sprintf(buf, "you remember seeing %s here.", object);
+            sprintf(buf, "ты помнишь: здесь %s.", object);
             restoreRNG;
             return;
         } else if (pmap[x][y].flags & MAGIC_MAPPED) { // magic mapped
-            sprintf(buf, "you expect %s to be here.", tileCatalog[pmap[x][y].rememberedTerrain].description);
+            sprintf(buf, "судя по карте, здесь %s.", tileCatalog[pmap[x][y].rememberedTerrain].description);
             restoreRNG;
             return;
         }
@@ -270,11 +285,14 @@ void describeLocation(char buf[DCOLS], short x, short y) {
 
     if (monst) {
 
-        monsterName(subject, monst, true, RU_NOM); // shortcut: location description stays English until terrain is translated
-        strcpy(verb, monsterIsPlayer ? "are" : "is");
+        monsterName(subject, monst, true, RU_NOM);
+        // verbs come as "monster form|player form" pairs; "$a"/"$sya" agree with the monster's gender
+#define RU_VERB(m, p) strcpy(verb, monsterIsPlayer ? (p) : (m))
 
         if (pmap[x][y].layers[GAS] && monst->status[STATUS_INVISIBLE] && !monsterIsPlayer) { // phantoms in gas
-            sprintf(buf, "you can perceive the faint outline of %s in %s.", subject, tileCatalog[pmap[x][y].layers[GAS]].description);
+            monsterName(phrase, monst, true, RU_GEN);
+            ruPrepPhrase(object, "в", tileCatalog[pmap[x][y].layers[GAS]].description, RU_PRE);
+            sprintf(buf, "ты различаешь %s смутный силуэт %s.", object, phrase);
             restoreRNG;
             return;
         }
@@ -285,126 +303,115 @@ void describeLocation(char buf[DCOLS], short x, short y) {
                          && !(monst->bookkeepingFlags & (MB_SEIZED | MB_CAPTIVE)));
         if ((monst->info.flags & MONST_ATTACKABLE_THRU_WALLS)
             && cellHasTerrainFlag((pos){ x, y }, T_OBSTRUCTS_PASSABILITY)) {
-            strcat(verb, " embedded");
+            RU_VERB("сидит", "сидишь");
+            preposition = "в";
+            prepositionLocked = true;
         } else if (cellHasTerrainFlag((pos){ x, y }, T_OBSTRUCTS_PASSABILITY)) {
-            strcat(verb, " trapped");
+            RU_VERB("застрял$a", "застрял");
+            preposition = "в";
+            prepositionLocked = true;
             subjectMoving = false;
         } else if (monst->bookkeepingFlags & MB_CAPTIVE) {
-            strcat(verb, " shackled in place");
+            RU_VERB("сидит в цепях", "сидишь в цепях");
             subjectMoving = false;
         } else if (monst->status[STATUS_PARALYZED]) {
-            strcat(verb, " frozen in place");
+            RU_VERB("застыл$a", "застыл");
             subjectMoving = false;
         } else if (monst->status[STATUS_STUCK]) {
-            strcat(verb, " entangled");
+            RU_VERB("запутал$sya", "запутался");
             subjectMoving = false;
         } else if (monst->status[STATUS_LEVITATING]) {
-            strcat(verb, (monsterIsPlayer ? " hovering" : (subjectMoving ? " flying" : " hovering")));
-            strcpy(preposition, "over");
+            RU_VERB(subjectMoving ? "летит" : "парит", "паришь");
+            preposition = "над";
+            objectCase = RU_INS;
             prepositionLocked = true;
         } else if (monsterCanSubmergeNow(monst)) {
-            strcat(verb, (subjectMoving ? " gliding" : " drifting"));
+            RU_VERB(subjectMoving ? "скользит" : "дрейфует", subjectMoving ? "скользишь" : "дрейфуешь");
         } else if (cellHasTerrainFlag((pos){ x, y }, T_MOVES_ITEMS) && !(monst->info.flags & MONST_SUBMERGES)) {
-            strcat(verb, (subjectMoving ? " swimming" : " struggling"));
+            RU_VERB(subjectMoving ? "плывёт" : "барахтается", subjectMoving ? "плывёшь" : "барахтаешься");
         } else if (cellHasTerrainFlag((pos){ x, y }, T_AUTO_DESCENT)) {
-            strcat(verb, " suspended in mid-air");
-            strcpy(preposition, "over");
+            RU_VERB("висит в воздухе", "висишь в воздухе");
+            preposition = "над";
+            objectCase = RU_INS;
             prepositionLocked = true;
             subjectMoving = false;
         } else if (monst->status[STATUS_CONFUSED]) {
-            strcat(verb, " staggering");
+            RU_VERB("шатается", "шатаешься");
         } else if ((monst->info.flags & MONST_RESTRICTED_TO_LIQUID)
                    && !cellHasTMFlag(monst->loc, TM_ALLOWS_SUBMERGING)) {
-            strcat(verb, " lying");
+            RU_VERB("лежит", "лежишь");
             subjectMoving = false;
         } else if (monst->info.flags & MONST_IMMOBILE) {
-            strcat(verb, " resting");
+            RU_VERB("стоит", "стоишь");
         } else {
             switch (monst->creatureState) {
                 case MONSTER_SLEEPING:
-                    strcat(verb, " sleeping");
+                    RU_VERB("спит", "спишь");
                     subjectMoving = false;
                     break;
                 case MONSTER_WANDERING:
-                    strcat(verb, subjectMoving ? " wandering" : " standing");
+                    RU_VERB(subjectMoving ? "бродит" : "стоит", subjectMoving ? "бродишь" : "стоишь");
                     break;
                 case MONSTER_FLEEING:
-                    strcat(verb, subjectMoving ? " fleeing" : " standing");
+                    RU_VERB(subjectMoving ? "убегает" : "стоит", subjectMoving ? "убегаешь" : "стоишь");
                     break;
                 case MONSTER_TRACKING_SCENT:
-                    strcat(verb, subjectMoving ? " charging" : " standing");
+                    RU_VERB(subjectMoving ? "мчится" : "стоит", subjectMoving ? "мчишься" : "стоишь");
                     break;
                 case MONSTER_ALLY:
-                    strcat(verb, monsterIsPlayer ? " standing" : (subjectMoving ? " following you" : " standing"));
+                    RU_VERB(subjectMoving ? "следует за тобой" : "стоит", "стоишь");
                     break;
                 default:
-                    strcat(verb, " standing");
+                    RU_VERB("стоит", "стоишь");
                     break;
             }
         }
+#undef RU_VERB
         if (monst->status[STATUS_BURNING] && !(monst->info.flags & MONST_FIERY)) {
-            strcat(verb, ", burning,");
+            strcat(verb, " в огне");
         }
 
         if (theItem) {
-            if (verb[strlen(verb) - 1] != ' ') {
-                strcat(verb, " ");
-            }
-            strcpy(preposition, "over");
             if (monsterIsPlayer) {
-                strcat(itemLocation, standsInTerrain ? " in " : " on ");
-                strcat(itemLocation, tileText(x, y));
+                strcpy(itemLocation, " ");
+                tileLocative(itemLocation + 1, x, y, false);
             }
 
             // This call is only needed for the `strlen()` call just below here
-            sprintf(buf, "%s %s%s %s%s.", subject, verb, preposition, object, itemLocation);
-            describedItemName(theItem, object, DCOLS - strlen(buf));
-            // This `sprintf` call is similar to the one at the end of this function, but that one
-            // adds an extra space; to avoid the extra space in messages like "X is standing  over Y",
-            // we have to use a slightly different version here. A space is added to the end of the
-            // verb (if not already present) a few lines above here, so we shouldn't add a space
-            // after the verb in this `sprintf` call.
-            sprintf(buf, "%s %s%s %s%s.", subject, verb, preposition, object, itemLocation);
+            sprintf(buf, "%s %s над %s%s.", subject, verb, object, itemLocation);
+            describedItemName(theItem, object, DCOLS - strlen(buf), RU_INS);
+            sprintf(buf, "%s %s над %s%s.", subject, verb, object, itemLocation);
+            resolvePronounEscapes(buf, monst);
             restoreRNG;
             return;
+        }
+        if (prepositionLocked) {
+            ruPrepPhrase(object, preposition, tileText(x, y), objectCase);
         } else {
-            if (!prepositionLocked) {
-                strcpy(preposition, subjectMoving ? (standsInTerrain ? "through" : "across")
-                       : (standsInTerrain ? "in" : "on"));
-            }
-
-            strcpy(object, tileText(x, y));
-
+            tileLocative(object, x, y, subjectMoving);
         }
-    } else { // no monster
-        strcpy(object, tileText(x, y));
-        if (theItem) {
-            subjectMoving = cellHasTerrainFlag((pos){ x, y }, T_MOVES_ITEMS);
-            if (player.status[STATUS_HALLUCINATING] && !rogue.playbackOmniscience) {
-                strcpy(verb, "is");
-            } else {
-                strcpy(verb, (theItem->quantity > 1 || (theItem->category & GOLD)) ? "are" : "is");
-            }
-            if (cellHasTerrainFlag((pos){ x, y }, T_OBSTRUCTS_PASSABILITY)) {
-                strcat(verb, " enclosed");
-            } else {
-                strcat(verb, subjectMoving ? " drifting" : " lying");
-            }
-            strcpy(preposition, standsInTerrain ? (subjectMoving ? "through" : "in")
-                   : (subjectMoving ? "across" : "on"));
-
-            // This call is only needed for the `strlen()` call just below here
-            sprintf(buf, "%s %s %s %s%s.", subject, verb, preposition, object, itemLocation);
-            describedItemName(theItem, subject, DCOLS - strlen(buf));
-
-        } else { // no item
-            sprintf(buf, "you %s %s.", (playerCanDirectlySee(x, y) ? "see" : "sense"), object);
-            restoreRNG;
-            return;
+        sprintf(buf, "%s %s %s.", subject, verb, object);
+        resolvePronounEscapes(buf, monst);
+    } else if (theItem) { // no monster
+        const int count = (player.status[STATUS_HALLUCINATING] && !rogue.playbackOmniscience) ? 1 : theItem->quantity;
+        subjectMoving = cellHasTerrainFlag((pos){ x, y }, T_MOVES_ITEMS);
+        if (cellHasTerrainFlag((pos){ x, y }, T_OBSTRUCTS_PASSABILITY)) {
+            strcpy(verb, ruPluralWord(count, "виднеется", "виднеются", "виднеются"));
+            ruPrepPhrase(object, "в", tileText(x, y), RU_PRE);
+        } else {
+            strcpy(verb, subjectMoving ? ruPluralWord(count, "плывёт", "плывут", "плывут")
+                   : ruPluralWord(count, "лежит", "лежат", "лежат"));
+            tileLocative(object, x, y, subjectMoving);
         }
+
+        // This call is only needed for the `strlen()` call just below here
+        sprintf(buf, "%s %s %s.", subject, verb, object);
+        describedItemName(theItem, subject, DCOLS - strlen(buf), RU_NOM);
+        sprintf(buf, "%s %s %s.", subject, verb, object);
+    } else { // no monster, no item
+        ruPhraseCase(object, tileText(x, y), RU_ACC);
+        sprintf(buf, "ты %s %s.", (playerCanDirectlySee(x, y) ? "видишь" : "чувствуешь"), object);
     }
-
-    sprintf(buf, "%s %s %s %s%s.", subject, verb, preposition, object, itemLocation);
     restoreRNG;
 }
 
@@ -417,23 +424,15 @@ void printLocationDescription(short x, short y) {
 void useKeyAt(item *theItem, short x, short y) {
     short layer, i;
     creature *monst;
-    char buf[COLS], buf2[COLS], terrainName[COLS], preposition[10];
+    char buf[COLS * 2], buf2[COLS], terrainName[COLS];
     boolean disposable;
 
-    strcpy(terrainName, "unknown terrain"); // redundant failsafe
+    strcpy(terrainName, "здесь"); // redundant failsafe
     for (layer = 0; layer < NUMBER_TERRAIN_LAYERS; layer++) {
         if (tileCatalog[pmap[x][y].layers[layer]].mechFlags & TM_PROMOTES_WITH_KEY) {
-            if (tileCatalog[pmap[x][y].layers[layer]].description[0] == 'a'
-                && tileCatalog[pmap[x][y].layers[layer]].description[1] == ' ') {
-                sprintf(terrainName, "the %s", &(tileCatalog[pmap[x][y].layers[layer]].description[2]));
-            } else {
-                strcpy(terrainName, tileCatalog[pmap[x][y].layers[layer]].description);
-            }
-            if (tileCatalog[pmap[x][y].layers[layer]].mechFlags & TM_STAND_IN_TILE) {
-                strcpy(preposition, "in");
-            } else {
-                strcpy(preposition, "on");
-            }
+            const char *description = tileCatalog[pmap[x][y].layers[layer]].description;
+            ruPrepPhrase(terrainName, ruTerrainPrep(description, (tileCatalog[pmap[x][y].layers[layer]].mechFlags & TM_STAND_IN_TILE) != 0),
+                         description, RU_PRE);
             promoteTile(x, y, layer, false);
         }
     }
@@ -449,9 +448,8 @@ void useKeyAt(item *theItem, short x, short y) {
 
     if (disposable) {
         if (removeItemFromChain(theItem, packItems)) {
-            // shortcut: the terrain (preposition, terrainName) is left out until terrain names are translated.
             itemNameCase(theItem, buf2, true, false, NULL, RU_ACC);
-            sprintf(buf, "ты используешь %s %s.", itemOwn(theItem, RU_ACC), buf2);
+            sprintf(buf, "ты используешь %s %s %s.", itemOwn(theItem, RU_ACC), buf2, terrainName);
             messageWithColor(buf, &itemMessageColor, 0);
             deleteItem(theItem);
         } else if (removeItemFromChain(theItem, floorItems)) {
@@ -2297,8 +2295,8 @@ void updateFieldOfViewDisplay(boolean updateDancingTerrain, boolean refreshDispl
                     if (!(pmap[i][j].flags & MAGIC_MAPPED)
                         && cellHasTMFlag((pos){ i, j }, TM_INTERRUPT_EXPLORATION_WHEN_SEEN)) {
 
-                        strcpy(name, tileCatalog[pmap[i][j].layers[layerWithTMFlag(i, j, TM_INTERRUPT_EXPLORATION_WHEN_SEEN)]].description);
-                        sprintf(buf, "you see %s.", name);
+                        ruPhraseCase(name, tileCatalog[pmap[i][j].layers[layerWithTMFlag(i, j, TM_INTERRUPT_EXPLORATION_WHEN_SEEN)]].description, RU_ACC);
+                        sprintf(buf, "ты видишь %s.", name);
                         messageWithColor(buf, &backgroundMessageColor, 0);
                     }
                 }
