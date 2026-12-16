@@ -20,9 +20,7 @@ static void gameLoop(void) {
     Term.end();
 }
 
-static char glyphToAscii(enum displayGlyph glyph) {
-    unsigned int ch;
-
+static unsigned int glyphToAscii(enum displayGlyph glyph) {
     switch (glyph) {
         case G_UP_ARROW: return '^';
         case G_DOWN_ARROW: return 'v';
@@ -54,10 +52,10 @@ static char glyphToAscii(enum displayGlyph glyph) {
         case G_MAGIC_GLYPH: return ':';
         case G_ELECTRIC_CRYSTAL: return '$';
 
-        default:
-            ch = glyphToUnicode(glyph);
-            brogueAssert(ch < 0x80); // assert ascii
-            return ch;
+        default: {
+            unsigned int ch = glyphToUnicode(glyph);
+            return (ch < 0x80 || glyph < 256) ? ch : ' '; // text keeps its Russian letters (Unicode, see Term.put)
+        }
     }
 }
 
@@ -78,7 +76,7 @@ static void curses_plotChar(enum displayGlyph ch,
 
     ch = glyphToAscii(ch);
 
-    if (ch < ' ' || ch > 127) ch = ' ';
+    if (ch < ' ' || ch == 127) ch = ' ';
     Term.put(xLoc, yLoc, ch, &fore, &back);
 }
 

@@ -22,7 +22,6 @@
 
 #include "Rogue.h"
 #include "GlobalsBase.h"
-#include <stdarg.h>
 #include "Globals.h"
 #include "platform.h"
 
@@ -34,28 +33,6 @@
 #define  NO_CARRIED_BY_MONSTER_STRING ""
 #define  NO_ALLY_STATUS_STRING ""
 #define  NO_MUTATION_STRING ""
-
-// The catalog goes to a terminal or a file: write it as UTF-8, not in the game's CP1251.
-static void printUtf8(FILE *stream, const char *format, ...) {
-    char text[1000];
-    va_list args;
-    va_start(args, format);
-    vsnprintf(text, sizeof(text), format, args);
-    va_end(args);
-    for (const unsigned char *c = (const unsigned char *) text; *c; c++) {
-        unsigned int u = glyphToUnicode(*c);
-        if (u < 0x80) {
-            fputc(u, stream);
-        } else if (u < 0x800) {
-            fputc(0xC0 | (u >> 6), stream);
-            fputc(0x80 | (u & 0x3F), stream);
-        } else {
-            fputc(0xE0 | (u >> 12), stream);
-            fputc(0x80 | ((u >> 6) & 0x3F), stream);
-            fputc(0x80 | (u & 0x3F), stream);
-        }
-    }
-}
 
 static void printSeedCatalogCsvLine(uint64_t seed, short depth, short quantity, char categoryName[50], char kindName[50],
                                     char enchantment[50], char runicName[50], char vaultNumber[10], char opensVaultNumber[10],

@@ -115,6 +115,7 @@ int main(int argc, char *argv[])
     for (i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--scores") == 0) {
             // just dump the scores and quit!
+            initializeGameVariant(); // the scores file is named after the variant (upstream crashed here)
             dumpScores();
             return 0;
         }

@@ -4,7 +4,7 @@ DATADIR := .
 # Host and target platform. Values: LINUXLIKE, WINDOWS, OS2
 SYSTEM := LINUXLIKE
 
-# Include terminal support. Requires ncurses
+# Include terminal support. Requires ncurses with wide characters (ncursesw) and a UTF-8 terminal
 TERMINAL := NO
 
 # Include graphical support. Requires SDL2 and SDL2_image

@@ -29,6 +29,7 @@
 #include <sys/stat.h>
 #include <dirent.h>
 #include <inttypes.h>
+#include <stdarg.h>
 
 #include "platform.h"
 #include "GlobalsBase.h"
@@ -41,6 +42,28 @@ typedef struct brogueScoreEntry {
 } brogueScoreEntry;
 
 brogueScoreEntry scoreBuffer[HIGH_SCORES_COUNT];
+
+// Game text goes to a terminal or a file: write it as UTF-8, not in the game's CP1251.
+void printUtf8(FILE *stream, const char *format, ...) {
+    char text[1000];
+    va_list args;
+    va_start(args, format);
+    vsnprintf(text, sizeof(text), format, args);
+    va_end(args);
+    for (const unsigned char *c = (const unsigned char *) text; *c; c++) {
+        unsigned int u = glyphToUnicode((enum displayGlyph) *c);
+        if (u < 0x80) {
+            fputc(u, stream);
+        } else if (u < 0x800) {
+            fputc(0xC0 | (u >> 6), stream);
+            fputc(0x80 | (u & 0x3F), stream);
+        } else {
+            fputc(0xE0 | (u >> 12), stream);
+            fputc(0x80 | ((u >> 6) & 0x3F), stream);
+            fputc(0x80 | (u & 0x3F), stream);
+        }
+    }
+}
 
 unsigned int glyphToUnicode(enum displayGlyph glyph) {
     if (glyph < 128) return glyph;
@@ -453,7 +476,7 @@ void dumpScores(void) {
 
     for (i = 0; i < HIGH_SCORES_COUNT; i++) {
         if (list[i].score > 0) {
-            printf("%d\t%s\t%s\n", (int) list[i].score, list[i].date, list[i].description);
+            printUtf8(stdout, "%d\t%s\t%s\n", (int) list[i].score, list[i].date, list[i].description);
         }
     }
 }

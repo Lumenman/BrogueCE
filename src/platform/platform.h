@@ -90,6 +90,7 @@ struct brogueConsole {
 void loadKeymap(void);
 void dumpScores(void);
 unsigned int glyphToUnicode(enum displayGlyph glyph);
+void printUtf8(FILE *stream, const char *format, ...);
 boolean isEnvironmentGlyph(enum displayGlyph glyph);
 void setHighScoresFilename(char *buffer, int bufferMaxLength);
 

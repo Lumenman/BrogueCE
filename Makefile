@@ -38,7 +38,7 @@ endif
 ifeq ($(TERMINAL),YES)
 sources += $(addprefix src/platform/,curses-platform.c term.c)
 cppflags += -DBROGUE_CURSES
-libs += -lncurses
+libs += -lncursesw
 ifeq ($(SYSTEM),OS2)
 libs += -ltinfo
 endif

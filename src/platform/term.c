@@ -1,4 +1,7 @@
+#define NCURSES_WIDECHAR 1 // Russian text needs ncursesw's wide characters
 #include <ncurses.h>
+#include <locale.h>
+#include <wchar.h>
 #include "term.h"
 #include <math.h>
 #include <stdlib.h>
@@ -54,6 +57,16 @@ int is_xterm;
 
 
 //
+
+// addch() takes one byte; letters past ASCII (Cyrillic) go through the wide-character call.
+static void put_char(int ch) {
+    if (ch < 0x80) {
+        addch(ch);
+    } else {
+        wchar_t wide[2] = {ch, 0};
+        addwstr(wide);
+    }
+}
 
 static void preparecolor (void) {
     // sixteen color mode colors (we use these in 256-color mode, too)
@@ -129,6 +142,7 @@ static int curses_init(void) {
     if (videomode.curses) return 0;
 
     // isterm?
+    setlocale(LC_CTYPE, ""); // the terminal's encoding (UTF-8) for Russian output and input
     initscr( );
     if (!has_colors( )) {
         endwin( );
@@ -538,7 +552,7 @@ static void buffer_render_256(void) {
         move(y, 0);
         for (x = 0; x < minsize.width; x++) {
             color_set(cell_buffer[i].pair, NULL);
-            addch(cell_buffer[i].ch);
+            put_char(cell_buffer[i].ch);
             i++;
         }
     }
@@ -580,7 +594,7 @@ static void buffer_render_24bit(void) {
             }
 
             // print the character
-            printf("%c", c->ch);
+            printf(c->ch < 0x80 ? "%c" : "%lc", c->ch);
             cx++;
         }
     }
@@ -595,7 +609,8 @@ static void term_mvaddch(int x, int y, int ch, fcolor *fg, fcolor *bg) {
     if (colormode == coerce_16) {
         int c = best(fg, bg);
         attrset(COLOR_ATTR(c));
-        mvaddch(y, x, ch);
+        move(y, x);
+        put_char(ch);
     } else {
         buffer_plot(ch, x, y, fg, bg);
     }
@@ -638,13 +653,25 @@ static void term_refresh(void) {
 
 static void ensure_size(void);
 
+// A key as Brogue reads it: Russian letters as CP1251 bytes, function keys as KEY_*, ERR if none.
+static int read_key(void) {
+    wint_t ch;
+    int kind = get_wch(&ch);
+    if (kind == ERR) return ERR;
+    if (kind == KEY_CODE_YES || ch < 0x80) return ch;
+    if (ch >= 0x410 && ch <= 0x44F) return 0xC0 + (ch - 0x410); // А-я
+    if (ch == 0x401) return 0xA8; // Ё
+    if (ch == 0x451) return 0xB8; // ё
+    return ERR; // other non-ASCII: no such key in the game
+}
+
 static int term_getkey(void) {
     Term.mouse.justPressed = 0;
     Term.mouse.justReleased = 0;
     Term.mouse.justMoved = 0;
 
     while (1) {
-        int got = getch();
+        int got = read_key();
         if (got == KEY_RESIZE) {
             ensure_size( );
             fullRefresh = 1;
@@ -676,9 +703,10 @@ static int term_getkey(void) {
 }
 
 static int term_has_key(void) {
-    int ch = getch();
-    if (ch != ERR) {
-        ungetch(ch);
+    wint_t ch;
+    int kind = get_wch(&ch);
+    if (kind != ERR) {
+        if (kind == KEY_CODE_YES) ungetch(ch); else unget_wch(ch);
         return 1;
     } else {
         return 0;
