@@ -2388,6 +2388,24 @@ boolean pauseAnimation(short milliseconds, PauseBehavior behavior) {
     return pauseBrogue(milliseconds, behavior);
 }
 
+static boolean enteringText = false; // getInputTextString is reading: keep Cyrillic letters as typed
+
+// A command typed in the Russian layout: the Latin character on the same key (ЙЦУКЕН -> QWERTY).
+// shortcut: keymap.txt remaps (applied in the platform) miss these keys, move them here if anyone needs both.
+static void latinOnSameKey(rogueEvent *event) {
+    static const char lower[] = "f,dult;pbqrkvyjghcnea[wxio]sm'.z", upper[] = "F<DULT:PBQRKVYJGHCNEA{WXIO}SM\">Z";
+    long c = event->param1;
+    if (event->eventType != KEYSTROKE || enteringText) {
+        return;
+    } else if (c >= 0xE0 && c <= 0xFF) {
+        event->param1 = lower[c - 0xE0];
+    } else if (c >= 0xC0 && c <= 0xDF) {
+        event->param1 = upper[c - 0xC0];
+    } else if (c == 0xB8 || c == 0xA8) {
+        event->param1 = (c == 0xB8 ? '`' : '~'); // ё, Ё
+    }
+}
+
 void nextBrogueEvent(rogueEvent *returnEvent, boolean textInput, boolean colorsDance, boolean realInputEvenInPlayback) {
     rogueEvent recordingInput;
     boolean repeatAgain, interaction;
@@ -2420,6 +2438,7 @@ void nextBrogueEvent(rogueEvent *returnEvent, boolean textInput, boolean colorsD
         do {
             nextKeyOrMouseEvent(returnEvent, textInput, colorsDance); // No mouse clicks outside of the window will register.
         } while (returnEvent->eventType == MOUSE_UP && !locIsInWindow((windowpos){ returnEvent->param1, returnEvent->param2 }));
+        latinOnSameKey(returnEvent);
         // recording done elsewhere
     }
 
@@ -2728,7 +2747,8 @@ boolean getInputTextString(char *inputText,
                            short textEntryType,
                            boolean useDialogBox) {
     short charNum, i, x, y, promptSuffixLen, defaultEntrylengthOverflow;
-    char keystroke, suffix[100];
+    unsigned char keystroke; // CP1251 letters are above 127
+    char suffix[100];
     const short textEntryBounds[TEXT_INPUT_TYPES][2] = {{' ', '~'}, {' ', '~'}, {'0', '9'}};
     screenDisplayBuffer dbuf;
     SavedDisplayBuffer rbuf;
@@ -2779,17 +2799,20 @@ boolean getInputTextString(char *inputText,
         strcpy(suffix, promptSuffix);
     }
 
+    enteringText = true;
     do {
         printString(suffix, charNum + x, y, &gray, &black, 0);
-        plotCharWithColor((suffix[0] ? suffix[0] : ' '), (windowpos){ x + charNum, y }, &black, &white);
+        plotCharWithColor((suffix[0] ? (unsigned char) suffix[0] : ' '), (windowpos){ x + charNum, y }, &black, &white);
         keystroke = nextKeyPress(true);
         if (keystroke == DELETE_KEY && charNum > 0) {
             printString(suffix, charNum + x - 1, y, &gray, &black, 0);
             plotCharWithColor(' ', (windowpos){ x + charNum + strlen(suffix) - 1, y }, &black, &black);
             charNum--;
             inputText[charNum] = ' ';
-        } else if (keystroke >= textEntryBounds[textEntryType][0]
-                   && keystroke <= textEntryBounds[textEntryType][1]) { // allow only permitted input
+        } else if ((keystroke >= textEntryBounds[textEntryType][0]
+                    && keystroke <= textEntryBounds[textEntryType][1])
+                   || (textEntryType == TEXT_INPUT_NORMAL
+                       && (keystroke >= 0xC0 || keystroke == 0xA8 || keystroke == 0xB8))) { // allow only permitted input; CP1251 А-я, Ё, ё in names, not in file names
 
             if (textEntryType == TEXT_INPUT_FILENAME
                 && characterForbiddenInFilename(keystroke)) {
@@ -2826,6 +2849,7 @@ boolean getInputTextString(char *inputText,
         }
 #endif
     } while (keystroke != RETURN_KEY && keystroke != ESCAPE_KEY);
+    enteringText = false;
 
     if (useDialogBox) {
         restoreDisplayBuffer(&rbuf);

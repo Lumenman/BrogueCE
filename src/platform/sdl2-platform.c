@@ -131,6 +131,17 @@ static boolean _modifierHeld(int mod) {
 }
 
 
+// A Cyrillic letter typed as UTF-8, as a CP1251 byte (the game's encoding); 0 for anything else.
+static unsigned char cyrillicToCP1251(const char *utf8) {
+    const unsigned char *s = (const unsigned char *) utf8;
+    if ((s[0] & 0xE0) != 0xC0 || (s[1] & 0xC0) != 0x80) return 0;
+    int cp = ((s[0] & 0x1F) << 6) | (s[1] & 0x3F);
+    if (cp >= 0x410 && cp <= 0x44F) return 0xC0 + (cp - 0x410); // А-Я, а-я
+    if (cp == 0x401) return 0xA8; // Ё
+    if (cp == 0x451) return 0xB8; // ё
+    return 0;
+}
+
 static char applyRemaps(char c) {
     for (size_t i=0; i < nremaps; i++) {
         if (remapping[i].from == c) return remapping[i].to;
@@ -185,7 +196,8 @@ static boolean pollBrogueEvent(rogueEvent *returnEvent, boolean textInput) {
                 returnEvent->eventType = KEYSTROKE;
                 return true;
             }
-        } else if (event.type == SDL_TEXTINPUT && (unsigned char)(event.text.text[0]) < 0x80) {
+        } else if (event.type == SDL_TEXTINPUT
+                   && ((unsigned char)(event.text.text[0]) < 0x80 || cyrillicToCP1251(event.text.text))) {
             /*
             It's difficult/impossible to check what characters are on the
             shifts of keys. So to detect '&', '>' etc. reliably we need to
@@ -194,8 +206,11 @@ static boolean pollBrogueEvent(rogueEvent *returnEvent, boolean textInput) {
             different SDL events.
             */
             char c = event.text.text[0];
+            unsigned char cyrillic = cyrillicToCP1251(event.text.text);
 
-            if (!textInput) {
+            if (cyrillic) {
+                c = (char) cyrillic; // the game turns it into a command key outside text entry
+            } else if (!textInput) {
                 c = applyRemaps(c);
                 if (c == '=' || c == '+') {
                     resizeWindow(max(windowWidth * 11/10, windowWidth + 1), max(windowHeight * 11/10, windowHeight + 1));
@@ -206,7 +221,7 @@ static boolean pollBrogueEvent(rogueEvent *returnEvent, boolean textInput) {
             }
 
             returnEvent->eventType = KEYSTROKE;
-            returnEvent->param1 = c;
+            returnEvent->param1 = (unsigned char) c;
             // ~ printf("textinput %s\n", event.text.text);
             return true;
         } else if (event.type == SDL_MOUSEBUTTONDOWN || event.type == SDL_MOUSEBUTTONUP) {
