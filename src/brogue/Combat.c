@@ -408,7 +408,7 @@ static void specialHit(creature *attacker, creature *defender, short damage) {
         }
         if (attacker->info.abilityFlags & MA_HIT_HALLUCINATE) {
             if (!player.status[STATUS_HALLUCINATING]) {
-                combatMessage("you begin to hallucinate", 0);
+                combatMessage("у тебя начинаются галлюцинации", 0);
             }
             if (!player.status[STATUS_HALLUCINATING]) {
                 player.maxStatus[STATUS_HALLUCINATING] = 0;
@@ -1608,7 +1608,7 @@ void addPoison(creature *monst, short durationIncrement, short concentrationIncr
     extern const color poisonColor;
     if (durationIncrement > 0) {
         if (monst == &player && !player.status[STATUS_POISONED]) {
-            combatMessage("scalding poison fills your veins", &badMessageColor);
+            combatMessage("жгучий яд наполняет твои вены", &badMessageColor);
         }
         if (!monst->status[STATUS_POISONED]) {
             monst->maxStatus[STATUS_POISONED] = 0;
@@ -1683,7 +1683,7 @@ void killCreature(creature *decedent, boolean administrativeDeath) {
             && !(decedent->bookkeepingFlags & MB_BOUND_TO_LEADER)
             && !decedent->carriedMonster) {
 
-            messageWithColor("you feel a sense of loss.", &badMessageColor, 0);
+            messageWithColor("ты ощущаешь утрату.", &badMessageColor, 0);
         }
         x = decedent->loc.x;
         y = decedent->loc.y;

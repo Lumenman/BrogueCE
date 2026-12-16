@@ -193,9 +193,9 @@ static short actionMenu(short x, boolean playingBack) {
         if (playingBack) {
 #ifdef ENABLE_PLAYBACK_SWITCH
             if (KEYBOARD_LABELS) {
-                sprintf(buttons[buttonCount].text,  "  %sP: %sPlay from here  ", yellowColorEscape, whiteColorEscape);
+                sprintf(buttons[buttonCount].text,  "  %sP: %sИграть отсюда  ", yellowColorEscape, whiteColorEscape);
             } else {
-                strcpy(buttons[buttonCount].text, "  Play from here  ");
+                strcpy(buttons[buttonCount].text, "  Играть отсюда  ");
             }
             buttons[buttonCount].hotkey[0] = SWITCH_TO_PLAYING_KEY;
             buttonCount++;
@@ -205,18 +205,18 @@ static short actionMenu(short x, boolean playingBack) {
             buttonCount++;
 #endif
             if (KEYBOARD_LABELS) {
-                sprintf(buttons[buttonCount].text,  "  %sk: %sFaster playback  ", yellowColorEscape, whiteColorEscape);
+                sprintf(buttons[buttonCount].text,  "  %sk: %sБыстрее  ", yellowColorEscape, whiteColorEscape);
             } else {
-                strcpy(buttons[buttonCount].text, "  Faster playback  ");
+                strcpy(buttons[buttonCount].text, "  Быстрее  ");
             }
             buttons[buttonCount].hotkey[0] = UP_KEY;
             buttons[buttonCount].hotkey[1] = UP_ARROW;
             buttons[buttonCount].hotkey[2] = NUMPAD_8;
             buttonCount++;
             if (KEYBOARD_LABELS) {
-                sprintf(buttons[buttonCount].text,  "  %sj: %sSlower playback  ", yellowColorEscape, whiteColorEscape);
+                sprintf(buttons[buttonCount].text,  "  %sj: %sМедленнее  ", yellowColorEscape, whiteColorEscape);
             } else {
-                strcpy(buttons[buttonCount].text, "  Slower playback  ");
+                strcpy(buttons[buttonCount].text, "  Медленнее  ");
             }
             buttons[buttonCount].hotkey[0] = DOWN_KEY;
             buttons[buttonCount].hotkey[1] = DOWN_ARROW;
@@ -227,23 +227,23 @@ static short actionMenu(short x, boolean playingBack) {
             buttonCount++;
 
             if (KEYBOARD_LABELS) {
-                sprintf(buttons[buttonCount].text,  "%s0-9: %sFast forward to turn  ", yellowColorEscape, whiteColorEscape);
+                sprintf(buttons[buttonCount].text,  "%s0-9: %sПеремотать к ходу  ", yellowColorEscape, whiteColorEscape);
             } else {
-                strcpy(buttons[buttonCount].text, "  Fast forward to turn  ");
+                strcpy(buttons[buttonCount].text, "  Перемотать к ходу  ");
             }
             buttons[buttonCount].hotkey[0] = '0';
             buttonCount++;
             if (KEYBOARD_LABELS) {
-                sprintf(buttons[buttonCount].text,  "  %s<:%s Previous Level  ", yellowColorEscape, whiteColorEscape);
+                sprintf(buttons[buttonCount].text,  "  %s<:%s Предыдущий уровень  ", yellowColorEscape, whiteColorEscape);
             } else {
-                strcpy(buttons[buttonCount].text, "  Previous Level  ");
+                strcpy(buttons[buttonCount].text, "  Предыдущий уровень  ");
             }
             buttons[buttonCount].hotkey[0] = ASCEND_KEY;
             buttonCount++;
             if (KEYBOARD_LABELS) {
-                sprintf(buttons[buttonCount].text,  "  %s>:%s Next Level  ", yellowColorEscape, whiteColorEscape);
+                sprintf(buttons[buttonCount].text,  "  %s>:%s Следующий уровень  ", yellowColorEscape, whiteColorEscape);
             } else {
-                strcpy(buttons[buttonCount].text, "  Next Level  ");
+                strcpy(buttons[buttonCount].text, "  Следующий уровень  ");
             }
             buttons[buttonCount].hotkey[0] = DESCEND_KEY;
             buttonCount++;
@@ -252,34 +252,34 @@ static short actionMenu(short x, boolean playingBack) {
             buttonCount++;
         } else {
             if (KEYBOARD_LABELS) {
-                sprintf(buttons[buttonCount].text, "  %sZ: %sRest until better  ",      yellowColorEscape, whiteColorEscape);
+                sprintf(buttons[buttonCount].text, "  %sZ: %sОтдыхать до исцеления  ",      yellowColorEscape, whiteColorEscape);
             } else {
-                strcpy(buttons[buttonCount].text, "  Rest until better  ");
+                strcpy(buttons[buttonCount].text, "  Отдыхать до исцеления  ");
             }
             buttons[buttonCount].hotkey[0] = AUTO_REST_KEY;
             buttonCount++;
 
             if (KEYBOARD_LABELS) {
-                sprintf(buttons[buttonCount].text, "  %sA: %sAutopilot  ",              yellowColorEscape, whiteColorEscape);
+                sprintf(buttons[buttonCount].text, "  %sA: %sАвтопилот  ",              yellowColorEscape, whiteColorEscape);
             } else {
-                strcpy(buttons[buttonCount].text, "  Autopilot  ");
+                strcpy(buttons[buttonCount].text, "  Автопилот  ");
             }
             buttons[buttonCount].hotkey[0] = AUTOPLAY_KEY;
             buttonCount++;
 
             if (KEYBOARD_LABELS) {
-                sprintf(buttons[buttonCount].text, "  %sT: %sRe-throw at last monster  ",              yellowColorEscape, whiteColorEscape);
+                sprintf(buttons[buttonCount].text, "  %sT: %sБросить ещё раз в ту же цель  ",              yellowColorEscape, whiteColorEscape);
             } else {
-                strcpy(buttons[buttonCount].text, "  Re-throw at last monster  ");
+                strcpy(buttons[buttonCount].text, "  Бросить ещё раз в ту же цель  ");
             }
             buttons[buttonCount].hotkey[0] = RETHROW_KEY;
             buttonCount++;
 
             if (rogue.mode != GAME_MODE_EASY) {
                 if (KEYBOARD_LABELS) {
-                    sprintf(buttons[buttonCount].text, "  %s&: %sEasy mode  ",              yellowColorEscape, whiteColorEscape);
+                    sprintf(buttons[buttonCount].text, "  %s&: %sЛёгкий режим  ",              yellowColorEscape, whiteColorEscape);
                 } else {
-                    strcpy(buttons[buttonCount].text, "  Easy mode  ");
+                    strcpy(buttons[buttonCount].text, "  Лёгкий режим  ");
                 }
                 buttons[buttonCount].hotkey[0] = EASY_MODE_KEY;
                 buttonCount++;
@@ -291,17 +291,17 @@ static short actionMenu(short x, boolean playingBack) {
         }
 
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[buttonCount].text, "  %s\\: %s[%s] Hide color effects  ",   yellowColorEscape, whiteColorEscape, rogue.trueColorMode ? "X" : " ");
+            sprintf(buttons[buttonCount].text, "  %s\\: %s[%s] Скрыть цветовые эффекты  ",   yellowColorEscape, whiteColorEscape, rogue.trueColorMode ? "X" : " ");
         } else {
-            sprintf(buttons[buttonCount].text, "  [%s] Hide color effects  ",   rogue.trueColorMode ? " " : "X");
+            sprintf(buttons[buttonCount].text, "  [%s] Скрыть цветовые эффекты  ",   rogue.trueColorMode ? " " : "X");
         }
         buttons[buttonCount].hotkey[0] = TRUE_COLORS_KEY;
         takeActionOurselves[buttonCount] = true;
         buttonCount++;
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[buttonCount].text, "  %s]: %s[%s] Display stealth range  ", yellowColorEscape, whiteColorEscape, rogue.displayStealthRangeMode ? "X" : " ");
+            sprintf(buttons[buttonCount].text, "  %s]: %s[%s] Показывать заметность  ", yellowColorEscape, whiteColorEscape, rogue.displayStealthRangeMode ? "X" : " ");
         } else {
-            sprintf(buttons[buttonCount].text, "  [%s] Show stealth range  ",   rogue.displayStealthRangeMode ? "X" : " ");
+            sprintf(buttons[buttonCount].text, "  [%s] Показывать заметность  ",   rogue.displayStealthRangeMode ? "X" : " ");
         }
         buttons[buttonCount].hotkey[0] = STEALTH_RANGE_KEY;
         takeActionOurselves[buttonCount] = true;
@@ -309,9 +309,9 @@ static short actionMenu(short x, boolean playingBack) {
 
         if (hasGraphics) {
             if (KEYBOARD_LABELS) {
-                sprintf(buttons[buttonCount].text, "  %sG: %s[%c] Enable graphics  ", yellowColorEscape, whiteColorEscape, " X~"[graphicsMode]);
+                sprintf(buttons[buttonCount].text, "  %sG: %s[%c] Включить графику  ", yellowColorEscape, whiteColorEscape, " X~"[graphicsMode]);
             } else {
-                sprintf(buttons[buttonCount].text, "  [%c] Enable graphics  ",   " X~"[graphicsMode]);
+                sprintf(buttons[buttonCount].text, "  [%c] Включить графику  ",   " X~"[graphicsMode]);
             }
             buttons[buttonCount].hotkey[0] = GRAPHICS_KEY;
             takeActionOurselves[buttonCount] = true;
@@ -323,37 +323,37 @@ static short actionMenu(short x, boolean playingBack) {
         buttonCount++;
 
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[buttonCount].text, "  %sF: %sFeats             ",   yellowColorEscape, whiteColorEscape);
+            sprintf(buttons[buttonCount].text, "  %sF: %sДостижения        ",   yellowColorEscape, whiteColorEscape);
         } else {
-            strcpy(buttons[buttonCount].text, "  Feats             ");
+            strcpy(buttons[buttonCount].text, "  Достижения        ");
         }
         buttons[buttonCount].hotkey[0] = FEATS_KEY;
         buttonCount++;
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[buttonCount].text, "  %sD: %sDiscovered items  ",   yellowColorEscape, whiteColorEscape);
+            sprintf(buttons[buttonCount].text, "  %sD: %sОткрытые предметы  ",   yellowColorEscape, whiteColorEscape);
         } else {
-            strcpy(buttons[buttonCount].text, "  Discovered items  ");
+            strcpy(buttons[buttonCount].text, "  Открытые предметы  ");
         }
         buttons[buttonCount].hotkey[0] = DISCOVERIES_KEY;
         if (WIZARD_MODE) {
             buttonCount++;
             if (KEYBOARD_LABELS) {
-                sprintf(buttons[buttonCount].text, "  %sC: %sCreate item or monster  ", yellowColorEscape, whiteColorEscape);
+                sprintf(buttons[buttonCount].text, "  %sC: %sСоздать предмет или монстра  ", yellowColorEscape, whiteColorEscape);
             } else {
-                strcpy(buttons[buttonCount].text, "  Create item or monster  ");
+                strcpy(buttons[buttonCount].text, "  Создать предмет или монстра  ");
             }
             buttons[buttonCount].hotkey[0] = CREATE_ITEM_MONSTER_KEY;
         }
         buttonCount++;
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[buttonCount].text, "  %s~: %sView dungeon seed  ",  yellowColorEscape, whiteColorEscape);
+            sprintf(buttons[buttonCount].text, "  %s~: %sПоказать сид подземелья  ",  yellowColorEscape, whiteColorEscape);
         } else {
-            strcpy(buttons[buttonCount].text, "  View dungeon seed  ");
+            strcpy(buttons[buttonCount].text, "  Показать сид подземелья  ");
         }
         buttons[buttonCount].hotkey[0] = SEED_KEY;
         buttonCount++;
         if (KEYBOARD_LABELS) { // No help button if we're not in keyboard mode.
-            sprintf(buttons[buttonCount].text, "  %s?: %sHelp  ", yellowColorEscape, whiteColorEscape);
+            sprintf(buttons[buttonCount].text, "  %s?: %sСправка  ", yellowColorEscape, whiteColorEscape);
             buttons[buttonCount].hotkey[0] = BROGUE_HELP_KEY;
             buttonCount++;
         }
@@ -364,33 +364,33 @@ static short actionMenu(short x, boolean playingBack) {
         if (!serverMode) {
             if (playingBack) {
                  if (KEYBOARD_LABELS) {
-                    sprintf(buttons[buttonCount].text, "  %sO: %sOpen saved game  ",        yellowColorEscape, whiteColorEscape);
+                    sprintf(buttons[buttonCount].text, "  %sO: %sОткрыть сохранённую игру  ",        yellowColorEscape, whiteColorEscape);
                 } else {
-                    strcpy(buttons[buttonCount].text, "  Open saved game  ");
+                    strcpy(buttons[buttonCount].text, "  Открыть сохранённую игру  ");
                 }
                 buttons[buttonCount].hotkey[0] = LOAD_SAVED_GAME_KEY;
                 buttonCount++;
                 if (KEYBOARD_LABELS) {
-                    sprintf(buttons[buttonCount].text, "  %sV: %sView saved recording  ",       yellowColorEscape, whiteColorEscape);
+                    sprintf(buttons[buttonCount].text, "  %sV: %sСмотреть сохранённую запись  ",       yellowColorEscape, whiteColorEscape);
                 } else {
-                    strcpy(buttons[buttonCount].text, "  View saved recording  ");
+                    strcpy(buttons[buttonCount].text, "  Смотреть сохранённую запись  ");
                 }
                 buttons[buttonCount].hotkey[0] = VIEW_RECORDING_KEY;
                 buttonCount++;
             } else {
                 if (KEYBOARD_LABELS) {
-                    sprintf(buttons[buttonCount].text, "  %sS: %sSave and exit  ",  yellowColorEscape, whiteColorEscape);
+                    sprintf(buttons[buttonCount].text, "  %sS: %sСохранить и выйти  ",  yellowColorEscape, whiteColorEscape);
                 } else {
-                    strcpy(buttons[buttonCount].text, "  Save and exit  ");
+                    strcpy(buttons[buttonCount].text, "  Сохранить и выйти  ");
                 }
                 buttons[buttonCount].hotkey[0] = SAVE_GAME_KEY;
                 buttonCount++;
             }
         }
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[buttonCount].text, "  %sQ: %sQuit %s  ",    yellowColorEscape, whiteColorEscape, (playingBack ? "to title screen" : "and abandon game"));
+            sprintf(buttons[buttonCount].text, "  %sQ: %sВыйти %s  ",    yellowColorEscape, whiteColorEscape, (playingBack ? "в главное меню" : "и бросить игру"));
         } else {
-            sprintf(buttons[buttonCount].text, "  Quit %s  ",   (playingBack ? "to title screen" : "and abandon game"));
+            sprintf(buttons[buttonCount].text, "  Выйти %s  ",   (playingBack ? "в главное меню" : "и бросить игру"));
         }
         buttons[buttonCount].hotkey[0] = QUIT_KEY;
         buttonCount++;
@@ -461,59 +461,59 @@ static void initializeMenuButtons(buttonState *state, brogueButton buttons[5]) {
 
     if (rogue.playbackMode) {
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[buttonCount].text,  " Unpause (%sspace%s) ", goldTextEscape, whiteTextEscape);
+            sprintf(buttons[buttonCount].text,  " Пуск (%sпробел%s) ", goldTextEscape, whiteTextEscape);
         } else {
-            strcpy(buttons[buttonCount].text,   "     Unpause     ");
+            strcpy(buttons[buttonCount].text,   "      Пуск      ");
         }
         buttons[buttonCount].hotkey[0] = ACKNOWLEDGE_KEY;
         buttonCount++;
 
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[buttonCount].text,  "Omniscience (%stab%s)", goldTextEscape, whiteTextEscape);
+            sprintf(buttons[buttonCount].text,  "Всеведение (%stab%s)", goldTextEscape, whiteTextEscape);
         } else {
-            strcpy(buttons[buttonCount].text,   "   Omniscience   ");
+            strcpy(buttons[buttonCount].text,   "   Всеведение   ");
         }
         buttons[buttonCount].hotkey[0] = TAB_KEY;
         buttonCount++;
 
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[buttonCount].text,  " Next Turn (%sl%s) ", goldTextEscape, whiteTextEscape);
+            sprintf(buttons[buttonCount].text,  " Ход (%sl%s) ", goldTextEscape, whiteTextEscape);
         } else {
-            strcpy(buttons[buttonCount].text,   "   Next Turn   ");
+            strcpy(buttons[buttonCount].text,   "   След. ход   ");
         }
         buttons[buttonCount].hotkey[0] = RIGHT_KEY;
         buttons[buttonCount].hotkey[1] = RIGHT_ARROW;
         buttonCount++;
 
-        strcpy(buttons[buttonCount].text,       "  Menu  ");
+        strcpy(buttons[buttonCount].text,       "  Меню  ");
         buttonCount++;
     } else {
-        sprintf(buttons[buttonCount].text,  "   E%sx%splore   ", goldTextEscape, whiteTextEscape);
+        sprintf(buttons[buttonCount].text,  " Разведка (%sx%s) ", goldTextEscape, whiteTextEscape);
         buttons[buttonCount].hotkey[0] = EXPLORE_KEY;
         buttons[buttonCount].hotkey[1] = 'X';
         buttonCount++;
 
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[buttonCount].text,  "   Rest (%sz%s)   ", goldTextEscape, whiteTextEscape);
+            sprintf(buttons[buttonCount].text,  "  Отдых (%sz%s)  ", goldTextEscape, whiteTextEscape);
         } else {
-            strcpy(buttons[buttonCount].text,   "     Rest     ");
+            strcpy(buttons[buttonCount].text,   "    Отдых    ");
         }
         buttons[buttonCount].hotkey[0] = REST_KEY;
         buttonCount++;
 
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[buttonCount].text,  "  Search (%ss%s)  ", goldTextEscape, whiteTextEscape);
+            sprintf(buttons[buttonCount].text,  "  Поиск (%ss%s)  ", goldTextEscape, whiteTextEscape);
         } else {
-            strcpy(buttons[buttonCount].text,   "    Search    ");
+            strcpy(buttons[buttonCount].text,   "    Поиск    ");
         }
         buttons[buttonCount].hotkey[0] = SEARCH_KEY;
         buttonCount++;
 
-        strcpy(buttons[buttonCount].text,       "    Menu    ");
+        strcpy(buttons[buttonCount].text,       "    Меню    ");
         buttonCount++;
     }
 
-    sprintf(buttons[4].text,    "   %sI%snventory   ", goldTextEscape, whiteTextEscape);
+    sprintf(buttons[4].text,    " Инвентарь (%si%s) ", goldTextEscape, whiteTextEscape);
     buttons[4].hotkey[0] = INVENTORY_KEY;
     buttons[4].hotkey[1] = 'I';
 
@@ -581,7 +581,7 @@ void mainInputLoop(void) {
         const pos originLoc = player.loc;
 
         if (playingBack && rogue.cursorMode) {
-            temporaryMessage("Examine what? (<hjklyubn>, mouse, or <tab>)", 0);
+            temporaryMessage("Осмотреть что? (<hjklyubn>, мышь или <tab>)", 0);
         }
 
         if (!playingBack
@@ -2355,10 +2355,10 @@ static void exploreKey(const boolean controlKey) {
     }
 
     if (tooDark) {
-        message("It's too dark to explore!", 0);
+        message("Слишком темно, чтобы исследовать!", 0);
     } else if (x == player.loc.x && y == player.loc.y) {
-        message("I see no path for further exploration.", 0);
-    } else if (proposeOrConfirmLocation((pos){ finalX, finalY }, "I see no path for further exploration.")) {
+        message("Дальше исследовать некуда.", 0);
+    } else if (proposeOrConfirmLocation((pos){ finalX, finalY }, "Дальше исследовать некуда.")) {
         explore(controlKey ? 1 : 20); // Do the exploring until interrupted.
         hideCursor();
         exploreKey(controlKey);
@@ -2497,7 +2497,7 @@ void executeKeystroke(signed long keystroke, boolean controlKey, boolean shiftKe
             if (D_WORMHOLING) {
                 recordKeystroke(DESCEND_KEY, false, false);
                 useStairs(1);
-            } else if (proposeOrConfirmLocation(rogue.downLoc, "I see no way down.")) {
+            } else if (proposeOrConfirmLocation(rogue.downLoc, "Не вижу пути вниз.")) {
                 travel(rogue.downLoc, true);
             }
             break;
@@ -2506,7 +2506,7 @@ void executeKeystroke(signed long keystroke, boolean controlKey, boolean shiftKe
             if (D_WORMHOLING) {
                 recordKeystroke(ASCEND_KEY, false, false);
                 useStairs(-1);
-            } else if (proposeOrConfirmLocation(rogue.upLoc, "I see no way up.")) {
+            } else if (proposeOrConfirmLocation(rogue.upLoc, "Не вижу пути наверх.")) {
                 travel(rogue.upLoc, true);
             }
             break;
@@ -2574,10 +2574,10 @@ void executeKeystroke(signed long keystroke, boolean controlKey, boolean shiftKe
             displayLevel();
             refreshSideBar(-1, -1, false);
             if (rogue.trueColorMode) {
-                messageWithColor(KEYBOARD_LABELS ? "Color effects disabled. Press '\\' again to enable." : "Color effects disabled.",
+                messageWithColor(KEYBOARD_LABELS ? "Цветовые эффекты выключены. Нажми '\\' ещё раз, чтобы включить." : "Цветовые эффекты выключены.",
                                  &teal, 0);
             } else {
-                messageWithColor(KEYBOARD_LABELS ? "Color effects enabled. Press '\\' again to disable." : "Color effects enabled.",
+                messageWithColor(KEYBOARD_LABELS ? "Цветовые эффекты включены. Нажми '\\' ещё раз, чтобы выключить." : "Цветовые эффекты включены.",
                                  &teal, 0);
             }
             break;
@@ -2586,10 +2586,10 @@ void executeKeystroke(signed long keystroke, boolean controlKey, boolean shiftKe
             displayLevel();
             refreshSideBar(-1, -1, false);
             if (rogue.displayStealthRangeMode) {
-                messageWithColor(KEYBOARD_LABELS ? "Stealth range displayed. Press ']' again to hide." : "Stealth range displayed.",
+                messageWithColor(KEYBOARD_LABELS ? "Радиус заметности показан. Нажми ']' ещё раз, чтобы скрыть." : "Радиус заметности показан.",
                                  &teal, 0);
             } else {
-                messageWithColor(KEYBOARD_LABELS ? "Stealth range hidden. Press ']' again to display." : "Stealth range hidden.",
+                messageWithColor(KEYBOARD_LABELS ? "Радиус заметности скрыт. Нажми ']' ещё раз, чтобы показать." : "Радиус заметности скрыт.",
                                  &teal, 0);
             }
             break;
@@ -2601,7 +2601,7 @@ void executeKeystroke(signed long keystroke, boolean controlKey, boolean shiftKe
             exploreKey(controlKey);
             break;
         case AUTOPLAY_KEY:
-            if (confirm("Turn on autopilot?", false)) {
+            if (confirm("Включить автопилот?", false)) {
                 autoPlayLevel(controlKey);
             }
             break;
@@ -2626,18 +2626,18 @@ void executeKeystroke(signed long keystroke, boolean controlKey, boolean shiftKe
             if (rogue.playbackMode || serverMode) {
                 return;
             }
-            if (confirm("Save this game and exit?", false)) {
+            if (confirm("Сохранить игру и выйти?", false)) {
                 saveGame();
             }
             break;
         case NEW_GAME_KEY:
-            if (rogue.playerTurnNumber < 50 || confirm("End this game and begin a new game?", false)) {
+            if (rogue.playerTurnNumber < 50 || confirm("Закончить эту игру и начать новую?", false)) {
                 rogue.nextGame = NG_NEW_GAME;
                 rogue.gameHasEnded = true;
             }
             break;
         case QUIT_KEY:
-            if (confirm("Quit and abandon this game? (The save will be deleted.)", false)) {
+            if (confirm("Выйти и бросить игру? (Сохранение будет удалено.)", false)) {
                 recordKeystroke(QUIT_KEY, false, false);
                 rogue.quit = true;
                 gameOver("Сдался", true);
@@ -2649,18 +2649,18 @@ void executeKeystroke(signed long keystroke, boolean controlKey, boolean shiftKe
                 switch (graphicsMode) {
                     case TEXT_GRAPHICS:
                         messageWithColor(KEYBOARD_LABELS
-                            ? "Switched to text mode. Press 'G' again to enable tiles."
-                            : "Switched to text mode.", &teal, 0);
+                            ? "Включён текстовый режим. Нажми 'G' ещё раз, чтобы включить тайлы."
+                            : "Включён текстовый режим.", &teal, 0);
                         break;
                     case TILES_GRAPHICS:
                         messageWithColor(KEYBOARD_LABELS
-                            ? "Switched to graphical tiles. Press 'G' again to enable hybrid mode."
-                            : "Switched to graphical tiles.", &teal, 0);
+                            ? "Включены графические тайлы. Нажми 'G' ещё раз для гибридного режима."
+                            : "Включены графические тайлы.", &teal, 0);
                         break;
                     case HYBRID_GRAPHICS:
                         messageWithColor(KEYBOARD_LABELS
-                            ? "Switched to hybrid mode. Press 'G' again to disable tiles."
-                            : "Switched to hybrid mode.", &teal, 0);
+                            ? "Включён гибридный режим. Нажми 'G' ещё раз, чтобы выключить тайлы."
+                            : "Включён гибридный режим.", &teal, 0);
                         break;
                 }
             }
@@ -2693,7 +2693,7 @@ void executeKeystroke(signed long keystroke, boolean controlKey, boolean shiftKe
             break;
         case SCREENSHOT_KEY:
             if (takeScreenshot()) {
-                flashTemporaryAlert(" Screenshot saved in save directory ", 2000);
+                flashTemporaryAlert(" Снимок экрана сохранён в папке сохранений ", 2000);
             }
             break;
         default:
@@ -2920,7 +2920,7 @@ void waitForAcknowledgment(void) {
     do {
         nextBrogueEvent(&theEvent, false, false, false);
         if (theEvent.eventType == KEYSTROKE && theEvent.param1 != ACKNOWLEDGE_KEY && theEvent.param1 != ESCAPE_KEY) {
-            flashTemporaryAlert(" -- Press space or click to continue -- ", 500);
+            flashTemporaryAlert(" -- Нажми пробел или щёлкни, чтобы продолжить -- ", 500);
         }
     } while (!(theEvent.eventType == KEYSTROKE && (theEvent.param1 == ACKNOWLEDGE_KEY || theEvent.param1 == ESCAPE_KEY)
                || theEvent.eventType == MOUSE_UP));
@@ -2948,14 +2948,14 @@ boolean confirm(char *prompt, boolean alsoDuringPlayback) {
     encodeMessageColor(yellowColorEscape, 0, KEYBOARD_LABELS ? &yellow : &white);
 
     initializeButton(&(buttons[0]));
-    sprintf(buttons[0].text, "     %sY%ses     ", yellowColorEscape, whiteColorEscape);
+    sprintf(buttons[0].text, "   Да (%sy%s)   ", yellowColorEscape, whiteColorEscape);
     buttons[0].hotkey[0] = 'y';
     buttons[0].hotkey[1] = 'Y';
     buttons[0].hotkey[2] = RETURN_KEY;
     buttons[0].flags |= (B_WIDE_CLICK_AREA | B_KEYPRESS_HIGHLIGHT);
 
     initializeButton(&(buttons[1]));
-    sprintf(buttons[1].text, "     %sN%so      ", yellowColorEscape, whiteColorEscape);
+    sprintf(buttons[1].text, "  Нет (%sn%s)   ", yellowColorEscape, whiteColorEscape);
     buttons[1].hotkey[0] = 'n';
     buttons[1].hotkey[1] = 'N';
     buttons[1].hotkey[2] = ACKNOWLEDGE_KEY;
@@ -3031,7 +3031,7 @@ static int formatCountedMessage(char *buffer, size_t size, archivedMessage *m) {
     if (m->count <= 1) {
         length = snprintf(buffer, size, "%s", m->message);
     } else if (m->count >= MAX_MESSAGE_REPEATS) {
-        length = snprintf(buffer, size, "%s (many)", m->message);
+        length = snprintf(buffer, size, "%s (много раз)", m->message);
     } else {
         length = snprintf(buffer, size, "%s (x%d)", m->message, m->count);
     }
@@ -3341,7 +3341,7 @@ static short scrollMessageArchive(char messages[MESSAGE_ARCHIVE_LINES][COLS*2], 
                     exit = true;
                     break;
                 default:
-                    flashTemporaryAlert(" -- Press space or click to continue -- ", 500);
+                    flashTemporaryAlert(" -- Нажми пробел или щёлкни, чтобы продолжить -- ", 500);
             }
         }
 
@@ -3519,9 +3519,9 @@ void message(const char *msg, unsigned long flags) {
 // Only used for the "you die..." message, to enable posthumous inventory viewing.
 void displayMoreSignWithoutWaitingForAcknowledgment(void) {
     if (strLenWithoutEscapes(displayedMessage[0]) < DCOLS - 8 || messagesUnconfirmed > 0) {
-        printString("--MORE--", COLS - 8, MESSAGE_LINES-1, &black, &white, 0);
+        printString(" -ДАЛЕЕ-", COLS - 8, MESSAGE_LINES-1, &black, &white, 0);
     } else {
-        printString("--MORE--", COLS - 8, MESSAGE_LINES, &black, &white, 0);
+        printString(" -ДАЛЕЕ-", COLS - 8, MESSAGE_LINES, &black, &white, 0);
     }
 }
 
@@ -3533,11 +3533,11 @@ void displayMoreSign(void) {
     }
 
     if (strLenWithoutEscapes(displayedMessage[0]) < DCOLS - 8 || messagesUnconfirmed > 0) {
-        printString("--MORE--", COLS - 8, MESSAGE_LINES-1, &black, &white, 0);
+        printString(" -ДАЛЕЕ-", COLS - 8, MESSAGE_LINES-1, &black, &white, 0);
         waitForAcknowledgment();
         printString("        ", COLS - 8, MESSAGE_LINES-1, &black, &black, 0);
     } else {
-        printString("--MORE--", COLS - 8, MESSAGE_LINES, &black, &white, 0);
+        printString(" -ДАЛЕЕ-", COLS - 8, MESSAGE_LINES, &black, &white, 0);
         waitForAcknowledgment();
         for (i=1; i<=8; i++) {
             refreshDungeonCell((pos){ DCOLS - i, 0 });
@@ -3753,15 +3753,15 @@ void refreshSideBar(short focusX, short focusY, boolean focusedEntityMustGoFirst
 
     // Header information for playback mode.
     if (rogue.playbackMode) {
-        printString("   -- PLAYBACK --   ", 0, printY++, &white, &black, 0);
+        printString("    -- ЗАПИСЬ --    ", 0, printY++, &white, &black, 0);
         if (rogue.howManyTurns > 0) {
-            sprintf(buf, "Turn %li/%li", rogue.playerTurnNumber, rogue.howManyTurns);
+            sprintf(buf, "Ход %li/%li", rogue.playerTurnNumber, rogue.howManyTurns);
             printProgressBar(0, printY++, buf, rogue.playerTurnNumber, rogue.howManyTurns, &darkPurple, false);
         }
         if (rogue.playbackOOS) {
-            printString("    [OUT OF SYNC]   ", 0, printY++, &badMessageColor, &black, 0);
+            printString("    [РАССИНХРОН]    ", 0, printY++, &badMessageColor, &black, 0);
         } else if (rogue.playbackPaused) {
-            printString("      [PAUSED]      ", 0, printY++, &gray, &black, 0);
+            printString("      [ПАУЗА]       ", 0, printY++, &gray, &black, 0);
         }
         printString("                    ", 0, printY++, &white, &black, 0);
     }
@@ -3907,7 +3907,7 @@ void refreshSideBar(short focusX, short focusY, boolean focusedEntityMustGoFirst
         for (i=printY; i< ROWS - 1; i++) {
             printString("                    ", 0, i, &white, &black, 0);
         }
-        sprintf(buf, "  -- Depth: %i --%s   ", rogue.depthLevel, (rogue.depthLevel < 10 ? " " : ""));
+        sprintf(buf, "-- Глубина: %i --%s   ", rogue.depthLevel, (rogue.depthLevel < 10 ? " " : ""));
         printString(buf, 0, ROWS - 1, &white, &black, 0);
     } else if (!focusedEntityMustGoFirst) {
         // Failed to get the focusMonst printed on the screen. Try again, this time with the focus first.
@@ -4074,38 +4074,38 @@ void printHelpScreen(void) {
     char helpText[BROGUE_HELP_LINE_COUNT][DCOLS*3] = {
         "",
         "",
-        "          -- Commands --",
+        "          -- Команды --",
         "",
-        "          mouse  ****move cursor (including to examine monsters and terrain)",
-        "          click  ****travel",
-        "  control-click  ****advance one space",
-        "       <return>  ****enable keyboard cursor control",
-        "    <space/esc>  ****disable keyboard cursor control",
-        "hjklyubn, arrow keys, or numpad  ****move or attack (control or shift to run)",
+        "           мышь  ****двигать курсор (и осматривать монстров и местность)",
+        "         щелчок  ****идти к точке",
+        " control+щелчок  ****шаг в ту сторону",
+        "       <return>  ****включить курсор с клавиатуры",
+        "    <space/esc>  ****выключить курсор с клавиатуры",
+        "hjklyubn, стрелки, цифровой блок  ****ход или атака (с control или shift - бег)",
         "",
-        "a/e/r/t/d/c/R/w  ****apply/equip/remove/throw/drop/call/relabel/swap an item",
-        "              T  ****re-throw last item at last monster",
-        " i, right-click  ****view inventory",
-        "              D  ****list discovered items",
+        "a/e/r/t/d/c/R/w  ****применить/надеть/снять/бросить/положить/назвать/буква/смена",
+        "              T  ****бросить ещё раз в ту же цель",
+        "i/правый щелчок  ****инвентарь",
+        "              D  ****открытые предметы",
         "",
-        "              z  ****rest once",
-        "              Z  ****rest for 100 turns or until something happens",
-        "              s  ****search for secrets (control-s: long search)",
-        "           <, >  ****travel to stairs",
-        "              x  ****auto-explore (control-x: fast forward)",
-        "              A  ****autopilot (control-A: fast forward)",
-        "              M  ****display old messages",
-        "    <space/esc>  ****clear message or cancel command",
-        "             F2  ****take a screenshot (when available)",
+        "              z  ****отдохнуть один ход",
+        "              Z  ****отдыхать 100 ходов или пока что-нибудь не случится",
+        "              s  ****искать тайники (control-s: долгий поиск)",
+        "           <, >  ****идти к лестнице",
+        "              x  ****разведка (control-x: без остановок)",
+        "              A  ****автопилот (control-A: без остановок)",
+        "              M  ****прошлые сообщения",
+        "    <space/esc>  ****убрать сообщение или отменить команду",
+        "             F2  ****снимок экрана (если доступно)",
         "",
-        "              S  ****save and exit",
-        "              Q  ****quit and abandon game",
+        "              S  ****сохранить и выйти",
+        "              Q  ****выйти и бросить игру",
         "",
-        "              \\  ****disable/enable color effects",
-        "              ]  ****display/hide stealth range",
-        "              G  ****toggle graphical tiles (when available)",
+        "              \\  ****выключить/включить цветовые эффекты",
+        "              ]  ****показать/скрыть радиус заметности",
+        "              G  ****переключить графические тайлы (если доступно)",
         "",
-        "        -- press space or click to continue --"
+        "        -- нажми пробел или щёлкни, чтобы продолжить --"
     };
 
     // Replace the "****"s with color escapes.
@@ -4202,7 +4202,7 @@ void displayFeatsScreen(void) {
     clearDisplayBuffer(&dbuf);
 
     // Title
-    char buf[COLS*2] = "-- FEATS --";
+    char buf[COLS*2] = "-- ДОСТИЖЕНИЯ --";
     short y = 1;
     printString(buf, mapToWindowX((DCOLS - FEAT_NAME_LENGTH - strLenWithoutEscapes(buf)) / 2), y, &flavorTextColor, &black, &dbuf);
 
@@ -4224,12 +4224,12 @@ void displayFeatsScreen(void) {
     }
 
     // Legend
-    strcpy(buf,"-- LEGEND --");
+    strcpy(buf,"-- ОБОЗНАЧЕНИЯ --");
     printString(buf, mapToWindowX((DCOLS - FEAT_NAME_LENGTH - strLenWithoutEscapes(buf)) / 2), ROWS-5, &gray, &black, &dbuf);
-    sprintf(buf, "%sFailed(-)  %sAchieved(+)  ", failedColorEscape, achievedColorEscape);
+    sprintf(buf, "%sПровалено(-)  %sВыполнено(+)  ", failedColorEscape, achievedColorEscape);
     printString(buf, mapToWindowX((DCOLS - FEAT_NAME_LENGTH - strLenWithoutEscapes(buf)) / 2), ROWS-4, &white, &black, &dbuf);
 
-    strcpy(buf,KEYBOARD_LABELS ? "-- press any key to continue --" : "-- touch anywhere to continue --");
+    strcpy(buf,KEYBOARD_LABELS ? "-- нажми любую клавишу --" : "-- коснись экрана --");
     printString(buf, mapToWindowX((DCOLS - FEAT_NAME_LENGTH - strLenWithoutEscapes(buf)) / 2), ROWS-2, &itemMessageColor, &black, &dbuf);
 
     // Set the opacity
@@ -4267,7 +4267,7 @@ void printDiscoveriesScreen(void) {
     printString("-- ЖЕЗЛЫ --", mapToWindowX(53), y += NUMBER_STAFF_KINDS + 1, &flavorTextColor, &black, &dbuf);
     printDiscoveries(WAND, gameConst->numberWandKinds, G_WAND, mapToWindowX(54), ++y, &dbuf);
 
-    printString(KEYBOARD_LABELS ? "-- press any key to continue --" : "-- touch anywhere to continue --",
+    printString(KEYBOARD_LABELS ? "-- нажми любую клавишу --" : "-- коснись экрана --",
                 mapToWindowX(20), mapToWindowY(DROWS-2), &itemMessageColor, &black, &dbuf);
 
     for (i=0; i<COLS; i++) {
@@ -4306,7 +4306,7 @@ void printHighScores(boolean hiliteMostRecent) {
 
     scoreColor = black;
     applyColorAverage(&scoreColor, &itemMessageColor, 100);
-    printString("-- HIGH SCORES --", (COLS - 17 + 1) / 2, 0, &scoreColor, &black, 0);
+    printString("  -- РЕКОРДЫ --  ", (COLS - 17 + 1) / 2, 0, &scoreColor, &black, 0);
 
     for (i = 0; i < HIGH_SCORES_COUNT && list[i].score > 0; i++) {
         scoreColor = black;
@@ -4335,8 +4335,8 @@ void printHighScores(boolean hiliteMostRecent) {
     scoreColor = black;
     applyColorAverage(&scoreColor, &goodMessageColor, 100);
 
-    printString(KEYBOARD_LABELS ? "Press space to continue." : "Touch anywhere to continue.",
-                (COLS - strLenWithoutEscapes(KEYBOARD_LABELS ? "Press space to continue." : "Touch anywhere to continue.")) / 2,
+    printString(KEYBOARD_LABELS ? "Нажми пробел, чтобы продолжить." : "Коснись экрана, чтобы продолжить.",
+                (COLS - strLenWithoutEscapes(KEYBOARD_LABELS ? "Нажми пробел, чтобы продолжить." : "Коснись экрана, чтобы продолжить.")) / 2,
                 ROWS - 1, &scoreColor, &black, 0);
 
     commitDraws();
@@ -4397,18 +4397,18 @@ void displayGrid(short **map) {
 /// @brief Display a message with the seed #, turn #, game mode (except normal), and game version
 void printSeed(void) {
     char buf[COLS];
-    char mode[14] = "";
+    char mode[30] = "";
 
     if (rogue.mode == GAME_MODE_EASY) {
-        strcpy(mode,"easy mode; ");
+        strcpy(mode,"лёгкий режим; ");
     } else if (WIZARD_MODE) {
-        strcpy(mode,"wizard mode; ");
+        strcpy(mode,"режим волшебника; ");
     }
     if (rogue.hideSeed) {
-        snprintf(buf, COLS, "Dungeon seed HIDDEN; turn #%lu; %sversion %s", rogue.playerTurnNumber, mode, gameConst->versionString);
+        snprintf(buf, COLS, "Сид подземелья СКРЫТ; ход %lu; %sверсия %s", rogue.playerTurnNumber, mode, gameConst->versionString);
     }
     else {
-        snprintf(buf, COLS, "Dungeon seed #%llu; turn #%lu; %sversion %s", (unsigned long long)rogue.seed, rogue.playerTurnNumber, mode, gameConst->versionString);
+        snprintf(buf, COLS, "Сид подземелья № %llu; ход %lu; %sверсия %s", (unsigned long long)rogue.seed, rogue.playerTurnNumber, mode, gameConst->versionString);
     }
     message(buf, 0);
 }
@@ -4502,22 +4502,22 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
     short oldRNG;
 
     const char hallucinationStrings[16][COLS] = {
-        "     (Dancing)      ",
-        "     (Singing)      ",
-        "  (Pontificating)   ",
-        "     (Skipping)     ",
-        "     (Spinning)     ",
-        "      (Crying)      ",
-        "     (Laughing)     ",
-        "     (Humming)      ",
-        "    (Whistling)     ",
-        "    (Quivering)     ",
-        "    (Muttering)     ",
-        "    (Gibbering)     ",
-        "     (Giggling)     ",
-        "     (Moaning)      ",
-        "    (Shrieking)     ",
-        "   (Caterwauling)   ",
+        "     (Танцует)      ",
+        "       (Поёт)       ",
+        "      (Вещает)      ",
+        "      (Скачет)      ",
+        "     (Кружится)     ",
+        "      (Плачет)      ",
+        "     (Смеётся)      ",
+        "     (Напевает)     ",
+        "     (Свистит)      ",
+        "      (Дрожит)      ",
+        "     (Бормочет)     ",
+        "     (Лопочет)      ",
+        "     (Хихикает)     ",
+        "      (Стонет)      ",
+        "      (Визжит)      ",
+        "     (Завывает)     ",
     };
 
     if (y >= ROWS - 1) {
@@ -4610,7 +4610,7 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
         }
         percent = creatureHealthChangePercent(monst);
         if (monst->currentHP <= 0) {
-            strcpy(buf, "Dead");
+            strcpy(buf, "Смерть");
         } else if (percent != 0) {
             strcpy(buf, "      Здоровье      ");
             sprintf(buf2, "(%s%i%%)", percent > 0 ? "+" : "", percent);
@@ -4632,7 +4632,7 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
         } else if (player.status[STATUS_NUTRITION] > 0) {
             printProgressBar(0, y++, "Сытость (обморок)", player.status[STATUS_NUTRITION], STOMACH_SIZE, &blueBar, dim);
         } else if (y < ROWS - 1) {
-            printString("      STARVING      ", 0, y++, &badMessageColor, &black, NULL);
+            printString("     ИСТОЩЕНИЕ      ", 0, y++, &badMessageColor, &black, NULL);
         }
     }
 
@@ -4643,15 +4643,15 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
                 sprintf(buf, "%s%i", statusEffectCatalog[STATUS_WEAKENED].name, monst->weaknessAmount);
                 printProgressBar(0, y++, buf, monst->status[i], monst->maxStatus[i], &redBar, dim);
             } else if (i == STATUS_LEVITATING && monst->status[i] > 0) {
-                printProgressBar(0, y++, (monst == &player ? "Levitating" : "Flying"), monst->status[i], monst->maxStatus[i], &redBar, dim);
+                printProgressBar(0, y++, (monst == &player ? "Левитация" : "Полёт"), monst->status[i], monst->maxStatus[i], &redBar, dim);
             } else if (i == STATUS_POISONED
                        && monst->status[i] > 0) {
 
 
                 if (monst->status[i] * monst->poisonAmount >= monst->currentHP) {
-                    strcpy(buf, "Fatal Poison");
+                    strcpy(buf, "Смертельный яд");
                 } else {
-                    strcpy(buf, "Poisoned");
+                    strcpy(buf, "Отравление");
                 }
                 if (monst->poisonAmount == 1) {
                     printProgressBar(0, y++, buf, monst->status[i], monst->maxStatus[i], &redBar, dim);
@@ -4702,7 +4702,7 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
             printString(buf, (20 - strLenWithoutEscapes(buf)) / 2, y++, (dim ? &darkGray : &gray), &black, 0);
         }
         if (y < ROWS - 1 && rogue.gold) {
-            sprintf(buf, "Gold: %li", rogue.gold);
+            sprintf(buf, "Золото: %li", rogue.gold);
             buf[20] = '\0';
             printString("                    ", 0, y, &white, &black, 0);
             printString(buf, (20 - strLenWithoutEscapes(buf)) / 2, y++, (dim ? &darkGray : &gray), &black, 0);
@@ -4719,7 +4719,7 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
             }
             encodeMessageColor(tempColorEscape, 0, &tempColor);
             encodeMessageColor(grayColorEscape, 0, (dim ? &darkGray : &gray));
-            sprintf(buf, "%sStealth range: %i%s",
+            sprintf(buf, "%sЗаметность: %i%s",
                     tempColorEscape,
                     rogue.stealthRange,
                     grayColorEscape);
@@ -4729,36 +4729,36 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
     } else if (y < ROWS - 1) {
         if (monst->wasNegated && monst->newPowerCount == monst->totalPowerCount
             && (!player.status[STATUS_HALLUCINATING] || rogue.playbackOmniscience )) {
-            printString("      Negated       ", 0, y++, (dim ? &darkPink : &pink), &black, 0);
+            printString("    Магия снята     ", 0, y++, (dim ? &darkPink : &pink), &black, 0);
         }
         if (!(monst->info.flags & MONST_INANIMATE) && (y < ROWS - 1)) {
             if (player.status[STATUS_HALLUCINATING] && !rogue.playbackOmniscience) {
                 printString(hallucinationStrings[rand_range(0, 9)], 0, y++, (dim ? &darkGray : &gray), &black, 0);
             } else if (monst->bookkeepingFlags & MB_CAPTIVE) {
-                printString("     (Captive)      ", 0, y++, (dim ? &darkGray : &gray), &black, 0);
+                printString("     (В плену)      ", 0, y++, (dim ? &darkGray : &gray), &black, 0);
             } else if ((monst->info.flags & MONST_RESTRICTED_TO_LIQUID)
                         && !cellHasTMFlag(monst->loc, TM_ALLOWS_SUBMERGING)) {
-                printString("     (Helpless)     ", 0, y++, (dim ? &darkGray : &gray), &black, 0);
+                printString("     (Без сил)      ", 0, y++, (dim ? &darkGray : &gray), &black, 0);
             } else if (monst->creatureState == MONSTER_SLEEPING) {
-                printString("     (Sleeping)     ", 0, y++, (dim ? &darkGray : &gray), &black, 0);
+                printString("       (Спит)       ", 0, y++, (dim ? &darkGray : &gray), &black, 0);
             } else if (monst->creatureState == MONSTER_ALLY) {
-                printString("       (Ally)       ", 0, y++, (dim ? &darkGray : &gray), &black, 0);
+                printString("     (Союзник)      ", 0, y++, (dim ? &darkGray : &gray), &black, 0);
             } else if (monst->creatureState == MONSTER_FLEEING) {
-                printString("     (Fleeing)      ", 0, y++, (dim ? &darkGray : &gray), &black, 0);
+                printString("      (Бежит)       ", 0, y++, (dim ? &darkGray : &gray), &black, 0);
             } else if (monst->creatureState == MONSTER_WANDERING) {
                 if ((monst->bookkeepingFlags & MB_FOLLOWER) && monst->leader && (monst->leader->info.flags & MONST_IMMOBILE)) {
                     // follower of an immobile leader -- i.e. a totem
-                    printString("    (Worshiping)    ", 0, y++, (dim ? &darkGray : &gray), &black, 0);
+                    printString("   (Поклоняется)    ", 0, y++, (dim ? &darkGray : &gray), &black, 0);
                 } else if ((monst->bookkeepingFlags & MB_FOLLOWER) && monst->leader && (monst->leader->bookkeepingFlags & MB_CAPTIVE)) {
                     // actually a captor/torturer
-                    printString("     (Guarding)     ", 0, y++, (dim ? &darkGray : &gray), &black, 0);
+                    printString("     (Охраняет)     ", 0, y++, (dim ? &darkGray : &gray), &black, 0);
                 } else {
-                    printString("    (Wandering)     ", 0, y++, (dim ? &darkGray : &gray), &black, 0);
+                    printString("      (Бродит)      ", 0, y++, (dim ? &darkGray : &gray), &black, 0);
                 }
             } else if (monst->ticksUntilTurn > max(0, player.ticksUntilTurn) + player.movementSpeed) {
-                printString("   (Off balance)    ", 0, y++, (dim ? &darkGray : &gray), &black, 0);
+                printString("     (Шатается)     ", 0, y++, (dim ? &darkGray : &gray), &black, 0);
             } else if (monst->creatureState == MONSTER_TRACKING_SCENT) {
-                printString("     (Hunting)      ", 0, y++, (dim ? &darkGray : &gray), &black, 0);
+                printString("     (Охотится)     ", 0, y++, (dim ? &darkGray : &gray), &black, 0);
             }
         }
     }
@@ -5071,37 +5071,37 @@ unsigned long printCarriedItemDetails(item *theItem,
         encodeMessageColor(whiteColorEscape, 0, &white);
 
         if (theItem->category & (FOOD | SCROLL | POTION | WAND | STAFF | CHARM)) {
-            sprintf(buttons[b].text, "   %sa%spply   ", goldColorEscape, whiteColorEscape);
+            sprintf(buttons[b].text, "  применить (%sa%s)  ", goldColorEscape, whiteColorEscape);
             buttons[b].hotkey[0] = APPLY_KEY;
             b++;
         }
         if (theItem->category & (ARMOR | WEAPON | RING)) {
             if (theItem->flags & ITEM_EQUIPPED) {
-                sprintf(buttons[b].text, "  %sr%semove   ", goldColorEscape, whiteColorEscape);
+                sprintf(buttons[b].text, "  %s (%sr%s)  ", (theItem->category & WEAPON) ? "убрать" : "снять", goldColorEscape, whiteColorEscape);
                 buttons[b].hotkey[0] = UNEQUIP_KEY;
                 b++;
             } else {
-                sprintf(buttons[b].text, "   %se%squip   ", goldColorEscape, whiteColorEscape);
+                sprintf(buttons[b].text, "  %s (%se%s)  ", (theItem->category & WEAPON) ? "взять" : "надеть", goldColorEscape, whiteColorEscape);
                 buttons[b].hotkey[0] = EQUIP_KEY;
                 b++;
             }
         }
-        sprintf(buttons[b].text, "   %sd%srop    ", goldColorEscape, whiteColorEscape);
+        sprintf(buttons[b].text, "  положить (%sd%s)  ", goldColorEscape, whiteColorEscape);
         buttons[b].hotkey[0] = DROP_KEY;
         b++;
 
-        sprintf(buttons[b].text, "   %st%shrow   ", goldColorEscape, whiteColorEscape);
+        sprintf(buttons[b].text, "  бросить (%st%s)  ", goldColorEscape, whiteColorEscape);
         buttons[b].hotkey[0] = THROW_KEY;
         b++;
 
         if (itemCanBeCalled(theItem)) {
-            sprintf(buttons[b].text, "   %sc%sall    ", goldColorEscape, whiteColorEscape);
+            sprintf(buttons[b].text, "  назвать (%sc%s)  ", goldColorEscape, whiteColorEscape);
             buttons[b].hotkey[0] = CALL_KEY;
             b++;
         }
 
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[b].text, "  %sR%selabel  ", goldColorEscape, whiteColorEscape);
+            sprintf(buttons[b].text, "  сменить букву (%sR%s)  ", goldColorEscape, whiteColorEscape);
             buttons[b].hotkey[0] = RELABEL_KEY;
             b++;
         }

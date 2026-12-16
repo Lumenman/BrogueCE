@@ -49,9 +49,9 @@ static void drawMenuFlames(signed short flames[COLS][(ROWS + MENU_FLAME_ROW_PADD
     versionStringLength = strLenWithoutEscapes(gameConst->versionString);
 
     if (WIZARD_MODE) {
-        strcpy(gameModeString, "Wizard Mode");
+        strcpy(gameModeString, "Режим волшебника");
     } else if (rogue.mode == GAME_MODE_EASY) {
-        strcpy(gameModeString, "Easy Mode");
+        strcpy(gameModeString, "Лёгкий режим");
     }
     gameModeStringLength = strLenWithoutEscapes(gameModeString);
 
@@ -274,10 +274,10 @@ static void initializeMainMenuButton(brogueButton *button, char *textWithHotkey,
 /// @param buttons An array of buttons to initialize
 static void initializeMainMenuButtons(brogueButton *buttons) {
 
-    initializeMainMenuButton(&(buttons[0]), "     %sN%sew Game     ", 'n', 'N', NG_NEW_GAME);
-    initializeMainMenuButton(&(buttons[1]), " *     %sP%slay       ", 'p', 'P', NG_FLYOUT_PLAY);
-    initializeMainMenuButton(&(buttons[2]), " *     %sV%siew       ", 'v', 'V', NG_FLYOUT_VIEW);
-    initializeMainMenuButton(&(buttons[3]), "       %sQ%suit       ", 'q', 'Q', NG_QUIT);
+    initializeMainMenuButton(&(buttons[0]), "  Новая игра (%sn%s)  ", 'n', 'N', NG_NEW_GAME);
+    initializeMainMenuButton(&(buttons[1]), " *    Играть (%sp%s)    ", 'p', 'P', NG_FLYOUT_PLAY);
+    initializeMainMenuButton(&(buttons[2]), " *   Смотреть (%sv%s)   ", 'v', 'V', NG_FLYOUT_VIEW);
+    initializeMainMenuButton(&(buttons[3]), "     Выход (%sq%s)      ", 'q', 'Q', NG_QUIT);
 
     // Add a left-facing triangle to all the buttons except quit
     for (int i=0; i<MAIN_MENU_BUTTON_COUNT-1; i++) {
@@ -366,17 +366,17 @@ static void initializeFlyoutMenu(buttonState *menu, screenDisplayBuffer *shadowB
     if (rogue.nextGame == NG_FLYOUT_PLAY) {
 
         buttonCount = 4;
-        initializeMainMenuButton(&(buttons[0]), "  New %sS%seeded Game  ", 's', 'S', NG_NEW_GAME_WITH_SEED);
-        initializeMainMenuButton(&(buttons[1]), "     %sL%soad Game     ", 'l', 'L', NG_OPEN_GAME);
-        initializeMainMenuButton(&(buttons[2]), "  Change V%sa%sriant   ", 'a', 'A', NG_GAME_VARIANT);
-        initializeMainMenuButton(&(buttons[3]), "   Change %sM%sode     ", 'm', 'M', NG_GAME_MODE);
+        initializeMainMenuButton(&(buttons[0]), "  Игра по сиду (%ss%s)  ", 's', 'S', NG_NEW_GAME_WITH_SEED);
+        initializeMainMenuButton(&(buttons[1]), "   Загрузить (%sl%s)    ", 'l', 'L', NG_OPEN_GAME);
+        initializeMainMenuButton(&(buttons[2]), "    Вариант (%sa%s)     ", 'a', 'A', NG_GAME_VARIANT);
+        initializeMainMenuButton(&(buttons[3]), "     Режим (%sm%s)      ", 'm', 'M', NG_GAME_MODE);
 
     } else if (rogue.nextGame == NG_FLYOUT_VIEW) {
 
         buttonCount = 3;
-        initializeMainMenuButton(&(buttons[0]), "   View %sR%secording  ", 'r', 'R', NG_VIEW_RECORDING);
-        initializeMainMenuButton(&(buttons[1]), "    %sH%sigh Scores    ", 'h', 'H', NG_HIGH_SCORES);
-        initializeMainMenuButton(&(buttons[2]), "    %sG%same Stats     ", 'g', 'G', NG_GAME_STATS);
+        initializeMainMenuButton(&(buttons[0]), "     Запись (%sr%s)     ", 'r', 'R', NG_VIEW_RECORDING);
+        initializeMainMenuButton(&(buttons[1]), "    Рекорды (%sh%s)     ", 'h', 'H', NG_HIGH_SCORES);
+        initializeMainMenuButton(&(buttons[2]), "   Статистика (%sg%s)   ", 'g', 'G', NG_GAME_STATS);
 
     } else {
         return;
@@ -395,15 +395,15 @@ static void chooseGameVariant(void) {
     encodeMessageColor(whiteColorEscape, 0, &white);
 
     snprintf(textBuf, TEXT_MAX_LENGTH, "%sBrogue%s\n", goldColorEscape, whiteColorEscape);
-    append(textBuf, "Classic Brogue. The endlessly captivating masterpiece of dungeon adventuring.\n\n", TEXT_MAX_LENGTH);
+    append(textBuf, "Классический Brogue. Бесконечно увлекательный шедевр подземных приключений.\n\n", TEXT_MAX_LENGTH);
 
     snprintf(tmpBuf, TEXT_MAX_LENGTH, "%sRapid Brogue%s\n", goldColorEscape, whiteColorEscape);
     append(textBuf, tmpBuf, TEXT_MAX_LENGTH);
-    append(textBuf, "Die faster and more often in this quarter-length version of the classic game!\n\n", TEXT_MAX_LENGTH);
+    append(textBuf, "Умирай быстрее и чаще в версии классики длиной в четверть!\n\n", TEXT_MAX_LENGTH);
 
     snprintf(tmpBuf, TEXT_MAX_LENGTH, "%sBullet Brogue%s\n", goldColorEscape, whiteColorEscape);
     append(textBuf, tmpBuf, TEXT_MAX_LENGTH);
-    append(textBuf, "No time? Death wish? Bullet Brogue is for you. Not best for new players!\n\n", TEXT_MAX_LENGTH);
+    append(textBuf, "Нет времени? Жажда смерти? Bullet Brogue - для тебя. Новичкам не советуем!\n\n", TEXT_MAX_LENGTH);
 
     brogueButton buttons[3];
     initializeMainMenuButton(&(buttons[0]), "  %sR%sapid Brogue     ", 'r', 'R', NG_NOTHING);
@@ -434,24 +434,24 @@ static void chooseGameMode(void) {
     encodeMessageColor(goldColorEscape, 0, &yellow);
     encodeMessageColor(whiteColorEscape, 0, &white);
 
-    snprintf(textBuf, TEXT_MAX_LENGTH, "%sNormal Mode%s\n", goldColorEscape, whiteColorEscape);
-    append(textBuf, "Punishingly difficult. Maliciously alluring. Perfectly normal.\n\n", TEXT_MAX_LENGTH);
+    snprintf(textBuf, TEXT_MAX_LENGTH, "%sОбычный режим%s\n", goldColorEscape, whiteColorEscape);
+    append(textBuf, "Беспощадно трудный. Коварно манящий. Совершенно обычный.\n\n", TEXT_MAX_LENGTH);
 
-    snprintf(tmpBuf, TEXT_MAX_LENGTH, "%sEasy Mode%s\n", goldColorEscape, whiteColorEscape);
+    snprintf(tmpBuf, TEXT_MAX_LENGTH, "%sЛёгкий режим%s\n", goldColorEscape, whiteColorEscape);
     append(textBuf, tmpBuf, TEXT_MAX_LENGTH);
-    append(textBuf, "Succumb to temptation and transform into a powerful demon, taking 20% as much damage. "
-                    "But great power comes at a great price -- you keep only 10% of your score.\n\n", TEXT_MAX_LENGTH);
+    append(textBuf, "Поддайся искушению и стань могучим демоном, получающим лишь 20% урона. "
+                    "Но великая сила требует великой платы: тебе останется лишь 10% очков.\n\n", TEXT_MAX_LENGTH);
 
-    snprintf(tmpBuf, TEXT_MAX_LENGTH, "%sWizard Mode%s\n", goldColorEscape, whiteColorEscape);
+    snprintf(tmpBuf, TEXT_MAX_LENGTH, "%sРежим волшебника%s\n", goldColorEscape, whiteColorEscape);
     append(textBuf, tmpBuf, TEXT_MAX_LENGTH);
-    append(textBuf, "Play as an invincible wizard that starts with legendary items and is magically reborn after every "
-                    "death. Summon monsters and make them friend or foe. Conjure any item out of thin air. "
-                    "(Your score is not saved.)", TEXT_MAX_LENGTH);
+    append(textBuf, "Играй неуязвимым волшебником: он начинает с легендарными предметами и магически возрождается после каждой "
+                    "смерти. Призывай монстров в друзья или во враги. Создавай любые предметы из воздуха. "
+                    "(Очки не сохраняются.)", TEXT_MAX_LENGTH);
 
     brogueButton buttons[3];
-    initializeMainMenuButton(&(buttons[0]), "      %sW%sizard       ", 'w', 'W', NG_NOTHING);
-    initializeMainMenuButton(&(buttons[1]), "       %sE%sasy        ", 'e', 'E', NG_NOTHING);
-    initializeMainMenuButton(&(buttons[2]), "      %sN%sormal       ", 'n', 'N', NG_NOTHING);
+    initializeMainMenuButton(&(buttons[0]), "   Волшебник (%sw%s)    ", 'w', 'W', NG_NOTHING);
+    initializeMainMenuButton(&(buttons[1]), "     Лёгкий (%se%s)     ", 'e', 'E', NG_NOTHING);
+    initializeMainMenuButton(&(buttons[2]), "    Обычный (%sn%s)     ", 'n', 'N', NG_NOTHING);
     const SavedDisplayBuffer rbuf = saveDisplayBuffer();
     gameMode = printTextBox(textBuf, 10, 5, 66, &white, &black, buttons, 3);
     restoreDisplayBuffer(&rbuf);
@@ -857,7 +857,7 @@ boolean dialogChooseFile(char *path, const char *suffix, const char *prompt) {
     free(membuf);
 
     if (count == 0) {
-        dialogAlert("No applicable files found.");
+        dialogAlert("Подходящих файлов не найдено.");
         return false;
     } else {
         return retval;
@@ -935,7 +935,7 @@ static void addRuntoGameStats(rogueRun *run, gameStats *stats) {
 }
 
 /// @brief Display the game stats screen
-/// Includes "All Time" stats and "Recent" stats. The player can reset their recent stats at any time.
+/// Includes "За всё время" stats and "Недавние" stats. The player can reset their recent stats at any time.
 static void viewGameStats(void) {
 
     gameStats allTimeStats = {0};
@@ -979,36 +979,36 @@ static void viewGameStats(void) {
 
     color titleColor = black;
     applyColorAverage(&titleColor, &itemMessageColor, 100);
-    printString("-- GAME STATS --", (COLS - 17 + 1) / 2, 0, &titleColor, &black, &dbuf);
+    printString("-- СТАТИСТИКА --", (COLS - 17 + 1) / 2, 0, &titleColor, &black, &dbuf);
 
-    sprintf(buf,"%-30s%16s%16s","", "All Time", "Recent");
+    sprintf(buf,"%-30s%16s%16s","", "За всё время", "Недавние");
     printString(buf, offset, i, &itemMessageColor, &black, &dbuf);
 
-    sprintf(buf,"%-30s%s%16i%16i","Games Played", whiteColorEscape, allTimeStats.games, recentStats.games);
+    sprintf(buf,"%-30s%s%16i%16i","Сыграно игр", whiteColorEscape, allTimeStats.games, recentStats.games);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
     i++;
-    sprintf(buf,"%-30s%s%16i%16i","Won", whiteColorEscape, allTimeStats.won, recentStats.won);
+    sprintf(buf,"%-30s%s%16i%16i","Побед", whiteColorEscape, allTimeStats.won, recentStats.won);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
 
-    sprintf(buf,"%-30s%s%16.1f%16.1f","Win Rate (%)", whiteColorEscape, allTimeStats.winRate, recentStats.winRate);
+    sprintf(buf,"%-30s%s%16.1f%16.1f","Доля побед (%)", whiteColorEscape, allTimeStats.winRate, recentStats.winRate);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
 
-    sprintf(buf,"%-30s%s%16i%16i","Escaped", whiteColorEscape, allTimeStats.escaped, recentStats.escaped);
+    sprintf(buf,"%-30s%s%16i%16i","Выбрался", whiteColorEscape, allTimeStats.escaped, recentStats.escaped);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
 
-    sprintf(buf,"%-30s%s%16i%16i","Mastered", whiteColorEscape, allTimeStats.mastered, recentStats.mastered);
+    sprintf(buf,"%-30s%s%16i%16i","Покорил", whiteColorEscape, allTimeStats.mastered, recentStats.mastered);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
     i++;
-    sprintf(buf,"%-30s%s%16i%16i","High Score", whiteColorEscape, allTimeStats.highestScore, recentStats.highestScore);
+    sprintf(buf,"%-30s%s%16i%16i","Лучший счёт", whiteColorEscape, allTimeStats.highestScore, recentStats.highestScore);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
 
-    sprintf(buf,"%-30s%s%16i%16i","Most Gold", whiteColorEscape, allTimeStats.mostGold, recentStats.mostGold);
+    sprintf(buf,"%-30s%s%16i%16i","Больше всего золота", whiteColorEscape, allTimeStats.mostGold, recentStats.mostGold);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
 
-    sprintf(buf,"%-30s%s%16i%16i","Most Lumenstones", whiteColorEscape, allTimeStats.mostLumenstones, recentStats.mostLumenstones);
+    sprintf(buf,"%-30s%s%16i%16i","Больше всего светокамней", whiteColorEscape, allTimeStats.mostLumenstones, recentStats.mostLumenstones);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
     i++;
-    sprintf(buf,"%-30s%s%16i%16i","Deepest Level", whiteColorEscape, allTimeStats.deepestLevel, recentStats.deepestLevel);
+    sprintf(buf,"%-30s%s%16i%16i","Наибольшая глубина", whiteColorEscape, allTimeStats.deepestLevel, recentStats.deepestLevel);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
 
     float allTimeAverageDepth = 0;
@@ -1021,7 +1021,7 @@ static void viewGameStats(void) {
         recentAverageDepth = (float) recentStats.cumulativeLevels / recentStats.games;
     }
 
-    sprintf(buf,"%-30s%s%16.1f%16.1f","Average Depth", whiteColorEscape, allTimeAverageDepth, recentAverageDepth);
+    sprintf(buf,"%-30s%s%16.1f%16.1f","Средняя глубина", whiteColorEscape, allTimeAverageDepth, recentAverageDepth);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
 
     char allTimeFewestTurns[20] = "-";
@@ -1032,19 +1032,19 @@ static void viewGameStats(void) {
     if (recentStats.fewestTurnsWin > 0) {
         sprintf(recentFewestTurns, "%i", recentStats.fewestTurnsWin);
     }
-    sprintf(buf,"%-30s%s%16s%16s","Shortest Win (Turns)", whiteColorEscape, allTimeFewestTurns, recentFewestTurns);
+    sprintf(buf,"%-30s%s%16s%16s","Быстрейшая победа (ходов)", whiteColorEscape, allTimeFewestTurns, recentFewestTurns);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
     i++;
-    sprintf(buf,"%-30s%s%16i%16i","Longest Win Streak", whiteColorEscape, allTimeStats.longestWinStreak, recentStats.longestWinStreak);
+    sprintf(buf,"%-30s%s%16i%16i","Лучшая серия побед", whiteColorEscape, allTimeStats.longestWinStreak, recentStats.longestWinStreak);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
 
-    sprintf(buf,"%-30s%s%16i%16i","Longest Mastery Streak", whiteColorEscape, allTimeStats.longestMasteryStreak, recentStats.longestMasteryStreak);
+    sprintf(buf,"%-30s%s%16i%16i","Лучшая серия покорений", whiteColorEscape, allTimeStats.longestMasteryStreak, recentStats.longestMasteryStreak);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
     i++;
-    sprintf(buf,"%-30s%s%32i","Current Win Streak", whiteColorEscape, recentStats.currentWinStreak);
+    sprintf(buf,"%-30s%s%32i","Текущая серия побед", whiteColorEscape, recentStats.currentWinStreak);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
 
-    sprintf(buf,"%-30s%s%32i","Current Mastery Streak", whiteColorEscape, recentStats.currentMasteryStreak);
+    sprintf(buf,"%-30s%s%32i","Текущая серия покорений", whiteColorEscape, recentStats.currentMasteryStreak);
     printString(buf, offset, ++i, &itemMessageColor, &black, &dbuf);
     i++;
 
@@ -1060,8 +1060,8 @@ static void viewGameStats(void) {
     color continueColor = black;
     applyColorAverage(&continueColor, &goodMessageColor, 100);
 
-    printString(KEYBOARD_LABELS ? "Press space or click to continue." : "Touch anywhere to continue.",
-                (COLS - strLenWithoutEscapes(KEYBOARD_LABELS ? "Press space or click to continue." : "Touch anywhere to continue.")) / 2,
+    printString(KEYBOARD_LABELS ? "Нажми пробел или щёлкни, чтобы продолжить." : "Коснись экрана, чтобы продолжить.",
+                (COLS - strLenWithoutEscapes(KEYBOARD_LABELS ? "Нажми пробел или щёлкни, чтобы продолжить." : "Коснись экрана, чтобы продолжить.")) / 2,
                 ROWS - 1, &continueColor, &black, 0);
 
     commitDraws();
@@ -1071,16 +1071,16 @@ static void viewGameStats(void) {
         brogueButton buttons[1];
         initializeButton(&(buttons[0]));
         if (KEYBOARD_LABELS) {
-            sprintf(buttons[0].text,  "  %sR%seset  ", yellowColorEscape, whiteColorEscape);
+            sprintf(buttons[0].text,  "  Сброс (%sr%s)  ", yellowColorEscape, whiteColorEscape);
         } else {
-            strcpy(buttons[0].text, "  Reset  ");
+            strcpy(buttons[0].text, "  Сброс  ");
         }
         buttons[0].hotkey[0] = 'R';
         buttons[0].hotkey[1] = 'r';
         buttons[0].x = 74;
         buttons[0].y = i;
 
-        if (buttonInputLoop(buttons, 1, 74, 25, 10, 3, NULL) == 0 && confirm("Reset recent stats?",false)) {
+        if (buttonInputLoop(buttons, 1, 74, 25, 10, 3, NULL) == 0 && confirm("Сбросить недавнюю статистику?",false)) {
             saveResetRun();
         }
     } else {
@@ -1154,7 +1154,7 @@ void mainBrogueJunction(void) {
                         } else {
                             sprintf(seedDefault, "%llu", (unsigned long long)previousGameSeed);
                         }
-                        if (getInputTextString(buf, "Generate dungeon with seed number:",
+                        if (getInputTextString(buf, "Создать подземелье с сидом:",
                                                20, // length of "18446744073709551615" (2^64 - 1)
                                                seedDefault,
                                                "",
@@ -1192,7 +1192,7 @@ void mainBrogueJunction(void) {
                     strcpy(rogue.currentGamePath, rogue.nextGamePath);
                     rogue.nextGamePath[0] = '\0';
                 } else {
-                    dialogChooseFile(path, GAME_SUFFIX, "Open saved game:");
+                    dialogChooseFile(path, GAME_SUFFIX, "Открыть сохранённую игру:");
                     //chooseFile(path, "Open saved game: ", "Saved game", GAME_SUFFIX);
                 }
 
@@ -1220,7 +1220,7 @@ void mainBrogueJunction(void) {
                     strcpy(rogue.currentGamePath, rogue.nextGamePath);
                     rogue.nextGamePath[0] = '\0';
                 } else {
-                    dialogChooseFile(path, RECORDING_SUFFIX, "View recording:");
+                    dialogChooseFile(path, RECORDING_SUFFIX, "Смотреть запись:");
                     //chooseFile(path, "View recording: ", "Recording", RECORDING_SUFFIX);
                 }
 

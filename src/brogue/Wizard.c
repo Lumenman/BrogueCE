@@ -98,7 +98,7 @@ static short dialogCreateItemChooseVorpalEnemy(void) {
         initializeCreateItemButton(&(buttons[i]), buttonText);
     }
 
-    return dialogSelectEntryFromList(buttons, i, "Choose a vorpal enemy:");
+    return dialogSelectEntryFromList(buttons, i, "Выбери врага для руны упокоения:");
 }
 
 // Display a dialog window for the user to select a runic for the given armor or weapon.
@@ -146,10 +146,10 @@ static void dialogCreateItemChooseRunic(item *theItem){
         }
     }
     // add an extra button for choosing no runic
-    initializeCreateItemButton(&(buttons[i]), "No Runic");
+    initializeCreateItemButton(&(buttons[i]), "Без руны");
     noRunic = i;
 
-    selectedRunic = dialogSelectEntryFromList(buttons, i+1, "Choose a runic:");
+    selectedRunic = dialogSelectEntryFromList(buttons, i+1, "Выбери руну:");
 
     if (selectedRunic >=0 && selectedRunic != noRunic) {
         theItem->enchant2 = selectedRunic + runicOffset;
@@ -189,7 +189,7 @@ static short dialogCreateItemChooseKind(enum itemCategory category) {
         initializeCreateItemButton(&(buttons[i]), buttonText);
     }
 
-    sprintf(title,"Create %s:",itemCategoryNames[unflag(category)]);
+    sprintf(title,"Создать: %s",itemCategoryNames[unflag(category)]);
     return dialogSelectEntryFromList(buttons, i, title);
 }
 
@@ -231,7 +231,7 @@ static void dialogCreateItemChooseEnchantmentLevel(item *theItem) {
         }
     }
 
-    sprintf(prompt, "How many enchants (%d to %d) [default %d]?", minVal, maxVal, defaultVal);
+    sprintf(prompt, "Сколько зачарований (от %d до %d) [по умолчанию %d]?", minVal, maxVal, defaultVal);
     getInputTextString(inputBuf, prompt, maxInputLength, "", "", TEXT_INPUT_NORMAL, true);
 
     // Validate the input
@@ -291,10 +291,10 @@ static void dialogCreateMonsterChooseMutation(creature *theMonster) {
         }
     }
     // add an extra button for choosing no mutation
-    initializeCreateItemButton(&(buttons[j]), "No mutation");
+    initializeCreateItemButton(&(buttons[j]), "Без мутации");
     noMutation = j;
 
-    selectedMutation = dialogSelectEntryFromList(buttons, j+1, "Choose a mutation:");
+    selectedMutation = dialogSelectEntryFromList(buttons, j+1, "Выбери мутацию:");
 
     if (selectedMutation >= 0 && selectedMutation != noMutation) {
         mutateMonster(theMonster, buttons[selectedMutation].command); // Retrieve the mutation index from the button
@@ -339,7 +339,7 @@ static void dialogCreateMonster(void) {
     }
 
     // choose a monster range
-    monsterOffset = dialogSelectEntryFromList(buttons, buttonCount, "Create monster:");
+    monsterOffset = dialogSelectEntryFromList(buttons, buttonCount, "Создать монстра:");
     if (monsterOffset == -1) {
         return;
     }
@@ -354,7 +354,7 @@ static void dialogCreateMonster(void) {
     }
 
     // choose a monster
-    selectedMonster = dialogSelectEntryFromList(buttons, buttonCount, "Create monster:");
+    selectedMonster = dialogSelectEntryFromList(buttons, buttonCount, "Создать монстра:");
     if (selectedMonster == -1) {
         return;
     }
@@ -369,10 +369,12 @@ static void dialogCreateMonster(void) {
     }
     initializeMonster(theMonster, false);
     
+    char monstAcc[COLS];
+    ruDecline(monstAcc, theMonster->info.monsterName, RU_ACC);
     if (theMonster->info.displayChar == G_TURRET) {
-        sprintf(theMessage, "Create %s where? Choose a visible wall.", theMonster->info.monsterName);
+        sprintf(theMessage, "Где создать %s? Выбери видимую стену.", monstAcc);
     } else {
-        sprintf(theMessage, "Create %s where? Choose a visible unobstructed location.", theMonster->info.monsterName);
+        sprintf(theMessage, "Где создать %s? Выбери видимое свободное место.", monstAcc);
     }
     temporaryMessage(theMessage, REFRESH_SIDEBAR);
 
@@ -391,7 +393,7 @@ static void dialogCreateMonster(void) {
         }
 
         if (!locationIsValid) {
-            sprintf(theMessage, "Invalid location. %s", KEYBOARD_LABELS ? "-- Press space or click to continue --" : "-- Touch anywhere to continue --");
+            sprintf(theMessage, "Неподходящее место. %s", KEYBOARD_LABELS ? "-- Нажми пробел или щёлкни, чтобы продолжить --" : "-- Коснись экрана, чтобы продолжить --");
             temporaryMessage(theMessage, REQUIRE_ACKNOWLEDGMENT);
             killCreature(theMonster, true);
             removeDeadMonsters();
@@ -416,15 +418,15 @@ static void dialogCreateMonster(void) {
             || theMonster->info.monsterID == MK_PHOENIX_EGG
             || theMonster->info.monsterID == MK_PHYLACTERY
                 ) {
-            sprintf(theMessage, "Make the %s your ally?", theMonster->info.monsterName);
+            sprintf(theMessage, "Сделать %s союзником?", monstAcc);
             if (confirm(theMessage, false)) {
                 becomeAllyWith(theMonster);
-                sprintf(theMessage, "Allied %s created.", theMonster->info.monsterName);
+                sprintf(theMessage, "Создан союзник: %s.", theMonster->info.monsterName);
             } else {
-                sprintf(theMessage, "%s created.", theMonster->info.monsterName);
+                sprintf(theMessage, "Создан монстр: %s.", theMonster->info.monsterName);
             }
         } else {
-            sprintf(theMessage, "%s created.", theMonster->info.monsterName);
+            sprintf(theMessage, "Создан монстр: %s.", theMonster->info.monsterName);
         }
         message(theMessage, 0);
     } else {  // no location chosen
@@ -445,7 +447,7 @@ static void dialogCreateItem(void) {
     char theItemName[100]="";
 
     if (numberOfItemsInPack() == MAX_PACK_ITEMS) {
-        messageWithColor("Your pack is already full.", &itemMessageColor, 0);
+        messageWithColor("Твой рюкзак уже полон.", &itemMessageColor, 0);
         return;
     }
 
@@ -454,7 +456,7 @@ static void dialogCreateItem(void) {
         initializeCreateItemButton(&(buttons[i]), buttonText);
     }
 
-    selectedCategory = dialogSelectEntryFromList(buttons, i, "Create item:");
+    selectedCategory = dialogSelectEntryFromList(buttons, i, "Создать предмет:");
 
     if (selectedCategory == -1) {
         return;
@@ -477,7 +479,9 @@ static void dialogCreateItem(void) {
 
     if (Fl(selectedCategory) == GOLD) {
         rogue.gold += theItem->quantity;
-        sprintf(message, "you found %i pieces of gold.%s", theItem->quantity, rogue.featRecord[FEAT_TONE] ? ".. and strike a tone of disappointment." : "");
+        sprintf(message, "ты нашёл %i %s.%s", theItem->quantity,
+                ruPluralWord(theItem->quantity, "золотую монету", "золотые монеты", "золотых монет"),
+                rogue.featRecord[FEAT_TONE] ? ".. и разочарованно вздыхаешь." : "");
         rogue.featRecord[FEAT_TONE] = false;
         messageWithColor(message, &itemMessageColor, 0);
         deleteItem(theItem);
@@ -493,7 +497,7 @@ static void dialogCreateItem(void) {
     }
 
     if (theItem->flags & ITEM_CAN_BE_IDENTIFIED && !(Fl(selectedCategory) & NEVER_IDENTIFIABLE)) {
-        if (confirm("Identify the item?", false)) {
+        if (confirm("Опознать предмет?", false)) {
             identify(theItem);
         }
     }
@@ -501,7 +505,7 @@ static void dialogCreateItem(void) {
     theItem = addItemToPack(theItem);
     itemName(theItem, theItemName, true, true, NULL);
 
-    sprintf(message,"you now have %s (%c).", theItemName, theItem->inventoryLetter);
+    sprintf(message,"теперь у тебя есть %s (%c).", theItemName, theItem->inventoryLetter);
     messageWithColor(message, &itemMessageColor, 0);
 }
 
@@ -509,10 +513,10 @@ void dialogCreateItemOrMonster(void) {
     brogueButton buttons[DIALOG_CREATE_ITEM_MAX_BUTTONS];
     short selectedType;
 
-    initializeCreateItemButton(&(buttons[0]), "Item");
-    initializeCreateItemButton(&(buttons[1]), "Monster");
+    initializeCreateItemButton(&(buttons[0]), "Предмет");
+    initializeCreateItemButton(&(buttons[1]), "Монстр");
 
-    selectedType = dialogSelectEntryFromList(buttons, 2, "Create:");
+    selectedType = dialogSelectEntryFromList(buttons, 2, "Создать:");
 
     if (selectedType == 0) {
         dialogCreateItem();

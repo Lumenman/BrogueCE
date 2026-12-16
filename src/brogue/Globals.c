@@ -1766,29 +1766,29 @@ const char monsterBookkeepingFlagDescriptions[32][COLS] = {
 };
 
 const statusEffect statusEffectCatalog[NUMBER_OF_STATUS_EFFECTS] = {
-    {"Searching",       false, 0}, // STATUS_SEARCHING
-    {"Donning Armor",   false, 0}, // STATUS_DONNING
-    {"Weakened: -",     false, 0}, // STATUS_WEAKENED
-    {"Telepathic",      true,  1}, // STATUS_TELEPATHIC
-    {"Hallucinating",   true,  0}, // STATUS_HALLUCINATING
-    {"Levitating",      true,  1}, // STATUS_LEVITATING
-    {"Slowed",          true,  0}, // STATUS_SLOWED
-    {"Hasted",          true,  0}, // STATUS_HASTED
-    {"Confused",        true,  0}, // STATUS_CONFUSED
-    {"Burning",         false, 0}, // STATUS_BURNING
-    {"Paralyzed",       false, 0}, // STATUS_PARALYZED
-    {"Poisoned",        false, 0}, // STATUS_POISONED
-    {"Stuck",           false, 0}, // STATUS_STUCK
-    {"Nauseous",        false, 0}, // STATUS_NAUSEOUS
-    {"Discordant",      true,  0}, // STATUS_DISCORDANT
-    {"Immune to Fire",  true,  1}, // STATUS_IMMUNE_TO_FIRE
+    {"Поиск",       false, 0}, // STATUS_SEARCHING
+    {"Надевание брони",   false, 0}, // STATUS_DONNING
+    {"Слабость: -",     false, 0}, // STATUS_WEAKENED
+    {"Телепатия",      true,  1}, // STATUS_TELEPATHIC
+    {"Галлюцинации",   true,  0}, // STATUS_HALLUCINATING
+    {"Левитация",      true,  1}, // STATUS_LEVITATING
+    {"Замедление",          true,  0}, // STATUS_SLOWED
+    {"Ускорение",          true,  0}, // STATUS_HASTED
+    {"Помрачение",        true,  0}, // STATUS_CONFUSED
+    {"Горение",         false, 0}, // STATUS_BURNING
+    {"Паралич",       false, 0}, // STATUS_PARALYZED
+    {"Отравление",        false, 0}, // STATUS_POISONED
+    {"Скованность",           false, 0}, // STATUS_STUCK
+    {"Тошнота",        false, 0}, // STATUS_NAUSEOUS
+    {"Раздор",      true,  0}, // STATUS_DISCORDANT
+    {"Огнестойкость",  true,  1}, // STATUS_IMMUNE_TO_FIRE
     {"",                false, 0}, // STATUS_EXPLOSION_IMMUNITY,
     {"",                false, 0}, // STATUS_NUTRITION,
     {"",                false, 0}, // STATUS_ENTERS_LEVEL_IN,
     {"",                false, 0}, // STATUS_ENRAGED,
-    {"Entranced",       true,  0}, // STATUS_ENTRANCED
-    {"Darkened",        true,  0}, // STATUS_DARKNESS
-    {"Lifespan",        false, 0}, // STATUS_LIFESPAN_REMAINING
-    {"Shielded",        true,  0}, // STATUS_SHIELDED
-    {"Invisible",       true,  0}, // STATUS_INVISIBLE
+    {"Транс",       true,  0}, // STATUS_ENTRANCED
+    {"Затемнение",        true,  0}, // STATUS_DARKNESS
+    {"Срок жизни",        false, 0}, // STATUS_LIFESPAN_REMAINING
+    {"Щит",        true,  0}, // STATUS_SHIELDED
+    {"Невидимость",       true,  0}, // STATUS_INVISIBLE
 };

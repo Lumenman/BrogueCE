@@ -91,16 +91,16 @@ const bolt boltCatalog_BulletBrogue[] = {
 
     //name              feat description                                         initial value
 const feat featTable_BulletBrogue[] = {
-    {"Pure Mage",       "Ascend without using a weapon.",                           true},
-    {"Pure Warrior",    "Ascend without using a staff, wand or charm.",             true},
-    {"Companion",       "Explore 3 new depths with an ally.",                       false},
-    {"Specialist",      "Enchant an item to +16.",                                  false},
-    {"Jellymancer",     "Obtain 90 jelly allies simultaneously.",                   false},
-    {"Dragonslayer",    "Slay a dragon with a melee attack.",                       false},
-    {"Paladin",         "Ascend without attacking an unaware or fleeing creature.", true},
-    {"Untempted",       "Ascend without picking up gold.",                          true},
-    {"Mirror Image",    "Clone yourself.",                                          false},
-    {"Esoteric",        "Teach an allied kraken to fly.",                           false},
+    {"Чистый маг",       "Подняться наверх, ни разу не применив оружие.",                           true},
+    {"Чистый воин",    "Подняться наверх без посохов, жезлов и оберегов.",             true},
+    {"Спутник",       "Исследовать 3 новые глубины с союзником.",                       false},
+    {"Специалист",      "Зачаровать предмет до +16.",                                  false},
+    {"Повелитель желе",     "Иметь одновременно 90 союзников-желе.",                   false},
+    {"Драконоборец",    "Убить дракона в ближнем бою.",                       false},
+    {"Паладин",         "Подняться наверх, не нападая на беспечных или бегущих.", true},
+    {"Неподкупный",       "Подняться наверх, не подобрав ни монеты.",                          true},
+    {"Двойник",    "Создать своего двойника.",                                          false},
+    {"Эзотерик",        "Научить союзного кракена летать.",                           false},
 };
 
 // Number of lumenstones on each level past amulet
@@ -667,8 +667,8 @@ const meteredItemGenerationTable meteredItemsGenerationTable_BulletBrogue[] = {
 
 // levelFeelings[0] -> AMULET_LEVEL, levelFeelings[1] -> DEEPEST_LEVEL
 levelFeeling levelFeelings_BulletBrogue[] = {
-    { .message = "An alien energy permeates the area. The Amulet of Yendor must be nearby!", .color = &itemMessageColor },
-    { .message = "An overwhelming sense of peace... nah, not in this dungeon.", .color = &lightBlue }
+    { .message = "Всё вокруг пронизывает чуждая энергия. Амулет Йендора где-то рядом!", .color = &itemMessageColor },
+    { .message = "Тебя охватывает всепоглощающее чувство мира... да нет, не в этом подземелье.", .color = &lightBlue }
 };
 
 itemTable potionTable_BulletBrogue[] = {

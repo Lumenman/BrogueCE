@@ -134,40 +134,20 @@ static void screen_update_benchmark(void) {
 }
 #endif
 
-static const char *getOrdinalSuffix(int number) {
-    // Handle special cases for 11, 12, and 13
-    if (number == 11 || number == 12 || number == 13) {
-        return "th";
-    }
-
-    // Determine the suffix based on the last digit
-    int lastDigit = number % 10;
-    switch (lastDigit) {
-        case 1:
-            return "st";
-        case 2:
-            return "nd";
-        case 3:
-            return "rd";
-        default:
-            return "th";
-    }
-}
-
 static void welcome(void) {
     char buf[DCOLS*3], buf2[DCOLS*3];
-    message("добро пожаловать в Подземелья Рока, искатель приключений! Ёлка, ёж, № 5, «щука».", 0);
-    strcpy(buf, "Retrieve the ");
+    message("Добро пожаловать в Подземелья Рока, искатель приключений!", 0);
+    strcpy(buf, "Добудь ");
     encodeMessageColor(buf, strlen(buf), &itemMessageColor);
-    strcat(buf, "Amulet of Yendor");
+    strcat(buf, "Амулет Йендора");
     encodeMessageColor(buf, strlen(buf), &white);
-    sprintf(buf2, " from the %i%s floor and escape with it!", gameConst->amuletLevel, getOrdinalSuffix(gameConst->amuletLevel));
+    sprintf(buf2, " на %i-м ярусе и выберись с ним наружу!", gameConst->amuletLevel);
     strcat(buf, buf2);
     message(buf, 0);
     if (KEYBOARD_LABELS) {
-        messageWithColor("Press <?> for help at any time.", &backgroundMessageColor, 0);
+        messageWithColor("Нажми <?>, чтобы открыть справку.", &backgroundMessageColor, 0);
     }
-    flavorMessage("The doors to the dungeon slam shut behind you.");
+    flavorMessage("Двери подземелья с грохотом захлопываются за твоей спиной.");
 }
 
 void initializeGameVariant(void) {
@@ -1091,7 +1071,7 @@ void gameOver(char *killedBy, boolean useCustomPhrasing) {
     if (rogue.quit) {
         if (rogue.playbackMode) {
             rogue.playbackMode = false;
-            message("(The player quit at this point.)", REQUIRE_ACKNOWLEDGMENT);
+            message("(Здесь игрок вышел из игры.)", REQUIRE_ACKNOWLEDGMENT);
             rogue.playbackMode = true;
         }
     } else {
@@ -1099,10 +1079,10 @@ void gameOver(char *killedBy, boolean useCustomPhrasing) {
         if (!D_IMMORTAL && !nonInteractivePlayback) {
             rogue.playbackMode = false;
         }
-        strcpy(buf, "You die...");
+        strcpy(buf, "Ты умираешь...");
         if (KEYBOARD_LABELS) {
             encodeMessageColor(buf, strlen(buf), &gray);
-            strcat(buf, " (press 'i' to view your inventory)");
+            strcat(buf, " (нажми 'i', чтобы посмотреть инвентарь)");
         }
         player.currentHP = 0; // So it shows up empty in the side bar.
         refreshSideBar(-1, -1, false);
@@ -1117,7 +1097,7 @@ void gameOver(char *killedBy, boolean useCustomPhrasing) {
                 && theEvent.param1 != ESCAPE_KEY
                 && theEvent.param1 != INVENTORY_KEY) {
 
-                flashTemporaryAlert(" -- Press space or click to continue, or press 'i' to view inventory -- ", 1500);
+                flashTemporaryAlert(" -- Пробел или щелчок - продолжить, 'i' - инвентарь -- ", 1500);
             } else if (theEvent.eventType == KEYSTROKE && theEvent.param1 == INVENTORY_KEY) {
                 for (theItem = packItems->nextItem; theItem != NULL; theItem = theItem->nextItem) {
                     identify(theItem);
@@ -1136,7 +1116,7 @@ void gameOver(char *killedBy, boolean useCustomPhrasing) {
     rogue.creaturesWillFlashThisTurn = false;
 
     if (D_IMMORTAL && !rogue.quit) {
-        message("...but then you get better.", 0);
+        message("...но потом тебе становится лучше.", 0);
         player.currentHP = player.info.maxHP;
         if (player.status[STATUS_NUTRITION] < 10) {
             player.status[STATUS_NUTRITION] = STOMACH_SIZE;
@@ -1181,11 +1161,11 @@ void gameOver(char *killedBy, boolean useCustomPhrasing) {
     }
     strcpy(highScoreText, buf);
     if (theEntry.score > 0) {
-        sprintf(buf2, (numGems > 0) ? " with treasure worth %li gold" : " with %li gold", theEntry.score);
+        sprintf(buf2, (numGems > 0) ? ", сокровища на %li золотых" : ", золота: %li", theEntry.score);
         strcat(buf, buf2);
     }
     if (numberOfMatchingPackItems(AMULET, 0, 0, false) > 0) {
-        strcat(buf, ", amulet in hand");
+        strcat(buf, ", с амулетом в руках");
     }
     strcat(buf, ".");
     strcat(highScoreText, ".");
@@ -1264,24 +1244,24 @@ void victory(boolean superVictory) {
     // First screen - Congratulations...
     //
     if (superVictory) {
-        message(    "Light streams through the portal, and you are teleported out of the dungeon.", 0);
+        message(    "Портал заливает светом, и ты переносишься прочь из подземелья.", 0);
         screenDisplayBuffer dbuf = displayBuffer;
         funkyFade(&dbuf, &superVictoryColor, 0, 240, mapToWindowX(player.loc.x), mapToWindowY(player.loc.y), false);
         displayMoreSign();
-        printString("Congratulations; you have transcended the Dungeons of Doom!                 ", mapToWindowX(0), mapToWindowY(-1), &black, &white, 0);
+        printString("Поздравляем: ты превзошёл Подземелья Рока!                                  ", mapToWindowX(0), mapToWindowY(-1), &black, &white, 0);
         displayMoreSign();
         clearDisplayBuffer(&dbuf);
         deleteMessages();
-        strcpy(displayedMessage[0], "You retire in splendor, forever renowned for your remarkable triumph.     ");
+        strcpy(displayedMessage[0], "Ты уходишь на покой в роскоши, навеки прославленный своим триумфом. ");
     } else {
-        message(    "You are bathed in sunlight as you throw open the heavy doors.", 0);
+        message(    "Ты распахиваешь тяжёлые двери, и тебя заливает солнечный свет.", 0);
         screenDisplayBuffer dbuf = displayBuffer;
         funkyFade(&dbuf, &white, 0, 240, mapToWindowX(player.loc.x), mapToWindowY(player.loc.y), false);
         displayMoreSign();
-        printString("Congratulations; you have escaped from the Dungeons of Doom!     ", mapToWindowX(0), mapToWindowY(-1), &black, &white, 0);
+        printString("Поздравляем: ты выбрался из Подземелий Рока!                     ", mapToWindowX(0), mapToWindowY(-1), &black, &white, 0);
         displayMoreSign();
         deleteMessages();
-        strcpy(displayedMessage[0], "You sell your treasures and live out your days in fame and glory.");
+        strcpy(displayedMessage[0], "Ты продаёшь сокровища и доживаешь свои дни в славе и почёте.");
     }
 
     screenDisplayBuffer dbuf;
@@ -1293,7 +1273,7 @@ void victory(boolean superVictory) {
     printString(displayedMessage[0], mapToWindowX(0), mapToWindowY(-1), &white, &black, &dbuf);
 
     plotCharToBuffer(G_GOLD, mapToWindow((pos){ 2, 1 }), &yellow, &black, &dbuf);
-    printString("Gold", mapToWindowX(4), mapToWindowY(1), &white, &black, &dbuf);
+    printString("Золото", mapToWindowX(4), mapToWindowY(1), &white, &black, &dbuf);
     sprintf(buf, "%li", rogue.gold);
     printString(buf, mapToWindowX(60), mapToWindowY(1), &itemMessageColor, &black, &dbuf);
     totalValue += rogue.gold;
@@ -1304,7 +1284,7 @@ void victory(boolean superVictory) {
         }
         if (theItem->category == AMULET && superVictory) {
             plotCharToBuffer(G_AMULET, (windowpos){ mapToWindowX(2), min(ROWS-1, i + 1) }, &yellow, &black, &dbuf);
-            printString("The Birthright of Yendor", mapToWindowX(4), min(ROWS-1, i + 1), &itemMessageColor, &black, &dbuf);
+            printString("Наследие Йендора", mapToWindowX(4), min(ROWS-1, i + 1), &itemMessageColor, &black, &dbuf);
             sprintf(buf, "%li", max(0, itemValue(theItem) * 2));
             printString(buf, mapToWindowX(60), min(ROWS-1, i + 1), &itemMessageColor, &black, &dbuf);
             totalValue += max(0, itemValue(theItem) * 2);
@@ -1327,7 +1307,7 @@ void victory(boolean superVictory) {
         }
     }
     i++;
-    printString("TOTAL:", mapToWindowX(2), min(ROWS-1, i + 1), &lightBlue, &black, &dbuf);
+    printString("ИТОГО:", mapToWindowX(2), min(ROWS-1, i + 1), &lightBlue, &black, &dbuf);
     sprintf(buf, "%li", totalValue);
     printString(buf, mapToWindowX(60), min(ROWS-1, i + 1), &lightBlue, &black, &dbuf);
 
@@ -1340,7 +1320,7 @@ void victory(boolean superVictory) {
     blackOutScreen();
 
     i = 4;
-    printString("Achievements", mapToWindowX(2), i++, &lightBlue, &black, NULL);
+    printString("Достижения", mapToWindowX(2), i++, &lightBlue, &black, NULL);
 
     i++;
     for (j = 0; i < ROWS && j < gameConst->numberFeats; j++) {
@@ -1351,13 +1331,13 @@ void victory(boolean superVictory) {
         }
     }
 
-    strcpy(victoryVerb, superVictory ? "Mastered" : "Escaped");
+    strcpy(victoryVerb, superVictory ? "Покорил Подземелья Рока" : "Выбрался из Подземелий Рока");
     if (gemCount == 0) {
-        sprintf(theEntry.description, "%s the Dungeons of Doom!", victoryVerb);
+        sprintf(theEntry.description, "%s!", victoryVerb);
     } else if (gemCount == 1) {
-        sprintf(theEntry.description, "%s the Dungeons of Doom with a lumenstone!", victoryVerb);
+        sprintf(theEntry.description, "%s со светокамнем!", victoryVerb);
     } else {
-        sprintf(theEntry.description, "%s the Dungeons of Doom with %i lumenstones!", victoryVerb, gemCount);
+        sprintf(theEntry.description, "%s со светокамнями (%i)!", victoryVerb, gemCount);
     }
 
     theEntry.score = totalValue;
@@ -1410,22 +1390,22 @@ void victory(boolean superVictory) {
 
 void enableEasyMode(void) {
     if (rogue.mode == GAME_MODE_EASY) {
-        message("Alas, all hope of salvation is lost. You shed scalding tears at your plight.", 0);
+        message("Увы, надежды на спасение нет. Ты проливаешь жгучие слёзы над своей участью.", 0);
         return;
     }
-    message("A dark presence surrounds you, whispering promises of stolen power.", REQUIRE_ACKNOWLEDGMENT);
-    if (confirm("Succumb to demonic temptation (i.e. enable Easy Mode)?", false)) {
+    message("Тебя обступает тёмное присутствие, нашёптывая посулы украденной силы.", REQUIRE_ACKNOWLEDGMENT);
+    if (confirm("Поддаться демоническому искушению (то есть включить лёгкий режим)?", false)) {
         recordKeystroke(EASY_MODE_KEY, false, true);
-        message("An ancient and terrible evil burrows into your willing flesh!", REQUIRE_ACKNOWLEDGMENT);
+        message("Древнее и ужасное зло вгрызается в твою покорную плоть!", REQUIRE_ACKNOWLEDGMENT);
         rogue.mode = GAME_MODE_EASY;
         setPlayerDisplayChar();
         refreshDungeonCell(player.loc);
         refreshSideBar(-1, -1, false);
-        message("Wracked by spasms, your body contorts into an ALL-POWERFUL AMPERSAND!!!", 0);
-        message("You have a feeling that you will take 20% as much damage from now on.", 0);
-        message("But great power comes at a great price -- specifically, a 90% income tax rate.", 0);
+        message("Сотрясаемое судорогами, твоё тело превращается во ВСЕМОГУЩИЙ АМПЕРСАНД!!!", 0);
+        message("Ты чувствуешь, что отныне будешь получать лишь 20% урона.", 0);
+        message("Но великая сила требует великой платы - а именно налога на доходы в 90%.", 0);
     } else {
-        message("The evil dissipates, hissing, from the air around you.", 0);
+        message("Зло с шипением рассеивается в воздухе.", 0);
     }
 }
 

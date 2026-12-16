@@ -1383,7 +1383,7 @@ void call(item *theItem) {
                 considerFlushingBufferToFile();
             }
         } else {
-            message("you already know what that is.", 0);
+            message("ты уже знаешь, что это.", 0);
         }
         return;
     }
@@ -1434,7 +1434,7 @@ void call(item *theItem) {
             messageWithColor(buf, &itemMessageColor, 0);
         }
     } else {
-        message("you already know what that is.", 0);
+        message("ты уже знаешь, что это.", 0);
     }
 }
 
@@ -6625,14 +6625,14 @@ static boolean useStaffOrWand(item *theItem) {
     bolt theBolt;
 
     if (theItem->charges <= 0 && (theItem->flags & ITEM_IDENTIFIED)) {
-        itemName(theItem, buf2, false, false, NULL);
-        sprintf(buf, "Your %s has no charges.", buf2);
+        itemNameCase(theItem, buf2, false, false, NULL, RU_GEN);
+        sprintf(buf, "У %s %s не осталось зарядов.", itemYour(theItem, RU_GEN), buf2);
         messageWithColor(buf, &itemMessageColor, 0);
         return false;
     }
-    temporaryMessage("Direction? (<hjklyubn>, mouse, or <tab>; <return> to confirm)", REFRESH_SIDEBAR);
-    itemName(theItem, buf2, false, false, NULL);
-    sprintf(buf, "Zapping your %s:", buf2);
+    temporaryMessage("Куда? (<hjklyubn>, мышь или <tab>; <return> - подтвердить)", REFRESH_SIDEBAR);
+    itemNameCase(theItem, buf2, false, false, NULL, RU_ACC);
+    sprintf(buf, "Ты применяешь %s %s:", itemYour(theItem, RU_ACC), buf2);
     printString(buf, mapToWindowX(0), 1, &itemMessageColor, &black, NULL);
 
     theBolt = boltCatalog[tableForItemCategory(theItem->category)[theItem->kind].power];
@@ -6797,7 +6797,7 @@ static boolean useCharm(item *theItem) {
     if (theItem->charges > 0) {
         char buf[COLS * 3], buf2[COLS * 3];
         itemName(theItem, buf2, false, false, NULL);
-        sprintf(buf, "Your %s hasn't finished recharging.", buf2);
+        sprintf(buf, "Твой %s ещё не перезарядился.", buf2);
         messageWithColor(buf, &itemMessageColor, 0);
         return false;
     }

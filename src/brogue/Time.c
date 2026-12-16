@@ -40,7 +40,7 @@ void exposeCreatureToFire(creature *monst) {
             player.info.foreColor = &torchLightColor;
             refreshDungeonCell(player.loc);
             //updateVision(); // this screws up the firebolt visual effect by erasing it while a message is displayed
-            combatMessage("you catch fire", &badMessageColor);
+            combatMessage("ты загораешься", &badMessageColor);
         } else if (canDirectlySeeMonster(monst)) {
             monsterName(buf, monst, true, RU_NOM);
             sprintf(buf2, "%s загорается", buf);
@@ -166,7 +166,7 @@ void applyInstantTileEffectsToCreature(creature *monst) {
             }
             return;
         } else if ((monst->info.monsterID == MK_WARDEN_OF_YENDOR) && (rogue.depthLevel == gameConst->deepestLevel)) {
-            message("A strange force seizes The Warden of Yendor as it falls.", 0);
+            message("Странная сила подхватывает падающего Хранителя Йендора.", 0);
             teleport(monst, INVALID_POS, true);
         } else { // it's a monster
             monst->bookkeepingFlags |= MB_IS_FALLING; // handled at end of turn
@@ -567,7 +567,7 @@ static void applyGradualTileEffectsToCreature(creature *monst, short ticks) {
         if (monst->currentHP < monst->info.maxHP) {
             monst->currentHP = min(monst->currentHP + damage, monst->info.maxHP);
             if (monst == &player) {
-                messageWithColor("you feel much better.", &goodMessageColor, 0);
+                messageWithColor("тебе гораздо лучше.", &goodMessageColor, 0);
             }
         }
     }
@@ -832,22 +832,22 @@ static void printNutritionMessages(void) {
     char buf[DCOLS*3], foodWarning[DCOLS*3];
 
     if (numberOfMatchingPackItems(FOOD, 0, 0, false) == 0) {
-        sprintf(foodWarning, " and have no food");
+        sprintf(foodWarning, ", а еды нет");
     } else {
         foodWarning[0] = '\0';
     }
 
     if (player.status[STATUS_NUTRITION] == HUNGER_THRESHOLD) {
-        sprintf(buf, "you are hungry%s.", foodWarning);
+        sprintf(buf, "ты голоден%s.", foodWarning);
         message(buf, foodWarning[0] ? REQUIRE_ACKNOWLEDGMENT : 0);
     } else if (player.status[STATUS_NUTRITION] == WEAK_THRESHOLD) {
-        sprintf(buf, "you feel weak with hunger%s.", foodWarning);
+        sprintf(buf, "ты слабеешь от голода%s.", foodWarning);
         message(buf, REQUIRE_ACKNOWLEDGMENT);
     } else if (player.status[STATUS_NUTRITION] == FAINT_THRESHOLD) {
-        sprintf(buf, "you feel faint with hunger%s.", foodWarning);
+        sprintf(buf, "от голода у тебя темнеет в глазах%s.", foodWarning);
         message(buf, REQUIRE_ACKNOWLEDGMENT);
     } else if (player.status[STATUS_NUTRITION] == 0) {
-        message("you are starving to death!", REQUIRE_ACKNOWLEDGMENT);
+        message("ты умираешь от голода!", REQUIRE_ACKNOWLEDGMENT);
     }
 }
 
@@ -923,7 +923,7 @@ static void handleHealthAlerts(void) {
     if (currentPercent < previousPercent && !rogue.gameHasEnded) {
         for (i=0; i < healthThresholdsCount; i++) {
             if (currentPercent < thresholds[i] && previousPercent >= thresholds[i]) {
-                sprintf(buf, " <%i%% health ", thresholds[i]);
+                sprintf(buf, " <%i%% здоровья ", thresholds[i]);
                 flashCreatureAlert(&player, buf, &badMessageColor, &darkRed);
                 break;
             }
@@ -937,9 +937,9 @@ static void handleHealthAlerts(void) {
             for (i=0; i < poisonThresholdsCount; i++) {
                 if (currentPercent > pThresholds[i] && rogue.previousPoisonPercent <= pThresholds[i]) {
                     if (currentPercent < 100) {
-                        sprintf(buf, " >%i%% poisoned ", pThresholds[i]);
+                        sprintf(buf, " >%i%% отравления ", pThresholds[i]);
                     } else {
-                        strcpy(buf, " Fatally poisoned ");
+                        strcpy(buf, " Смертельное отравление ");
                     }
                     flashCreatureAlert(&player, buf, &yellow, &darkGreen);
                     break;
@@ -1017,7 +1017,7 @@ static void playerFalls(void) {
     if (layer >= 0) {
         message(tileCatalog[pmapAt(player.loc)->layers[layer]].flavorText, REQUIRE_ACKNOWLEDGMENT);
     } else if (layer == -1) {
-        message("You plunge downward!", REQUIRE_ACKNOWLEDGMENT);
+        message("Ты падаешь вниз!", REQUIRE_ACKNOWLEDGMENT);
     }
 
     player.bookkeepingFlags &= ~(MB_IS_FALLING | MB_SEIZED | MB_SEIZING);
@@ -1033,12 +1033,12 @@ static void playerFalls(void) {
         damage = randClumpedRange(gameConst->fallDamageMin, gameConst->fallDamageMax, 2);
         boolean killed = false;
         if (terrainFlags(player.loc) & T_IS_DEEP_WATER) {
-            messageWithColor("You fall into deep water, unharmed.", &badMessageColor, 0);
+            messageWithColor("Ты падаешь в глубокую воду и остаёшься невредим.", &badMessageColor, 0);
         } else {
             if (cellHasTMFlag(player.loc, TM_ALLOWS_SUBMERGING)) {
                 damage /= 2; // falling into liquid (shallow water, bog, etc.) hurts less than hitting hard floor
             }
-            messageWithColor("You are injured by the fall.", &badMessageColor, 0);
+            messageWithColor("Ты ушибся при падении.", &badMessageColor, 0);
             if (inflictDamage(NULL, &player, damage, &red, false)) {
                 killCreature(&player, false);
                 gameOver("Разбился при падении", true);
@@ -1049,7 +1049,7 @@ static void playerFalls(void) {
             rogue.deepestLevel = rogue.depthLevel;
         }
     } else {
-        message("A strange force seizes you as you fall.", 0);
+        message("Странная сила подхватывает тебя в падении.", 0);
         teleport(&player, INVALID_POS, true);
     }
     createFlare(player.loc.x, player.loc.y, GENERIC_FLASH_LIGHT);
@@ -1908,7 +1908,7 @@ void extinguishFireOnCreature(creature *monst) {
         rogue.minersLight.lightColor = &minersLightColor;
         refreshDungeonCell(player.loc);
         updateVision(true);
-        message("you are no longer on fire.", 0);
+        message("ты больше не горишь.", 0);
     }
 }
 
@@ -2054,15 +2054,15 @@ static void decrementPlayerStatus(void) {
     }
 
     if (player.status[STATUS_CONFUSED] > 0 && !--player.status[STATUS_CONFUSED]) {
-        message("you no longer feel confused.", 0);
+        message("твой разум проясняется.", 0);
     }
 
     if (player.status[STATUS_NAUSEOUS] > 0 && !--player.status[STATUS_NAUSEOUS]) {
-        message("you feel less nauseous.", 0);
+        message("тошнота отступает.", 0);
     }
 
     if (player.status[STATUS_PARALYZED] > 0 && !--player.status[STATUS_PARALYZED]) {
-        message("you can move again.", 0);
+        message("ты снова можешь двигаться.", 0);
     }
 
     if (player.status[STATUS_HASTED] > 0 && !--player.status[STATUS_HASTED]) {
@@ -2076,12 +2076,12 @@ static void decrementPlayerStatus(void) {
         player.movementSpeed = player.info.movementSpeed;
         player.attackSpeed = player.info.attackSpeed;
         synchronizePlayerTimeState();
-        message("your normal speed resumes.", 0);
+        message("твоя скорость приходит в норму.", 0);
     }
 
     if (player.status[STATUS_WEAKENED] > 0 && !--player.status[STATUS_WEAKENED]) {
         player.weaknessAmount = 0;
-        message("strength returns to your muscles as the weakening toxin wears off.", 0);
+        message("ослабляющий яд выветривается, и сила возвращается в твои мышцы.", 0);
         updateEncumbrance();
     }
 
@@ -2224,7 +2224,7 @@ void manualSearch(void) {
     } else {
         // Do a final, larger-radius search on the fifth search in a row
         searchStrength = 160;
-        message("you finish your detailed search of the area.", 0);
+        message("ты заканчиваешь тщательный обыск местности.", 0);
         player.status[STATUS_SEARCHING] = 0;
     }
 
@@ -2661,11 +2661,11 @@ void playerTurnEnded(void) {
                 turnsToShore = player.status[STATUS_LEVITATING] * 100 / player.movementSpeed;
             }
             if (turnsRequiredToShore == turnsToShore || turnsRequiredToShore + 1 == turnsToShore) {
-                message("better head back to solid ground!", REQUIRE_ACKNOWLEDGMENT);
+                message("лучше вернуться на твёрдую землю!", REQUIRE_ACKNOWLEDGMENT);
                 rogue.receivedLevitationWarning = true;
             } else if (turnsRequiredToShore > turnsToShore
                        && turnsRequiredToShore < 10000) {
-                message("you're past the point of no return!", REQUIRE_ACKNOWLEDGMENT);
+                message("пути назад нет!", REQUIRE_ACKNOWLEDGMENT);
                 rogue.receivedLevitationWarning = true;
             }
         }

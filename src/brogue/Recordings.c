@@ -320,7 +320,7 @@ static void playbackPanic(void) {
         refreshSideBar(-1, -1, false);
 
         confirmMessages();
-        message("Playback is out of sync.", 0);
+        message("Запись рассинхронизировалась.", 0);
 
         const SavedDisplayBuffer rbuf = saveDisplayBuffer();
         printTextBox(OOS_APOLOGY, 0, 0, 0, &white, &black, NULL, 0);
@@ -367,7 +367,7 @@ void recallEvent(rogueEvent *event) {
                 event->param2 = recallChar();
                 break;
             case END_OF_RECORDING:
-                message("Recording ended prematurely.", REQUIRE_ACKNOWLEDGMENT);
+                message("Запись оборвалась раньше времени.", REQUIRE_ACKNOWLEDGMENT);
                 printf("Recording ended prematurely at location %li! Turn number %li.\n", recordingLocation, rogue.playerTurnNumber);
                 tryAgain = true;
                 playbackPanic();
@@ -375,7 +375,7 @@ void recallEvent(rogueEvent *event) {
             case RNG_CHECK:
             case EVENT_ERROR:
             default:
-                message("Unrecognized event type in playback.", REQUIRE_ACKNOWLEDGMENT);
+                message("Неизвестный тип события в записи.", REQUIRE_ACKNOWLEDGMENT);
                 printf("Unrecognized event type in playback: event ID %i", c);
                 tryAgain = true;
                 playbackPanic();
@@ -519,10 +519,10 @@ void initRecording(void) {
             rogue.playbackFastForward = false;
 
             if (!nonInteractivePlayback) {
-                snprintf(buf, 1000, "This file is from version %s and cannot be opened in version %s.", versionString, gameConst->versionString);
+                snprintf(buf, 1000, "Этот файл из версии %s, его нельзя открыть в версии %s.", versionString, gameConst->versionString);
                 dialogAlert(buf);
             } else {
-                printf("This file is from version %s and cannot be opened in version %s.", versionString, gameConst->versionString);
+                printf("Этот файл из версии %s, его нельзя открыть в версии %s.", versionString, gameConst->versionString);
             }
 
             rogue.playbackMode = true;
@@ -604,7 +604,7 @@ void RNGCheck(void) {
 
 static boolean unpause(void) {
     if (rogue.playbackOOS) {
-        flashTemporaryAlert(" Out of sync ", 2000);
+        flashTemporaryAlert(" Рассинхрон ", 2000);
     } else if (rogue.playbackPaused) {
         rogue.playbackPaused = false;
         return true;
@@ -618,27 +618,27 @@ static void printPlaybackHelpScreen(void) {
     short i, j;
     screenDisplayBuffer dbuf;
     char helpText[PLAYBACK_HELP_LINE_COUNT][80] = {
-        "Commands:",
+        "Команды:",
         "",
-        "         <space>: ****pause or unpause playback",
-        "   k or up arrow: ****play back faster",
-        " j or down arrow: ****play back slower",
-        "               <: ****go to previous level",
-        "               >: ****go to next level",
-        "             0-9: ****skip to specified turn number",
-        "l or right arrow: ****advance one turn (shift for 5 turns; control for 20)",
-        " h or left arrow: ****rewind one turn (shift for 5 turns; control for 20)",
+        "         <space>: ****пауза или продолжение",
+        "     k или вверх: ****быстрее",
+        "      j или вниз: ****медленнее",
+        "               <: ****предыдущий уровень",
+        "               >: ****следующий уровень",
+        "             0-9: ****перейти к ходу с номером",
+        "    l или вправо: ****ход вперёд (shift - 5 ходов, control - 20)",
+        "     h или влево: ****ход назад (shift - 5 ходов, control - 20)",
         "",
-        "           <tab>: ****enable or disable omniscience",
-        "          return: ****examine surroundings",
-        "               i: ****display inventory",
-        "               D: ****display discovered items",
-        "               V: ****view saved recording",
-        "               O: ****open and resume saved game",
-        "               N: ****begin a new game",
-        "               Q: ****quit to title screen",
+        "           <tab>: ****включить или выключить всеведение",
+        "          return: ****осмотреться",
+        "               i: ****инвентарь",
+        "               D: ****открытые предметы",
+        "               V: ****смотреть сохранённую запись",
+        "               O: ****открыть и продолжить сохранённую игру",
+        "               N: ****начать новую игру",
+        "               Q: ****выйти в главное меню",
         "",
-        "        -- press any key to continue --"
+        "        -- нажми любую клавишу --"
     };
 
     // Replace the "****"s with color escapes.
@@ -753,7 +753,7 @@ static void seek(unsigned long seekTarget, enum recordingSeekModes seekMode) {
     while (!arrivedAtDestination && !rogue.gameHasEnded && !rogue.playbackOOS) {
         if (useProgressBar && !(rogue.playerTurnNumber % progressBarRefreshInterval)) {
             rogue.playbackFastForward = false; // so that pauseBrogue looks for inputs
-            printProgressBar((COLS - 20) / 2, ROWS / 2, "[     Loading...   ]",
+            printProgressBar((COLS - 20) / 2, ROWS / 2, "[    Загрузка...   ]",
                              rogue.playerTurnNumber - startTurnNumber,
                              targetTurnNumber - startTurnNumber, &darkPurple, false);
             while (pauseBrogue(0, PAUSE_BEHAVIOR_DEFAULT)) { // pauseBrogue(0) is necessary to flush the display to the window in SDL
@@ -797,7 +797,7 @@ static void promptToAdvanceToLocation(short keystroke) {
         buf[1] = '\0';
 
         rogue.playbackMode = false;
-        enteredText = getInputTextString(entryText, "Go to turn number: ", 9, buf, "", TEXT_INPUT_NUMBERS, false);
+        enteredText = getInputTextString(entryText, "Перейти к ходу: ", 9, buf, "", TEXT_INPUT_NUMBERS, false);
         confirmMessages();
         rogue.playbackMode = true;
 
@@ -805,9 +805,9 @@ static void promptToAdvanceToLocation(short keystroke) {
             sscanf(entryText, "%lu", &destinationFrame);
 
             if (rogue.playbackOOS && destinationFrame > rogue.playerTurnNumber) {
-                flashTemporaryAlert(" Out of sync ", 3000);
+                flashTemporaryAlert(" Рассинхрон ", 3000);
             } else if (destinationFrame == rogue.playerTurnNumber) {
-                sprintf(buf, " Already at turn %li ", destinationFrame);
+                sprintf(buf, " Уже на ходу %li ", destinationFrame);
                 flashTemporaryAlert(buf, 1000);
             } else {
                 seek(min(destinationFrame, rogue.howManyTurns), RECORDING_SEEK_MODE_TURN);
@@ -821,14 +821,14 @@ void pausePlayback(void) {
     //short oldRNG;
     if (!rogue.playbackPaused) {
         rogue.playbackPaused = true;
-        messageWithColor(KEYBOARD_LABELS ? "recording paused. Press space to play." : "recording paused.",
+        messageWithColor(KEYBOARD_LABELS ? "запись на паузе. Нажми пробел, чтобы продолжить." : "запись на паузе.",
                          &teal, 0);
         refreshSideBar(-1, -1, false);
         //oldRNG = rogue.RNG;
         //rogue.RNG = RNG_SUBSTANTIVE;
         mainInputLoop();
         //rogue.RNG = oldRNG;
-        messageWithColor("recording unpaused.", &teal, 0);
+        messageWithColor("запись продолжается.", &teal, 0);
         rogue.playbackPaused = false;
         refreshSideBar(-1, -1, false);
         rogue.playbackDelayThisTurn = DEFAULT_PLAYBACK_DELAY;
@@ -860,7 +860,7 @@ boolean executePlaybackInput(rogueEvent *recordingInput) {
             case UP_KEY:
                 newDelay = max(MIN_PLAYBACK_DELAY, min(rogue.playbackDelayPerTurn * 2/3, rogue.playbackDelayPerTurn - 1));
                 if (newDelay != rogue.playbackDelayPerTurn) {
-                    flashTemporaryAlert(" Faster ", 300);
+                    flashTemporaryAlert(" Быстрее ", 300);
                 }
                 rogue.playbackDelayPerTurn = newDelay;
                 rogue.playbackDelayThisTurn = rogue.playbackDelayPerTurn;
@@ -869,14 +869,14 @@ boolean executePlaybackInput(rogueEvent *recordingInput) {
             case DOWN_KEY:
                 newDelay = min(MAX_PLAYBACK_DELAY, max(rogue.playbackDelayPerTurn * 3/2, rogue.playbackDelayPerTurn + 1));
                 if (newDelay != rogue.playbackDelayPerTurn) {
-                    flashTemporaryAlert(" Slower ", 300);
+                    flashTemporaryAlert(" Медленнее ", 300);
                 }
                 rogue.playbackDelayPerTurn = newDelay;
                 rogue.playbackDelayThisTurn = rogue.playbackDelayPerTurn;
                 return true;
             case ACKNOWLEDGE_KEY:
                 if (rogue.playbackOOS && rogue.playbackPaused) {
-                    flashTemporaryAlert(" Out of sync ", 2000);
+                    flashTemporaryAlert(" Рассинхрон ", 2000);
                 } else {
                     rogue.playbackPaused = !rogue.playbackPaused;
                 }
@@ -886,9 +886,9 @@ boolean executePlaybackInput(rogueEvent *recordingInput) {
                 displayLevel();
                 refreshSideBar(-1, -1, false);
                 if (rogue.playbackOmniscience) {
-                    messageWithColor("Omniscience enabled.", &teal, 0);
+                    messageWithColor("Всеведение включено.", &teal, 0);
                 } else {
-                    messageWithColor("Omniscience disabled.", &teal, 0);
+                    messageWithColor("Всеведение выключено.", &teal, 0);
                 }
                 return true;
             case ASCEND_KEY:
@@ -896,7 +896,7 @@ boolean executePlaybackInput(rogueEvent *recordingInput) {
                 return true;
             case DESCEND_KEY:
                 if (rogue.depthLevel == maxLevelChanges) {
-                    flashTemporaryAlert(" Already reached deepest depth explored ", 2000);
+                    flashTemporaryAlert(" Глубже в этой записи не спускались ", 2000);
                     return false;
                 }
                 seek(rogue.depthLevel + 1, RECORDING_SEEK_MODE_DEPTH);
@@ -933,10 +933,10 @@ boolean executePlaybackInput(rogueEvent *recordingInput) {
                 }
 
                 if (destinationFrame == rogue.playerTurnNumber) {
-                    flashTemporaryAlert(" Already at end of recording ", 1000);
+                    flashTemporaryAlert(" Запись уже в конце ", 1000);
                 } else if (frameCount < 0) {
                     rogue.playbackMode = false;
-                    proceed = (rogue.playerTurnNumber < 100 || confirm("Rewind?", true));
+                    proceed = (rogue.playerTurnNumber < 100 || confirm("Перемотать назад?", true));
                     rogue.playbackMode = true;
                     if (proceed) {
                         seek(destinationFrame, RECORDING_SEEK_MODE_TURN);
@@ -967,7 +967,7 @@ boolean executePlaybackInput(rogueEvent *recordingInput) {
             case VIEW_RECORDING_KEY:
                 confirmMessages();
                 rogue.playbackMode = false;
-                if (dialogChooseFile(path, RECORDING_SUFFIX, "View recording: ")) {
+                if (dialogChooseFile(path, RECORDING_SUFFIX, "Смотреть запись: ")) {
                     if (fileExists(path)) {
                         strcpy(rogue.nextGamePath, path);
                         strcpy(rogue.currentGamePath, path);
@@ -975,7 +975,7 @@ boolean executePlaybackInput(rogueEvent *recordingInput) {
                         rogue.gameHasEnded = true;
                         rogue.gameExitStatusCode = EXIT_STATUS_SUCCESS;
                     } else {
-                        message("File not found.", 0);
+                        message("Файл не найден.", 0);
                     }
                 }
                 rogue.playbackMode = true;
@@ -983,21 +983,21 @@ boolean executePlaybackInput(rogueEvent *recordingInput) {
             case LOAD_SAVED_GAME_KEY:
                 confirmMessages();
                 rogue.playbackMode = false;
-                if (dialogChooseFile(path, GAME_SUFFIX, "Open saved game: ")) {
+                if (dialogChooseFile(path, GAME_SUFFIX, "Открыть сохранённую игру: ")) {
                     if (fileExists(path)) {
                         strcpy(rogue.nextGamePath, path);
                         strcpy(rogue.currentGamePath, path);
                         rogue.nextGame = NG_OPEN_GAME;
                         rogue.gameHasEnded = true;
                     } else {
-                        message("File not found.", 0);
+                        message("Файл не найден.", 0);
                     }
                 }
                 rogue.playbackMode = true;
                 return true;
             case NEW_GAME_KEY:
                 rogue.playbackMode = false;
-                if (confirm("Close recording and begin a new game?", true)) {
+                if (confirm("Закрыть запись и начать новую игру?", true)) {
                     rogue.nextGame = NG_NEW_GAME;
                     rogue.gameHasEnded = true;
                 }
@@ -1016,10 +1016,10 @@ boolean executePlaybackInput(rogueEvent *recordingInput) {
                 displayLevel();
                 refreshSideBar(-1, -1, false);
                 if (rogue.trueColorMode) {
-                    messageWithColor(KEYBOARD_LABELS ? "Color effects disabled. Press '\\' again to enable." : "Color effects disabled.",
+                    messageWithColor(KEYBOARD_LABELS ? "Цветовые эффекты выключены. Нажми '\\' ещё раз, чтобы включить." : "Цветовые эффекты выключены.",
                                      &teal, 0);
                 } else {
-                    messageWithColor(KEYBOARD_LABELS ? "Color effects enabled. Press '\\' again to disable." : "Color effects enabled.",
+                    messageWithColor(KEYBOARD_LABELS ? "Цветовые эффекты включены. Нажми '\\' ещё раз, чтобы выключить." : "Цветовые эффекты включены.",
                                      &teal, 0);
                 }
                 return true;
@@ -1028,10 +1028,10 @@ boolean executePlaybackInput(rogueEvent *recordingInput) {
                 displayLevel();
                 refreshSideBar(-1, -1, false);
                 if (rogue.displayStealthRangeMode) {
-                    messageWithColor(KEYBOARD_LABELS ? "Stealth range displayed. Press ']' again to hide." : "Stealth range displayed.",
+                    messageWithColor(KEYBOARD_LABELS ? "Радиус заметности показан. Нажми ']' ещё раз, чтобы скрыть." : "Радиус заметности показан.",
                                      &teal, 0);
                 } else {
-                    messageWithColor(KEYBOARD_LABELS ? "Stealth range hidden. Press ']' again to display." : "Stealth range hidden.",
+                    messageWithColor(KEYBOARD_LABELS ? "Радиус заметности скрыт. Нажми ']' ещё раз, чтобы показать." : "Радиус заметности скрыт.",
                                      &teal, 0);
                 }
                 return true;
@@ -1041,18 +1041,18 @@ boolean executePlaybackInput(rogueEvent *recordingInput) {
                     switch (graphicsMode) {
                         case TEXT_GRAPHICS:
                             messageWithColor(KEYBOARD_LABELS
-                                ? "Switched to text mode. Press 'G' again to enable tiles."
-                                : "Switched to text mode.", &teal, 0);
+                                ? "Включён текстовый режим. Нажми 'G' ещё раз, чтобы включить тайлы."
+                                : "Включён текстовый режим.", &teal, 0);
                             break;
                         case TILES_GRAPHICS:
                             messageWithColor(KEYBOARD_LABELS
-                                ? "Switched to graphical tiles. Press 'G' again to enable hybrid mode."
-                                : "Switched to graphical tiles.", &teal, 0);
+                                ? "Включены графические тайлы. Нажми 'G' ещё раз для гибридного режима."
+                                : "Включены графические тайлы.", &teal, 0);
                             break;
                         case HYBRID_GRAPHICS:
                             messageWithColor(KEYBOARD_LABELS
-                                ? "Switched to hybrid mode. Press 'G' again to disable tiles."
-                                : "Switched to hybrid mode.", &teal, 0);
+                                ? "Включён гибридный режим. Нажми 'G' ещё раз, чтобы выключить тайлы."
+                                : "Включён гибридный режим.", &teal, 0);
                             break;
                     }
                 }
@@ -1199,16 +1199,16 @@ void saveGame(void) {
 
     do {
         askAgain = false;
-        if (getInputTextString(filePathWithoutSuffix, "Save game as (<esc> to cancel): ",
+        if (getInputTextString(filePathWithoutSuffix, "Сохранить игру как (<esc> - отмена): ",
                                MAX_TEXT_INPUT_FILENAME_LENGTH, filePathWithoutSuffix, GAME_SUFFIX, TEXT_INPUT_FILENAME, true)) {
             snprintf(filePath, BROGUE_FILENAME_MAX, "%s%s", filePathWithoutSuffix, GAME_SUFFIX);
-            if (!fileExists(filePath) || confirm("File of that name already exists. Overwrite?", true)) {
+            if (!fileExists(filePath) || confirm("Файл с таким именем уже есть. Перезаписать?", true)) {
                 remove(filePath);
                 flushBufferToFile();
                 rename(currentFilePath, filePath);
                 strcpy(currentFilePath, filePath);
                 rogue.recording = false;
-                message("Saved.", REQUIRE_ACKNOWLEDGMENT);
+                message("Сохранено.", REQUIRE_ACKNOWLEDGMENT);
                 rogue.gameHasEnded = true;
                 rogue.gameExitStatusCode = EXIT_STATUS_SUCCESS;
             } else {
@@ -1245,11 +1245,11 @@ void saveRecording(char *filePathWithoutSuffix) {
 
     do {
         askAgain = false;
-        if (getInputTextString(filePathWithoutSuffix, "Save recording as (<esc> to cancel): ",
+        if (getInputTextString(filePathWithoutSuffix, "Сохранить запись как (<esc> - отмена): ",
                                MAX_TEXT_INPUT_FILENAME_LENGTH, filePathWithoutSuffix, RECORDING_SUFFIX, TEXT_INPUT_FILENAME, true)) {
 
             snprintf(filePath, BROGUE_FILENAME_MAX, "%s%s", filePathWithoutSuffix, RECORDING_SUFFIX);
-            if (!fileExists(filePath) || confirm("File of that name already exists. Overwrite?", true)) {
+            if (!fileExists(filePath) || confirm("Файл с таким именем уже есть. Перезаписать?", true)) {
                 remove(filePath);
                 rename(currentFilePath, filePath);
                 rogue.recording = false;
@@ -1353,7 +1353,7 @@ boolean loadSavedGame(void) {
 
             if (recordingLocation / progressBarInterval != previousRecordingLocation / progressBarInterval && !rogue.playbackOOS) {
                 rogue.playbackFastForward = false; // so that pauseBrogue looks for inputs
-                printProgressBar((COLS - 20) / 2, ROWS / 2, "[     Loading...   ]", recordingLocation, saveFileLength, &darkPurple, false);
+                printProgressBar((COLS - 20) / 2, ROWS / 2, "[    Загрузка...   ]", recordingLocation, saveFileLength, &darkPurple, false);
                 while (pauseBrogue(0, PAUSE_BEHAVIOR_DEFAULT)) { // pauseBrogue(0) is necessary to flush the display to the window in SDL, as well as look for inputs
                     rogue.creaturesWillFlashThisTurn = false; // prevent monster flashes from showing up on screen
                     nextBrogueEvent(&theEvent, true, false, true);
@@ -1430,7 +1430,7 @@ static boolean selectFile(char *prompt, char *defaultName, char *suffix) {
             retval = true;
         } else {
             confirmMessages();
-            message("File not found.", 0);
+            message("Файл не найден.", 0);
             retval = false;
         }
     }

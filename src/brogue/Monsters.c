@@ -593,7 +593,7 @@ creature *cloneMonster(creature *monst, boolean announce, boolean placeClone) {
         newMonst->info.damage.upperBound = 2;
         newMonst->info.damage.clumpFactor = 1;
         newMonst->info.defense = 0;
-        strcpy(newMonst->info.monsterName, "clone");
+        strcpy(newMonst->info.monsterName, "двойник");
         newMonst->creatureState = MONSTER_ALLY;
 
         rogue.featRecord[FEAT_MIRROR_IMAGE] = true;
@@ -1119,7 +1119,7 @@ void spawnPeriodicHorde(void) {
 // Instantally disentangles the player/creature. Useful for magical displacement like teleport and blink.
 void disentangle(creature *monst) {
     if (monst == &player && monst->status[STATUS_STUCK]) {
-        message("you break free!", false);
+        message("ты вырвался!", false);
     }
     monst->status[STATUS_STUCK] = 0;
 }
@@ -3260,9 +3260,9 @@ static boolean updateMonsterCorpseAbsorption(creature *monst) {
                 if (monst->absorptionBolt != BOLT_NONE) {
                     sprintf(buf, "%s %s!", buf2, boltCatalog[monst->absorptionBolt].abilityDescription);
                 } else if (monst->absorbBehavior) {
-                    sprintf(buf, "%s now %s!", buf2, monsterBehaviorCatalog[unflag(monst->absorptionFlags)].description);
+                    sprintf(buf, "%s теперь %s!", buf2, monsterBehaviorCatalog[unflag(monst->absorptionFlags)].description);
                 } else {
-                    sprintf(buf, "%s now %s!", buf2, monsterAbilityCatalog[unflag(monst->absorptionFlags)].description);
+                    sprintf(buf, "%s теперь %s!", buf2, monsterAbilityCatalog[unflag(monst->absorptionFlags)].description);
                 }
                 resolvePronounEscapes(buf, monst);
                 messageWithColor(buf, &advancementMessageColor, 0);

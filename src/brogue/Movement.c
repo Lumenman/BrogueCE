@@ -886,7 +886,7 @@ boolean playerMoves(short direction) {
                          && canSeeMonster(monsterAtLoc((pos){ newestX, newestY }))
                          && monsterAtLoc((pos){ newestX, newestY })->creatureState != MONSTER_ALLY)) {
 
-                    if (!confirm("Risk stumbling into lava?", false)) {
+                    if (!confirm("Рискнуть оступиться в лаву?", false)) {
                         cancelKeystroke();
                         return false;
                     } else {
@@ -1057,7 +1057,7 @@ boolean playerMoves(short direction) {
             && player.status[STATUS_IMMUNE_TO_FIRE] <= 1
             && !cellHasTerrainFlag((pos){ newX, newY }, T_ENTANGLES)
             && !cellHasTMFlag((pos){ newX, newY }, TM_IS_SECRET)) {
-            message("that would be certain death!", 0);
+            message("это верная смерть!", 0);
             brogueAssert(!committed);
             cancelKeystroke();
             return false; // player won't willingly step into lava
@@ -1068,7 +1068,7 @@ boolean playerMoves(short direction) {
                    && cellHasTerrainFlag((pos){ newX, newY }, T_AUTO_DESCENT)
                    && (!cellHasTerrainFlag((pos){ newX, newY }, T_ENTANGLES) || cellHasTMFlag((pos){ newX, newY }, TM_PROMOTES_ON_PLAYER_ENTRY))
                    && !cellHasTMFlag((pos){ newX, newY }, TM_IS_SECRET)
-                   && !confirm("Dive into the depths?", false)) {
+                   && !confirm("Прыгнуть в бездну?", false)) {
 
             brogueAssert(!committed);
             cancelKeystroke();
@@ -1080,7 +1080,7 @@ boolean playerMoves(short direction) {
                    && player.status[STATUS_IMMUNE_TO_FIRE] <= 1
                    && cellHasTerrainFlag((pos){ newX, newY }, T_IS_FIRE)
                    && !cellHasTMFlag((pos){ newX, newY }, TM_EXTINGUISHES_FIRE)
-                   && !confirm("Venture into flame?", false)) {
+                   && !confirm("Шагнуть в огонь?", false)) {
 
             brogueAssert(!committed);
             cancelKeystroke();
@@ -1091,7 +1091,7 @@ boolean playerMoves(short direction) {
                    && !player.status[STATUS_BURNING]
                    && cellHasTerrainFlag((pos){ newX, newY }, T_CAUSES_CONFUSION | T_CAUSES_PARALYSIS)
                    && (!rogue.armor || !(rogue.armor->flags & ITEM_RUNIC) || !(rogue.armor->flags & ITEM_RUNIC_IDENTIFIED) || rogue.armor->enchant2 != A_RESPIRATION)
-                   && !confirm("Venture into dangerous gas?", false)) {
+                   && !confirm("Шагнуть в опасный газ?", false)) {
 
             brogueAssert(!committed);
             cancelKeystroke();
@@ -1107,7 +1107,7 @@ boolean playerMoves(short direction) {
                         (!cellHasTerrainType((pos){ newX, newY }, GAS_TRAP_POISON)
                          && !cellHasTerrainType((pos){ newX, newY }, GAS_TRAP_PARALYSIS)
                          && !cellHasTerrainType((pos){ newX, newY }, GAS_TRAP_CONFUSION)))
-                   && !confirm("Step onto the pressure plate?", false)) {
+                   && !confirm("Наступить на нажимную плиту?", false)) {
 
             brogueAssert(!committed);
             cancelKeystroke();
@@ -1150,7 +1150,7 @@ boolean playerMoves(short direction) {
                 // Don't interrupt exploration with this message.
             if (--player.status[STATUS_STUCK]) {
                 if (!rogue.automationActive) {
-                    message("you struggle but cannot free yourself.", 0);
+                    message("ты вырываешься, но не можешь освободиться.", 0);
                 }
                 moveEntrancedMonsters(direction);
                 committed = true;
@@ -1158,7 +1158,7 @@ boolean playerMoves(short direction) {
                 return true;
             } else {
                 if (!rogue.automationActive) {
-                    message("you break free!", 0);
+                    message("ты вырвался!", 0);
                 }
                 if (tileCatalog[pmap[x][y].layers[SURFACE]].flags & T_ENTANGLES) {
                     pmap[x][y].layers[SURFACE] = NOTHING;
@@ -1681,7 +1681,7 @@ void travel(pos target, boolean autoConfirm) {
     }
 
     if (!(pmapAt(target)->flags & (DISCOVERED | MAGIC_MAPPED))) {
-        message("You have not explored that location.", 0);
+        message("Ты ещё не исследовал это место.", 0);
         return;
     }
 
@@ -1701,7 +1701,7 @@ void travel(pos target, boolean autoConfirm) {
                 staircaseConfirmKey = 0;
             }
             displayRoute(distanceMap, false);
-            message("Travel this route? (y/n)", 0);
+            message("Идти этим путём? (y/n)", 0);
 
             do {
                 nextBrogueEvent(&theEvent, true, false, false);
@@ -1730,7 +1730,7 @@ void travel(pos target, boolean autoConfirm) {
 //      }
     } else {
         rogue.cursorLoc = INVALID_POS;
-        message("No path is available.", 0);
+        message("Пути туда нет.", 0);
     }
     freeGrid(distanceMap);
 }
@@ -1979,11 +1979,11 @@ boolean explore(short frameDelay) {
     boolean headingToStairs = false;
 
     if (player.status[STATUS_CONFUSED]) {
-        message("Not while you're confused.", 0);
+        message("Нельзя, пока ты в помрачении.", 0);
         return false;
     }
     if (cellHasTerrainFlag(player.loc, T_OBSTRUCTS_PASSABILITY)) {
-        message("Not while you're trapped.", 0);
+        message("Нельзя, пока ты в ловушке.", 0);
         return false;
     }
 
@@ -2005,12 +2005,12 @@ boolean explore(short frameDelay) {
     }
 
     if (!rogue.autoPlayingLevel) {
-        message(KEYBOARD_LABELS ? "Exploring... press any key to stop." : "Exploring... touch anywhere to stop.",
+        message(KEYBOARD_LABELS ? "Разведка... нажми любую клавишу, чтобы остановиться." : "Разведка... коснись экрана, чтобы остановиться.",
                 0);
         // A little hack so the exploring message remains bright while exploring and then auto-dims when
         // another message is displayed:
         confirmMessages();
-        printString(KEYBOARD_LABELS ? "Exploring... press any key to stop." : "Exploring... touch anywhere to stop.",
+        printString(KEYBOARD_LABELS ? "Разведка... нажми любую клавишу, чтобы остановиться." : "Разведка... коснись экрана, чтобы остановиться.",
                     mapToWindowX(0), mapToWindowY(-1), &white, &black, NULL);
     }
     rogue.disturbed = false;
@@ -2075,7 +2075,7 @@ void autoPlayLevel(boolean fastForward) {
     rogue.autoPlayingLevel = true;
 
     confirmMessages();
-    message(KEYBOARD_LABELS ? "Playing... press any key to stop." : "Playing... touch anywhere to stop.", 0);
+    message(KEYBOARD_LABELS ? "Автопилот... нажми любую клавишу, чтобы остановиться." : "Автопилот... коснись экрана, чтобы остановиться.", 0);
 
     // explore until we are not making progress
     do {
@@ -2195,7 +2195,7 @@ boolean search(short searchStrength) {
 boolean proposeOrConfirmLocation(pos target, char *failureMessage) {
     boolean retval = false;
     if (posEq(player.loc, target)) {
-        message("you are already there.", 0);
+        message("ты уже здесь.", 0);
     } else if (pmapAt(target)->flags & (DISCOVERED | MAGIC_MAPPED)) {
         if (posEq(rogue.cursorLoc, target)) {
             retval = true;
@@ -2216,7 +2216,7 @@ boolean useStairs(short stairDirection) {
         if (rogue.depthLevel < gameConst->deepestLevel) {
             rogue.cursorLoc = INVALID_POS;
             rogue.depthLevel++;
-            message("You descend.", 0);
+            message("Ты спускаешься.", 0);
             startLevel(rogue.depthLevel - 1, stairDirection);
             if (rogue.depthLevel > rogue.deepestLevel) {
                 rogue.deepestLevel = rogue.depthLevel;
@@ -2227,8 +2227,8 @@ boolean useStairs(short stairDirection) {
             victory(true);
         } else {
             confirmMessages();
-            messageWithColor("the crystal archway repels you with a mysterious force!", &lightBlue, 0);
-            messageWithColor("(Only the bearer of the Amulet of Yendor may pass.)", &backgroundMessageColor, 0);
+            messageWithColor("хрустальная арка отталкивает тебя таинственной силой!", &lightBlue, 0);
+            messageWithColor("(Пройти может лишь владелец Амулета Йендора.)", &backgroundMessageColor, 0);
         }
         succeeded = true;
     } else {
@@ -2238,15 +2238,15 @@ boolean useStairs(short stairDirection) {
             if (rogue.depthLevel == 0) {
                 victory(false);
             } else {
-                message("You ascend.", 0);
+                message("Ты поднимаешься.", 0);
                 startLevel(rogue.depthLevel + 1, stairDirection);
                 //irisFadeBetweenBuffers(fromBuf, toBuf, mapToWindowX(player.loc.x), mapToWindowY(player.loc.y), 20, true);
             }
             succeeded = true;
         } else {
             confirmMessages();
-            messageWithColor("The dungeon exit is magically sealed!", &lightBlue, 0);
-            messageWithColor("(Only the bearer of the Amulet of Yendor may pass.)", &backgroundMessageColor, 0);
+            messageWithColor("Выход из подземелья запечатан магией!", &lightBlue, 0);
+            messageWithColor("(Пройти может лишь владелец Амулета Йендора.)", &backgroundMessageColor, 0);
         }
     }
 
