@@ -352,13 +352,13 @@ static int fontIndex(enum displayGlyph glyph) {
     if (glyph == G_DOWN_ARROW) return 0x91;
     if (glyph == G_LEFT_TRIANGLE) return 0x8e;
 
-    if (glyph < 128) {
-        // ASCII characters map directly
+    if (glyph < 256) {
+        // Text characters (ASCII + CP1251) map directly to the font sheet
         return glyph;
     } else if (showGraphics == TILES_GRAPHICS || (showGraphics == HYBRID_GRAPHICS && isEnvironmentGlyph(glyph))) {
         // Tile glyphs have sprite indices starting at 256
         // -2 to disregard the up and down arrow glyphs
-        return glyph + 128 - 2;
+        return glyph - 2;
     } else {
         unsigned int code = glyphToUnicode(glyph);
         switch (code) {
@@ -367,14 +367,14 @@ static int fontIndex(enum displayGlyph glyph) {
             case U_DIAMOND: return 0x82;
             case U_FLIPPED_V: return 0x83;
             case U_ARIES: return 0x84;
-            case U_ESZETT: return 0xdf;
+            case U_ESZETT: return 0x9d; // moved: 0xdf is CP1251 Я
             case U_ANKH: return 0x85;
             case U_MUSIC_NOTE: return 0x86;
             case U_CIRCLE: return 0x87;
             case U_LIGHTNING_BOLT: return 0x99;
             case U_FILLED_CIRCLE: return 0x89;
             case U_NEUTER: return 0x8a;
-            case U_U_ACUTE: return 0xda;
+            case U_U_ACUTE: return 0x9e; // moved: 0xda is CP1251 Ъ
             case U_CURRENCY: return 0xa4;
             case U_UP_ARROW: return 0x90;
             case U_DOWN_ARROW: return 0x91;

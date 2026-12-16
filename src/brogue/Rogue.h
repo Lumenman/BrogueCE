@@ -218,8 +218,9 @@ enum gameVariant {
 
 // display characters:
 
+// Glyphs below 256 are text characters: ASCII, and CP1251 (Russian) above 127.
 enum displayGlyph {
-    G_UP_ARROW = 128,
+    G_UP_ARROW = 256,
     G_DOWN_ARROW,
     G_POTION,
     G_GRASS,

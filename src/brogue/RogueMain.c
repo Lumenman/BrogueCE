@@ -156,7 +156,7 @@ static const char *getOrdinalSuffix(int number) {
 
 static void welcome(void) {
     char buf[DCOLS*3], buf2[DCOLS*3];
-    message("Hello and welcome, adventurer, to the Dungeons of Doom!", 0);
+    message("добро пожаловать в Подземелья Рока, искатель приключений! Ёлка, ёж, № 5, «щука».", 0);
     strcpy(buf, "Retrieve the ");
     encodeMessageColor(buf, strlen(buf), &itemMessageColor);
     strcat(buf, "Amulet of Yendor");

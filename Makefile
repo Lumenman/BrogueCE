@@ -7,6 +7,9 @@ cflags := -Isrc/brogue -Isrc/platform -Isrc/variants -std=c99 \
 	-Werror=implicit -Wmissing-prototypes -Werror=strict-prototypes \
 	-Wformat -Werror=format-security -Wno-format-truncation -Wno-format-overflow \
 	-Wno-unused-result -Wno-missing-field-initializers
+# Russian: sources are UTF-8, the game's strings are CP1251 (one byte = one screen cell).
+# shortcut: GCC only (clang has no -fexec-charset); a clang build needs source re-encoding.
+cflags += -finput-charset=UTF-8 -fexec-charset=CP1251
 libs := -lm
 cppflags := -DDATADIR=$(DATADIR)
 

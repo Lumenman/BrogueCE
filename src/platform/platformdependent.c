@@ -44,6 +44,13 @@ brogueScoreEntry scoreBuffer[HIGH_SCORES_COUNT];
 
 unsigned int glyphToUnicode(enum displayGlyph glyph) {
     if (glyph < 128) return glyph;
+    if (glyph < 256) { // CP1251 text: only the Russian letters and № differ from Latin-1
+        if (glyph >= 0xC0) return 0x410 + (glyph - 0xC0);
+        if (glyph == 0xA8) return 0x401; // Ё
+        if (glyph == 0xB8) return 0x451; // ё
+        if (glyph == 0xB9) return 0x2116; // №
+        return glyph;
+    }
 
     switch (glyph) {
         case G_UP_ARROW: return U_UP_ARROW;

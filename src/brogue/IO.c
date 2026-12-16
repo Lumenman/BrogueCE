@@ -2884,7 +2884,7 @@ void flashMessage(char *message, short x, short y, int time, const color *fColor
                 backColor = backColors[j];
                 applyColorAverage(&backColor, bColor, 100 - percentComplete);
                 if (percentComplete < 50) {
-                    dchar = message[j];
+                    dchar = (unsigned char) message[j];
                     foreColor = *fColor;
                     applyColorAverage(&foreColor, &backColor, percentComplete * 2);
                 } else {
@@ -3634,7 +3634,7 @@ void updateMessageDisplay(void) {
                 }
             }
 
-            plotCharWithColor(displayedMessage[i][m], (windowpos){ mapToWindowX(j), MESSAGE_LINES - i - 1 },
+            plotCharWithColor((unsigned char) displayedMessage[i][m], (windowpos){ mapToWindowX(j), MESSAGE_LINES - i - 1 },
                               &messageColor,
                               &black);
         }
@@ -3673,8 +3673,11 @@ void stripShiftFromMovementKeystroke(signed long *keystroke) {
 }
 
 void upperCase(char *theChar) {
-    if (*theChar >= 'a' && *theChar <= 'z') {
-        (*theChar) += ('A' - 'a');
+    unsigned char c = *theChar;
+    if ((c >= 'a' && c <= 'z') || c >= 0xE0) { // CP1251 а-я (0xE0-0xFF) sit 0x20 above А-Я
+        *theChar = (char) (c - ('a' - 'A'));
+    } else if (c == 0xB8) { // ё
+        *theChar = (char) 0xA8;
     }
 }
 
@@ -3927,7 +3930,7 @@ void printString(const char *theString, short x, short y, const color *foreColor
             }
         }
 
-        plotCharToBuffer(theString[i], (windowpos){ x, y }, &fColor, backColor, dbuf);
+        plotCharToBuffer((unsigned char) theString[i], (windowpos){ x, y }, &fColor, backColor, dbuf);
     }
 }
 
@@ -4048,7 +4051,7 @@ short printStringWithWrapping(const char *theString, short x, short y, short wid
         }
 
         if (locIsInWindow((windowpos){ px, py })) {
-            plotCharToBuffer(printString[i], (windowpos){ px, py }, &fColor, backColor, dbuf);
+            plotCharToBuffer((unsigned char) printString[i], (windowpos){ px, py }, &fColor, backColor, dbuf);
         }
 
         px++;
@@ -4457,7 +4460,7 @@ void printProgressBar(short x, short y, const char barLabel[COLS], long amtFille
         }
         textColor = (dim ? gray : white);
         applyColorAverage(&textColor, &currentFillColor, (dim ? 50 : 33));
-        plotCharWithColor(barText[i], (windowpos){ x + i, y }, &textColor, &currentFillColor);
+        plotCharWithColor((unsigned char) barText[i], (windowpos){ x + i, y }, &textColor, &currentFillColor);
     }
 }
 
@@ -4606,11 +4609,11 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
         if (monst->currentHP <= 0) {
             strcpy(buf, "Dead");
         } else if (percent != 0) {
-            strcpy(buf, "       Health       ");
+            strcpy(buf, "      Здоровье      ");
             sprintf(buf2, "(%s%i%%)", percent > 0 ? "+" : "", percent);
             strcpy(&(buf[20 - strlen(buf2)]), buf2);
         } else {
-            strcpy(buf, "Health");
+            strcpy(buf, "Здоровье");
         }
         printProgressBar(0, y++, buf, monst->currentHP, monst->info.maxHP, &healthBarColor, dim);
     }
@@ -4618,13 +4621,13 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
     if (monst == &player) {
         // nutrition
         if (player.status[STATUS_NUTRITION] > HUNGER_THRESHOLD) {
-            printProgressBar(0, y++, "Nutrition", player.status[STATUS_NUTRITION], STOMACH_SIZE, &blueBar, dim);
+            printProgressBar(0, y++, "Сытость", player.status[STATUS_NUTRITION], STOMACH_SIZE, &blueBar, dim);
         } else if (player.status[STATUS_NUTRITION] > WEAK_THRESHOLD) {
-            printProgressBar(0, y++, "Nutrition (Hungry)", player.status[STATUS_NUTRITION], STOMACH_SIZE, &blueBar, dim);
+            printProgressBar(0, y++, "Сытость (голод)", player.status[STATUS_NUTRITION], STOMACH_SIZE, &blueBar, dim);
         } else if (player.status[STATUS_NUTRITION] > FAINT_THRESHOLD) {
-            printProgressBar(0, y++, "Nutrition (Weak)", player.status[STATUS_NUTRITION], STOMACH_SIZE, &blueBar, dim);
+            printProgressBar(0, y++, "Сытость (слабость)", player.status[STATUS_NUTRITION], STOMACH_SIZE, &blueBar, dim);
         } else if (player.status[STATUS_NUTRITION] > 0) {
-            printProgressBar(0, y++, "Nutrition (Faint)", player.status[STATUS_NUTRITION], STOMACH_SIZE, &blueBar, dim);
+            printProgressBar(0, y++, "Сытость (обморок)", player.status[STATUS_NUTRITION], STOMACH_SIZE, &blueBar, dim);
         } else if (y < ROWS - 1) {
             printString("      STARVING      ", 0, y++, &badMessageColor, &black, NULL);
         }
@@ -4679,13 +4682,13 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
 
             if (!rogue.armor || rogue.armor->flags & ITEM_IDENTIFIED || rogue.playbackOmniscience) {
 
-                sprintf(buf, "Str: %s%i%s  Armor: %i",
+                sprintf(buf, "Сила: %s%i%s  Броня: %i",
                         tempColorEscape,
                         rogue.strength - player.weaknessAmount,
                         grayColorEscape,
                         (int) displayedArmorValue());
             } else {
-                sprintf(buf, "Str: %s%i%s  Armor: %i?",
+                sprintf(buf, "Сила: %s%i%s  Броня: %i?",
                         tempColorEscape,
                         rogue.strength - player.weaknessAmount,
                         grayColorEscape,

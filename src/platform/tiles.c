@@ -25,8 +25,8 @@
 static const char TileProcessing[TILE_ROWS][TILE_COLS+1] = {
     "ffffffffffffffff", "ssssssssssssssss", "#t##########t#t#", "tttttttttttt###t",
     "#ttttttttttttttt", "ttttttttttt#####", "#ttttttttttttttt", "ttttttttttt#####",
-    "################", "################", "################", "################",
-    "tttttttttttttttt", "ttttttt#tttttttt", "tttttttttttttttt", "ttttttt#tttttttt",
+    "################", "#############tt#", "########t#######", "########tt######",
+    "tttttttttttttttt", "tttttttttttttttt", "tttttttttttttttt", "tttttttttttttttt",
     "ffsfsfsffsssssss", "ssfsfsffffffffff", "fffffffffffffsff", "ffffffffffffffff",
     "fsssfffffffffffs", "fsffffffffffffff", "ffffssssffssffff", "ffffsfffffssssff"
 };

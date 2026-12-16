@@ -102,7 +102,7 @@ void drawButton(brogueButton *button, enum buttonDrawStates highlight, screenDis
         bakeColor(&bColor);
         separateColors(&fColor, &bColor);
 
-        enum displayGlyph displayCharacter = button->text[textLoc];
+        enum displayGlyph displayCharacter = (unsigned char) button->text[textLoc];
         if (button->text[textLoc] == '*') {
             if (button->symbol[symbolNumber]) {
                 displayCharacter = button->symbol[symbolNumber];
