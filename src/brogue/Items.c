@@ -393,7 +393,7 @@ item *makeItemInto(item *theItem, unsigned long itemCategory, short itemKind) {
             break;
         default:
             theEntry = NULL;
-            message("something has gone terribly wrong!", REQUIRE_ACKNOWLEDGMENT);
+            message("что-то пошло совсем не так!", REQUIRE_ACKNOWLEDGMENT);
             break;
     }
     if (theItem
@@ -447,8 +447,8 @@ item *placeItemAt(item *theItem, pos dest) {
                 discover(dest.x, dest.y);
                 refreshDungeonCell(dest);
             }
-            itemName(theItem, theItemName, false, false, NULL);
-            sprintf(buf, "a pressure plate clicks underneath the %s!", theItemName);
+            itemNameCase(theItem, theItemName, false, false, NULL, RU_INS);
+            sprintf(buf, "под %s щёлкает нажимная плита!", theItemName);
             message(buf, REQUIRE_ACKNOWLEDGMENT);
         }
         for (layer = 0; layer < NUMBER_TERRAIN_LAYERS; layer++) {
@@ -875,7 +875,8 @@ void pickUpItemAt(pos loc) {
         if (theItem->category & GOLD) {
             rogue.gold += theItem->quantity;
             rogue.featRecord[FEAT_TONE] = false;
-            sprintf(buf, "you found %i pieces of gold.", theItem->quantity);
+            sprintf(buf, "ты нашёл %i %s.", theItem->quantity,
+                    ruPluralWord(theItem->quantity, "золотую монету", "золотые монеты", "золотых монет"));
             messageWithColor(buf, &itemMessageColor, 0);
             deleteItem(theItem);
             removeItemAt(loc); // triggers tiles with T_PROMOTES_ON_ITEM_PICKUP
@@ -883,7 +884,7 @@ void pickUpItemAt(pos loc) {
         }
 
         if ((theItem->category & AMULET) && numberOfMatchingPackItems(AMULET, 0, 0, false)) {
-            message("you already have the Amulet of Yendor.", 0);
+            message("у тебя уже есть Амулет Йендора.", 0);
             deleteItem(theItem);
             return;
         }
@@ -892,7 +893,7 @@ void pickUpItemAt(pos loc) {
 
         itemName(theItem, buf2, true, true, NULL); // include suffix, article
 
-        sprintf(buf, "you now have %s (%c).", buf2, theItem->inventoryLetter);
+        sprintf(buf, "теперь у тебя есть %s (%c).", buf2, theItem->inventoryLetter);
         messageWithColor(buf, &itemMessageColor, 0);
 
         removeItemAt(loc); // triggers tiles with T_PROMOTES_ON_ITEM_PICKUP
@@ -918,8 +919,8 @@ void pickUpItemAt(pos loc) {
         }
     } else {
         theItem->flags |= ITEM_PLAYER_AVOIDS; // explore shouldn't try to pick it up more than once.
-        itemName(theItem, buf2, false, true, NULL); // include article
-        sprintf(buf, "Your pack is too full to pick up %s.", buf2);
+        itemNameCase(theItem, buf2, false, true, NULL, RU_GEN); // include article
+        sprintf(buf, "В рюкзаке нет места для %s.", buf2);
         messageWithColor(buf, &badMessageColor, 0);
     }
 }
@@ -1061,8 +1062,8 @@ void checkForDisenchantment(item *theItem) {
 
         if (theItem->flags & ITEM_IDENTIFIED) {
             identify(theItem);
-            itemName(theItem, buf2, false, false, NULL);
-            sprintf(buf, "the runes fade from your %s.", buf2);
+            itemNameCase(theItem, buf2, false, false, NULL, RU_PRE);
+            sprintf(buf, "руны на %s %s угасают.", itemYour(theItem, RU_PRE), buf2);
             messageWithColor(buf, &itemMessageColor, 0);
         }
     }
@@ -1092,9 +1093,10 @@ static void swapItemToEnchantLevel(item *theItem, short newEnchant, boolean ench
         || (theItem->category & WAND) && newEnchant < 0) {
 
         itemName(theItem, buf1, false, true, NULL);
-        sprintf(buf2, "%s shatter%s from the strain!",
+        sprintf(buf2, "%s не выдержива%s напряжения и разлета%s вдребезги!",
                 buf1,
-                theItem->quantity == 1 ? "s" : "");
+                itemEnding(theItem, "ет", "ет", "ет", "ют"),
+                itemEnding(theItem, "ется", "ется", "ется", "ются"));
         x = theItem->loc.x;
         y = theItem->loc.y;
         removeItemFromChain(theItem, floorItems);
@@ -1215,10 +1217,10 @@ void updateFloorItems(void) {
         if (cellHasTerrainFlag((pos){ x, y }, T_AUTO_DESCENT)) {
             if (playerCanSeeOrSense(x, y)) {
                 itemName(theItem, buf, false, false, NULL);
-                sprintf(buf2, "The %s plunge%s out of sight!", buf, (theItem->quantity > 1 ? "" : "s"));
+                sprintf(buf2, "%s исчеза%s из виду!", buf, itemEnding(theItem, "ет", "ет", "ет", "ют"));
                 if ((theItem->category == AMULET) || (theItem->category == GEM) 
                     && rogue.depthLevel == gameConst->deepestLevel) {
-                    sprintf(buf2, "A strange force rejects your loot.");
+                    sprintf(buf2, "Странная сила отвергает твою добычу.");
                 }
                 messageWithColor(buf2, &itemMessageColor, 0);
             }
@@ -1312,12 +1314,12 @@ static boolean inscribeItem(item *theItem) {
     itemName(theItem, nameOfItem, true, true, NULL);
     strcpy(theItem->inscription, oldInscription);
 
-    sprintf(buf, "inscribe: %s \"", nameOfItem);
-    if (getInputTextString(itemText, buf, min(29, DCOLS - strLenWithoutEscapes(buf) - 1), "", "\"", TEXT_INPUT_NORMAL, false)) {
+    sprintf(buf, "подписать: %s «", nameOfItem);
+    if (getInputTextString(itemText, buf, min(29, DCOLS - strLenWithoutEscapes(buf) - 1), "", "»", TEXT_INPUT_NORMAL, false)) {
         strcpy(theItem->inscription, itemText);
         confirmMessages();
         itemName(theItem, nameOfItem, true, true, NULL);
-        sprintf(buf, "%s %s.", (theItem->quantity > 1 ? "they're" : "it's"), nameOfItem);
+        sprintf(buf, "это %s.", nameOfItem);
         messageWithColor(buf, &itemMessageColor, 0);
         return true;
     } else {
@@ -1359,7 +1361,7 @@ void call(item *theItem) {
             }
         }
         theItem = promptForItemOfType((WEAPON|ARMOR|SCROLL|RING|POTION|STAFF|WAND|CHARM), ITEM_CAN_BE_IDENTIFIED, 0,
-                                      KEYBOARD_LABELS ? "Call what? (a-z, shift for more info; or <esc> to cancel)" : "Call what?",
+                                      KEYBOARD_LABELS ? "Назвать что? (a-z, shift - подробнее; <esc> - отмена)" : "Назвать что?",
                                       true);
         updateIdentifiableItems(); // Reset the flags.
     }
@@ -1396,7 +1398,7 @@ void call(item *theItem) {
                 considerFlushingBufferToFile();
             }
             return;
-        } else if (confirm("Inscribe this particular item instead of all similar items?", true)) {
+        } else if (confirm("Подписать только этот предмет, а не все такие же?", true)) {
             command[c++] = 'y'; // y means yes, since the recording also needs to negotiate the above confirmation prompt.
             if (inscribeItem(theItem)) {
                 command[c++] = '\0';
@@ -1414,7 +1416,7 @@ void call(item *theItem) {
     if (tableForItemCategory(theItem->category)
         && !(tableForItemCategory(theItem->category)[theItem->kind].identified)) {
 
-        if (getInputTextString(itemText, "call them: \"", 29, "", "\"", TEXT_INPUT_NORMAL, false)) {
+        if (getInputTextString(itemText, "назвать их: «", 29, "", "»", TEXT_INPUT_NORMAL, false)) {
             command[c++] = '\0';
             strcat((char *) command, itemText);
             recordKeystrokeSequence(command);
@@ -1436,18 +1438,93 @@ void call(item *theItem) {
     }
 }
 
-// Generates the item name and returns it in the "root" string.
+// Russian: the nominative singular phrase that declines in an item's name ("зелье исцеления",
+// "боевой молот"); adj gets the unidentified flavor adjective ("красный"), if any.
+static const char *itemHeadPhrase(const item *theItem, char *phrase, const char **adj) {
+    itemTable *table = tableForItemCategory(theItem->category);
+    *adj = NULL;
+    switch (theItem->category) {
+        case FOOD:
+            strcpy(phrase, theItem->kind == FRUIT ? "манго" : "паёк");
+            break;
+        case WEAPON:
+        case ARMOR:
+            strcpy(phrase, table[theItem->kind].name);
+            break;
+        case KEY:
+            strcpy(phrase, keyTable[theItem->kind].name);
+            break;
+        case SCROLL:
+        case POTION:
+        case WAND:
+        case STAFF:
+        case RING:
+        case CHARM:
+            strcpy(phrase, theItem->category == SCROLL ? "свиток" : theItem->category == POTION ? "зелье"
+                   : theItem->category == WAND ? "жезл" : theItem->category == STAFF ? "посох"
+                   : theItem->category == RING ? "кольцо" : "оберег");
+            if (theItem->category == CHARM || table[theItem->kind].identified || rogue.playbackOmniscience) {
+                strcat(phrase, " ");
+                strcat(phrase, table[theItem->kind].name);
+            } else if (!table[theItem->kind].called && theItem->category != SCROLL) {
+                *adj = table[theItem->kind].flavor;
+            }
+            break;
+        case GOLD:
+            strcpy(phrase, "золотая монета");
+            break;
+        case AMULET:
+            strcpy(phrase, "Амулет Йендора");
+            break;
+        case GEM:
+            strcpy(phrase, "светокамень");
+            break;
+        default:
+            strcpy(phrase, "неизвестный предмет");
+            break;
+    }
+    return phrase;
+}
+
+enum ruGender itemGender(const item *theItem) {
+    char phrase[DCOLS * 2];
+    const char *adj;
+    return ruPhraseGender(itemHeadPhrase(theItem, phrase, &adj));
+}
+
+const char *itemEnding(const item *theItem, const char *masc, const char *fem, const char *neut, const char *plural) {
+    if (theItem->quantity > 1) {
+        return plural;
+    }
+    const enum ruGender gender = itemGender(theItem);
+    return gender == RU_MASC ? masc : gender == RU_FEM ? fem : neut;
+}
+
+const char *itemYour(const item *theItem, enum ruCase grammaticalCase) {
+    return ruYourForm(itemGender(theItem), theItem->quantity > 1, grammaticalCase);
+}
+
+const char *itemOwn(const item *theItem, enum ruCase grammaticalCase) {
+    return ruOwnForm(itemGender(theItem), theItem->quantity > 1, grammaticalCase);
+}
+
+void itemName(const item *theItem, char *root, boolean includeDetails, boolean includeArticle, const color *baseColor) {
+    itemNameCase(theItem, root, includeDetails, includeArticle, baseColor, RU_NOM);
+}
+
+// Generates the item name, in the given case, and returns it in the "root" string.
 // IncludeDetails governs things such as enchantment, charges, strength requirement, times used, etc.
-// IncludeArticle governs the article -- e.g. "some" food, "5" darts, "a" pink potion.
+// IncludeArticle governs the quantity: "5 дротиков" instead of "дротики".
 // If baseColor is provided, then the suffix will be in gray, flavor portions of the item name (e.g. a "pink" potion,
 //  a "sandalwood" staff, a "ruby" ring) will be in dark purple, and the Amulet of Yendor and lumenstones will be in yellow.
 //  BaseColor itself will be the color that the name reverts to outside of these colored portions.
-void itemName(const item *theItem, char *root, boolean includeDetails, boolean includeArticle, const color *baseColor) {
-    char buf[DCOLS * 5], pluralization[10], article[10] = "", runicName[30],
+void itemNameCase(const item *theItem, char *root, boolean includeDetails, boolean includeArticle, const color *baseColor,
+                  enum ruCase grammaticalCase) {
+    char buf[DCOLS * 5], phrase[DCOLS * 2], declined[DCOLS * 3], prefix[20] = "", tail[DCOLS * 2] = "", runicName[60],
     grayEscapeSequence[5], purpleEscapeSequence[5], yellowEscapeSequence[5], baseEscapeSequence[5];
+    const char *adj;
     color tempColor;
-
-    strcpy(pluralization, (theItem->quantity > 1 ? "s" : ""));
+    ruForms forms;
 
     grayEscapeSequence[0] = '\0';
     purpleEscapeSequence[0] = '\0';
@@ -1469,265 +1546,134 @@ void itemName(const item *theItem, char *root, boolean includeDetails, boolean i
         encodeMessageColor(baseEscapeSequence, 0, baseColor);
     }
 
+    itemHeadPhrase(theItem, phrase, &adj);
+    ruCountForms(theItem->quantity, includeArticle, grammaticalCase, &forms);
+    ruPhrase(declined, purpleEscapeSequence, adj, baseEscapeSequence, phrase, &forms);
+
+    itemTable *table = tableForItemCategory(theItem->category);
+    if ((theItem->category & (SCROLL | POTION | WAND | STAFF | RING))
+        && !table[theItem->kind].identified && !rogue.playbackOmniscience) {
+
+        if (table[theItem->kind].called) {
+            sprintf(tail, " с пометкой %s«%s»%s", purpleEscapeSequence, table[theItem->kind].callTitle, baseEscapeSequence);
+        } else if (theItem->category == SCROLL) {
+            sprintf(tail, " с надписью %s«%s»%s", purpleEscapeSequence, table[theItem->kind].flavor, baseEscapeSequence);
+        }
+    }
+
     switch (theItem -> category) {
-        case FOOD:
-            if (theItem -> kind == FRUIT) {
-                sprintf(root, "mango%s", pluralization);
-            } else {
-                if (theItem->quantity == 1) {
-                    sprintf(article, "some ");
-                    sprintf(root, "food");
-                } else {
-                    sprintf(root, "ration%s of food", pluralization);
-                }
-            }
-            break;
         case WEAPON:
-            sprintf(root, "%s%s", weaponTable[theItem->kind].name, pluralization);
             if (includeDetails) {
                 if ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) {
-                    sprintf(buf, "%s%i %s", (theItem->enchant1 < 0 ? "" : "+"), theItem->enchant1, root);
-                    strcpy(root, buf);
+                    sprintf(prefix, "%s%i ", (theItem->enchant1 < 0 ? "" : "+"), theItem->enchant1);
                 }
-
                 if (theItem->flags & ITEM_RUNIC) {
                     if ((theItem->flags & ITEM_RUNIC_IDENTIFIED) || rogue.playbackOmniscience) {
                         itemRunicName(theItem, runicName);
-                        sprintf(buf, "%s of %s%s", root, runicName, grayEscapeSequence);
-                        strcpy(root, buf);
+                        sprintf(tail + strlen(tail), " %s%s", runicName, grayEscapeSequence);
                     } else if (theItem->flags & (ITEM_IDENTIFIED | ITEM_RUNIC_HINTED)) {
-                        if (grayEscapeSequence[0]) {
-                            strcat(root, grayEscapeSequence);
-                        }
-                        strcat(root, " (unknown runic)");
+                        sprintf(tail + strlen(tail), "%s (неизвестная руна)", grayEscapeSequence);
                     }
                 }
-                sprintf(buf, "%s%s <%i>", root, grayEscapeSequence, theItem->strengthRequired);
-                strcpy(root, buf);
+                sprintf(tail + strlen(tail), "%s <%i>", grayEscapeSequence, theItem->strengthRequired);
             }
             break;
         case ARMOR:
-            sprintf(root, "%s", armorTable[theItem->kind].name);
             if (includeDetails) {
-
                 if ((theItem->flags & ITEM_RUNIC)
                     && ((theItem->flags & ITEM_RUNIC_IDENTIFIED)
                         || rogue.playbackOmniscience)) {
                     itemRunicName(theItem, runicName);
-                    sprintf(buf, "%s of %s%s", root, runicName, grayEscapeSequence);
-                    strcpy(root, buf);
-                    }
+                    sprintf(tail + strlen(tail), " %s%s", runicName, grayEscapeSequence);
+                }
 
                 if ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) {
-                    sprintf(buf, "%s%i %s%s [%i]<%i>",
-                            (theItem->enchant1 < 0 ? "" : "+"),
-                            theItem->enchant1,
-                            root,
+                    sprintf(prefix, "%s%i ", (theItem->enchant1 < 0 ? "" : "+"), theItem->enchant1);
+                    sprintf(tail + strlen(tail), "%s [%i]<%i>",
                             grayEscapeSequence,
                             theItem->armor/10 + theItem->enchant1,
                             theItem->strengthRequired);
-                    strcpy(root, buf);
                 } else {
-                    sprintf(buf, "%s%s <%i>", root, grayEscapeSequence, theItem->strengthRequired);
-                    strcpy(root, buf);
+                    sprintf(tail + strlen(tail), "%s <%i>", grayEscapeSequence, theItem->strengthRequired);
                 }
 
                 if ((theItem->flags & ITEM_RUNIC)
                     && (theItem->flags & (ITEM_IDENTIFIED | ITEM_RUNIC_HINTED))
                     && !(theItem->flags & ITEM_RUNIC_IDENTIFIED)
                     && !rogue.playbackOmniscience) {
-                    strcat(root, " (unknown runic)");
+                    strcat(tail, " (неизвестная руна)");
                 }
             }
             break;
-        case SCROLL:
-            if (scrollTable[theItem->kind].identified || rogue.playbackOmniscience) {
-                sprintf(root, "scroll%s of %s", pluralization, scrollTable[theItem->kind].name);
-            } else if (scrollTable[theItem->kind].called) {
-                sprintf(root, "scroll%s called %s%s%s",
-                        pluralization,
-                        purpleEscapeSequence,
-                        scrollTable[theItem->kind].callTitle,
-                        baseEscapeSequence);
-            } else {
-                sprintf(root, "scroll%s entitled %s\"%s\"%s",
-                        pluralization,
-                        purpleEscapeSequence,
-                        scrollTable[theItem->kind].flavor,
-                        baseEscapeSequence);
-            }
-            break;
-        case POTION:
-            if (potionTable[theItem->kind].identified || rogue.playbackOmniscience) {
-                sprintf(root, "potion%s of %s", pluralization, potionTable[theItem->kind].name);
-            } else if (potionTable[theItem->kind].called) {
-                sprintf(root, "potion%s called %s%s%s",
-                        pluralization,
-                        purpleEscapeSequence,
-                        potionTable[theItem->kind].callTitle,
-                        baseEscapeSequence);
-            } else {
-                sprintf(root, "%s%s%s potion%s",
-                        purpleEscapeSequence,
-                        potionTable[theItem->kind].flavor,
-                        baseEscapeSequence,
-                        pluralization);
-            }
-            break;
         case WAND:
-            if (wandTable[theItem->kind].identified || rogue.playbackOmniscience) {
-                sprintf(root, "wand%s of %s",
-                        pluralization,
-                        wandTable[theItem->kind].name);
-            } else if (wandTable[theItem->kind].called) {
-                sprintf(root, "wand%s called %s%s%s",
-                        pluralization,
-                        purpleEscapeSequence,
-                        wandTable[theItem->kind].callTitle,
-                        baseEscapeSequence);
-            } else {
-                sprintf(root, "%s%s%s wand%s",
-                        purpleEscapeSequence,
-                        wandTable[theItem->kind].flavor,
-                        baseEscapeSequence,
-                        pluralization);
-            }
             if (includeDetails) {
                 if (theItem->flags & (ITEM_IDENTIFIED | ITEM_MAX_CHARGES_KNOWN) || rogue.playbackOmniscience) {
-                    sprintf(buf, "%s%s [%i]",
-                            root,
-                            grayEscapeSequence,
-                            theItem->charges);
-                    strcpy(root, buf);
+                    sprintf(tail + strlen(tail), "%s [%i]", grayEscapeSequence, theItem->charges);
                 } else if (theItem->enchant2 > 2) {
-                    sprintf(buf, "%s%s (used %i times)",
-                            root,
-                            grayEscapeSequence,
-                            theItem->enchant2);
-                    strcpy(root, buf);
+                    sprintf(tail + strlen(tail), "%s (использован %i %s)", grayEscapeSequence, theItem->enchant2,
+                            ruPluralWord(theItem->enchant2, "раз", "раза", "раз"));
                 } else if (theItem->enchant2) {
-                    sprintf(buf, "%s%s (used %s)",
-                            root,
-                            grayEscapeSequence,
-                            (theItem->enchant2 == 2 ? "twice" : "once"));
-                    strcpy(root, buf);
+                    sprintf(tail + strlen(tail), "%s (использован %s)", grayEscapeSequence,
+                            (theItem->enchant2 == 2 ? "дважды" : "один раз"));
                 }
             }
             break;
         case STAFF:
-            if (staffTable[theItem->kind].identified || rogue.playbackOmniscience) {
-                sprintf(root, "staff%s of %s", pluralization, staffTable[theItem->kind].name);
-            } else if (staffTable[theItem->kind].called) {
-                sprintf(root, "staff%s called %s%s%s",
-                        pluralization,
-                        purpleEscapeSequence,
-                        staffTable[theItem->kind].callTitle,
-                        baseEscapeSequence);
-            } else {
-                sprintf(root, "%s%s%s staff%s",
-                        purpleEscapeSequence,
-                        staffTable[theItem->kind].flavor,
-                        baseEscapeSequence,
-                        pluralization);
-            }
             if (includeDetails) {
                 if ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) {
-                    sprintf(buf, "%s%s [%i/%i]", root, grayEscapeSequence, theItem->charges, theItem->enchant1);
-                    strcpy(root, buf);
+                    sprintf(tail + strlen(tail), "%s [%i/%i]", grayEscapeSequence, theItem->charges, theItem->enchant1);
                 } else if (theItem->flags & ITEM_MAX_CHARGES_KNOWN) {
-                    sprintf(buf, "%s%s [?/%i]", root, grayEscapeSequence, theItem->enchant1);
-                    strcpy(root, buf);
+                    sprintf(tail + strlen(tail), "%s [?/%i]", grayEscapeSequence, theItem->enchant1);
                 }
             }
             break;
         case RING:
-            if (ringTable[theItem->kind].identified || rogue.playbackOmniscience) {
-                sprintf(root, "ring%s of %s", pluralization, ringTable[theItem->kind].name);
-            } else if (ringTable[theItem->kind].called) {
-                sprintf(root, "ring%s called %s%s%s",
-                        pluralization,
-                        purpleEscapeSequence,
-                        ringTable[theItem->kind].callTitle,
-                        baseEscapeSequence);
-            } else {
-                sprintf(root, "%s%s%s ring%s",
-                        purpleEscapeSequence,
-                        ringTable[theItem->kind].flavor,
-                        baseEscapeSequence,
-                        pluralization);
-            }
             if (includeDetails && ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience)) {
-                sprintf(buf, "%s%i %s", (theItem->enchant1 < 0 ? "" : "+"), theItem->enchant1, root);
-                strcpy(root, buf);
+                sprintf(prefix, "%s%i ", (theItem->enchant1 < 0 ? "" : "+"), theItem->enchant1);
             }
             break;
         case CHARM:
-            sprintf(root, "%s charm%s", charmTable[theItem->kind].name, pluralization);
-
             if (includeDetails) {
-                sprintf(buf, "%s%i %s", (theItem->enchant1 < 0 ? "" : "+"), theItem->enchant1, root);
-                strcpy(root, buf);
+                sprintf(prefix, "%s%i ", (theItem->enchant1 < 0 ? "" : "+"), theItem->enchant1);
 
                 if (theItem->charges) {
-                    sprintf(buf, "%s %s(%i%%)",
-                            root,
+                    sprintf(tail + strlen(tail), " %s(%i%%)",
                             grayEscapeSequence,
                             (charmRechargeDelay(theItem->kind, theItem->enchant1) - theItem->charges) * 100 / charmRechargeDelay(theItem->kind, theItem->enchant1));
-                    strcpy(root, buf);
                 } else {
-                    strcat(root, grayEscapeSequence);
-                    strcat(root, " (ready)");
+                    strcat(tail, grayEscapeSequence);
+                    strcat(tail, " (готов)");
                 }
             }
             break;
-        case GOLD:
-            sprintf(root, "gold piece%s", pluralization);
-            break;
         case AMULET:
-            sprintf(root, "%sAmulet%s of Yendor%s", yellowEscapeSequence, pluralization, baseEscapeSequence);
+            sprintf(buf, "%s%s%s", yellowEscapeSequence, declined, baseEscapeSequence);
+            strcpy(declined, buf);
             break;
         case GEM:
-            sprintf(root, "%slumenstone%s%s from depth %i", yellowEscapeSequence, pluralization, baseEscapeSequence, theItem->originDepth);
+            sprintf(buf, "%s%s%s", yellowEscapeSequence, declined, baseEscapeSequence);
+            strcpy(declined, buf);
+            sprintf(tail, " с глубины %i", theItem->originDepth);
             break;
         case KEY:
             if (includeDetails && theItem->originDepth > 0 && theItem->originDepth != rogue.depthLevel) {
-                sprintf(root, "%s%s%s from depth %i",
-                        keyTable[theItem->kind].name,
-                        pluralization,
-                        grayEscapeSequence,
-                        theItem->originDepth);
-            } else {
-                sprintf(root,
-                        keyTable[theItem->kind].name,
-                        "%s%s",
-                        pluralization);
+                sprintf(tail, "%s с глубины %i", grayEscapeSequence, theItem->originDepth);
             }
             break;
         default:
-            sprintf(root, "unknown item%s", pluralization);
             break;
     }
 
-    if (includeArticle) {
-        // prepend number if quantity is over 1
-        if (theItem->quantity > 1) {
-            sprintf(article, "%i ", theItem->quantity);
-        } else if (theItem->category & AMULET) {
-            sprintf(article, "the ");
-        } else if (!(theItem->category & ARMOR) && !(theItem->category & FOOD && theItem->kind == RATION)) {
-            // otherwise prepend a/an if the item is not armor and not a ration of food;
-            // armor gets no article, and "some food" was taken care of above.
-            sprintf(article, "a%s ", (isVowelish(root) ? "n" : ""));
-        }
+    root[0] = '\0';
+    if (includeArticle && theItem->quantity > 1) {
+        sprintf(root, "%i ", theItem->quantity);
     }
-    // strcat(buf, suffixID);
-    if (includeArticle) {
-        sprintf(buf, "%s%s", article, root);
-        strcpy(root, buf);
-    }
+    strcat(root, prefix);
+    strcat(root, declined);
+    strcat(root, tail);
 
     if (includeDetails && theItem->inscription[0]) {
-        sprintf(buf, "%s %s\"%s\"", root, grayEscapeSequence, theItem->inscription);
+        sprintf(buf, "%s %s«%s»", root, grayEscapeSequence, theItem->inscription);
         strcpy(root, buf);
     }
     return;
@@ -1745,33 +1691,31 @@ void itemKindName(const item *theItem, char *kindName) {
                 break;
             // these items have only one kind per category and no lookup table
             case GOLD:
-                strcpy(kindName, "gold pieces");
+                strcpy(kindName, "золотые монеты");
                 break;
             case AMULET:
-                strcpy(kindName, "amulet of yendor");
+                strcpy(kindName, "Амулет Йендора");
                 break;
             case GEM:
-                strcpy(kindName, "lumenstone");
+                strcpy(kindName, "светокамень");
                 break;
             default:
-                strcpy(kindName, "unknown");
+                strcpy(kindName, "неизвестно");
                 break;
         }
     }
 }
 
+// Russian: "истребления гоблинов" (weapon of slaying), "защиты от гоблинов" (armor of immunity).
 void itemRunicName(const item *theItem, char *runicName) {
-    char vorpalEnemyMonsterClass[15] ="";
-
     if (theItem->flags & ITEM_RUNIC) {
+        const char *runic = (theItem->category == WEAPON ? weaponRunicNames : armorRunicNames)[theItem->enchant2];
         if ((theItem->category == ARMOR && theItem->enchant2 == A_IMMUNITY)
         || (theItem->category == WEAPON && theItem->enchant2 == W_SLAYING)) {
-            sprintf(vorpalEnemyMonsterClass, "%s ", monsterClassCatalog[theItem->vorpalEnemy].name);
-        }
-        if (theItem->category == WEAPON) {
-            sprintf(runicName, "%s%s", vorpalEnemyMonsterClass, weaponRunicNames[theItem->enchant2]);
-        } else if (theItem->category == ARMOR) {
-            sprintf(runicName, "%s%s", vorpalEnemyMonsterClass, armorRunicNames[theItem->enchant2]);
+            sprintf(runicName, "%s %s%s", runic, (theItem->category == ARMOR ? "от " : ""),
+                    monsterClassCatalog[theItem->vorpalEnemy].name);
+        } else if (theItem->category & (WEAPON | ARMOR)) {
+            strcpy(runicName, runic);
         }
     }
 }
@@ -2857,7 +2801,7 @@ char displayInventory(unsigned short categoryMask,
 
     if (packItems->nextItem == NULL) {
         confirmMessages();
-        message("Your pack is empty!", 0);
+        message("Твой рюкзак пуст!", 0);
         restoreRNG;
         return 0;
     }
@@ -2958,7 +2902,7 @@ char displayInventory(unsigned short categoryMask,
                     (buttons[i].flags & B_HOVER_ENABLED) ? whiteColorEscapeSequence : grayColorEscapeSequence,
                     buf,
                     grayColorEscapeSequence,
-                    (theItem->flags & ITEM_EQUIPPED ? ((theItem->category & WEAPON) ? " (in hand) " : " (worn) ") : ""));
+                    (theItem->flags & ITEM_EQUIPPED ? ((theItem->category & WEAPON) ? " (в руке) " : " (надето) ") : ""));
             buttons[i].symbol[1] = theItem->displayChar;
         } else {
             sprintf(buttons[i].text, " %c%c %s%s* %s%s%s%s", // The '*' is the item character, e.g. ':' for food.
@@ -2969,7 +2913,7 @@ char displayInventory(unsigned short categoryMask,
                     (buttons[i].flags & B_HOVER_ENABLED) ? whiteColorEscapeSequence : grayColorEscapeSequence,
                     buf,
                     grayColorEscapeSequence,
-                    (theItem->flags & ITEM_EQUIPPED ? ((theItem->category & WEAPON) ? " (in hand) " : " (worn) ") : ""));
+                    (theItem->flags & ITEM_EQUIPPED ? ((theItem->category & WEAPON) ? " (в руке) " : " (надето) ") : ""));
             buttons[i].symbol[0] = theItem->displayChar;
         }
 
@@ -2984,7 +2928,7 @@ char displayInventory(unsigned short categoryMask,
     itemCount = itemNumber;
     if (!itemNumber) {
         confirmMessages();
-        message("Nothing of that type!", 0);
+        message("Таких предметов нет!", 0);
         restoreRNG;
         return 0;
     }
@@ -2992,13 +2936,13 @@ char displayInventory(unsigned short categoryMask,
         // Add the two extra lines as disabled buttons.
         itemSpaceRemaining = MAX_PACK_ITEMS - numberOfItemsInPack();
         if (itemSpaceRemaining) {
-            sprintf(buttons[itemNumber + extraLineCount].text, "%s%s    You have room for %i more item%s.",
+            sprintf(buttons[itemNumber + extraLineCount].text, "%s%s    Места ещё для %i %s.",
                     grayColorEscapeSequence,
                     (magicDetected ? "  " : ""),
                     itemSpaceRemaining,
-                    (itemSpaceRemaining == 1 ? "" : "s"));
+                    ruPluralWord(itemSpaceRemaining, "предмета", "предметов", "предметов"));
         } else {
-            sprintf(buttons[itemNumber + extraLineCount].text, "%s%s    Your pack is full.",
+            sprintf(buttons[itemNumber + extraLineCount].text, "%s%s    Рюкзак полон.",
                     grayColorEscapeSequence,
                     (magicDetected ? "  " : ""));
         }
@@ -3006,7 +2950,7 @@ char displayInventory(unsigned short categoryMask,
         extraLineCount++;
 
         sprintf(buttons[itemNumber + extraLineCount].text,
-                KEYBOARD_LABELS ? "%s%s -- press (a-z) for more info -- " : "%s%s -- touch an item for more info -- ",
+                KEYBOARD_LABELS ? "%s%s -- нажми (a-z), чтобы узнать больше -- " : "%s%s -- коснись предмета, чтобы узнать больше -- ",
                 grayColorEscapeSequence,
                 (magicDetected ? "  " : ""));
         maxLength = max(maxLength, (strLenWithoutEscapes(buttons[itemNumber + extraLineCount].text)));
@@ -3177,7 +3121,7 @@ short numberOfMatchingPackItems(unsigned short categoryMask,
     if (packItems->nextItem == NULL) {
         if (displayErrors) {
             confirmMessages();
-            message("Your pack is empty!", 0);
+            message("Твой рюкзак пуст!", 0);
         }
         return 0;
     }
@@ -3195,7 +3139,7 @@ short numberOfMatchingPackItems(unsigned short categoryMask,
     if (matchingItemCount == 0) {
         if (displayErrors) {
             confirmMessages();
-            message("You have nothing suitable.", 0);
+            message("У тебя нет ничего подходящего.", 0);
         }
         return 0;
     }
@@ -3248,16 +3192,16 @@ void strengthCheck(const item *theItem, boolean noisy) {
         if (theItem->category & WEAPON && theItem->strengthRequired > rogue.strength - player.weaknessAmount) {
             strengthDeficiency = theItem->strengthRequired - max(0, rogue.strength - player.weaknessAmount);
             strcpy(buf1, "");
-            itemName(theItem, buf1, false, false, NULL);
-            sprintf(buf2, "You can barely lift the %s; %i more strength would be ideal.", buf1, strengthDeficiency);
+            itemNameCase(theItem, buf1, false, false, NULL, RU_ACC);
+            sprintf(buf2, "Ты с трудом поднимаешь %s: не хватает силы (%i).", buf1, strengthDeficiency);
             message(buf2, 0);
         }
 
         if (theItem->category & ARMOR && theItem->strengthRequired > rogue.strength - player.weaknessAmount) {
             strengthDeficiency = theItem->strengthRequired - max(0, rogue.strength - player.weaknessAmount);
             strcpy(buf1, "");
-            itemName(theItem, buf1, false, false, NULL);
-            sprintf(buf2, "You stagger under the weight of the %s; %i more strength would be ideal.",
+            itemNameCase(theItem, buf1, false, false, NULL, RU_GEN);
+            sprintf(buf2, "Ты шатаешься под тяжестью %s: не хватает силы (%i).",
                     buf1, strengthDeficiency);
             message(buf2, 0);
         }
@@ -3276,7 +3220,7 @@ void equip(item *theItem) {
     command[c++] = EQUIP_KEY;
     if (!theItem) {
         theItem = promptForItemOfType((WEAPON|ARMOR|RING), 0, ITEM_EQUIPPED,
-                                      KEYBOARD_LABELS ? "Equip what? (a-z, shift for more info; or <esc> to cancel)" : "Equip what?", true);
+                                      KEYBOARD_LABELS ? "Надеть что? (a-z, shift - подробнее; <esc> - отмена)" : "Надеть что?", true);
     }
     if (theItem == NULL) {
         return;
@@ -3290,15 +3234,15 @@ void equip(item *theItem) {
         if (theItem->category & RING) {
             if (theItem->flags & ITEM_EQUIPPED) {
                 confirmMessages();
-                message("you are already wearing that ring.", 0);
+                message("это кольцо уже надето.", 0);
                 return;
             } else if (rogue.ringLeft && rogue.ringRight) {
                 confirmMessages();
                 theItem2 = promptForItemOfType((RING), ITEM_EQUIPPED, 0,
-                                               "You are already wearing two rings; remove which first?", true);
+                                               "На тебе уже два кольца; какое снять?", true);
                 if (!theItem2 || theItem2->category != RING || !(theItem2->flags & ITEM_EQUIPPED)) {
                     if (theItem2) { // No message if canceled or did an inventory action instead.
-                        message("Invalid entry.", 0);
+                        message("Неверный выбор.", 0);
                     }
                     return;
                 } else {
@@ -3309,7 +3253,7 @@ void equip(item *theItem) {
 
         if (theItem->flags & ITEM_EQUIPPED) {
             confirmMessages();
-            message("already equipped.", 0);
+            message("это уже надето.", 0);
             return;
         }
 
@@ -3332,7 +3276,7 @@ void equip(item *theItem) {
         playerTurnEnded();
     } else {
         confirmMessages();
-        message("You can't equip that.", 0);
+        message("Это нельзя надеть.", 0);
     }
 }
 
@@ -3436,7 +3380,7 @@ void aggravateMonsters(short distance, short x, short y, const color *flashColor
         discoverCell(x, y);
         colorFlash(flashColor, 0, (DISCOVERED | MAGIC_MAPPED), 10, distance, x, y);
         if (!playerCanSee(x, y)) {
-            message("You hear a piercing shriek; something must have triggered a nearby alarm.", 0);
+            message("Ты слышишь пронзительный визг: кто-то поблизости задел сигнальную ловушку.", 0);
         }
     }
 
@@ -3869,7 +3813,7 @@ void weaken(creature *monst, short maxDuration) {
     monst->status[STATUS_WEAKENED] = max(monst->status[STATUS_WEAKENED], maxDuration);
     monst->maxStatus[STATUS_WEAKENED] = max(monst->maxStatus[STATUS_WEAKENED], maxDuration);
     if (monst == &player) {
-        messageWithColor("your muscles weaken as an enervating toxin fills your veins.", &badMessageColor, 0);
+        messageWithColor("твои мышцы слабеют: по жилам разливается изнуряющий яд.", &badMessageColor, 0);
         strengthCheck(rogue.weapon, true);
         strengthCheck(rogue.armor, true);
     }
@@ -3957,7 +3901,7 @@ void slow(creature *monst, short turns) {
         monst->status[STATUS_HASTED] = 0;
         if (monst == &player) {
             updateEncumbrance();
-            message("you feel yourself slow down.", 0);
+            message("ты чувствуешь, что замедляешься.", 0);
         } else {
             monst->movementSpeed = monst->info.movementSpeed * 2;
             monst->attackSpeed = monst->info.attackSpeed * 2;
@@ -3971,7 +3915,7 @@ void haste(creature *monst, short turns) {
         monst->status[STATUS_HASTED] = monst->maxStatus[STATUS_HASTED] = turns;
         if (monst == &player) {
             updateEncumbrance();
-            message("you feel yourself speed up.", 0);
+            message("ты чувствуешь, что ускоряешься.", 0);
         } else {
             monst->movementSpeed = monst->info.movementSpeed / 2;
             monst->attackSpeed = monst->info.attackSpeed / 2;
@@ -4031,9 +3975,9 @@ static void makePlayerTelepathic(short duration) {
         refreshDungeonCell(monst->loc);
     }
     if (!hasNextCreature(iterateCreatures(monsters))) {
-        message("you can somehow tell that you are alone on this depth at the moment.", 0);
+        message("каким-то образом ты понимаешь, что сейчас ты один на этой глубине.", 0);
     } else {
-        message("you can somehow feel the presence of other creatures' minds!", 0);
+        message("каким-то образом ты чувствуешь присутствие чужих разумов!", 0);
     }
 }
 
@@ -4063,32 +4007,32 @@ static void rechargeItems(unsigned long categories) {
 
     if (categoryCount) {
         i = 0;
-        strcpy(buf, "a surge of energy courses through your pack, recharging your ");
+        strcpy(buf, x + y + z == 1 ? "по рюкзаку прокатывается волна энергии: заряжен " : "по рюкзаку прокатывается волна энергии: заряжены ");
         if (x) {
             i++;
-            strcat(buf, x == 1 ? "staff" : "staffs");
+            strcat(buf, x == 1 ? "посох" : "посохи");
             if (i == categoryCount - 1) {
-                strcat(buf, " and ");
+                strcat(buf, " и ");
             } else if (i <= categoryCount - 2) {
                 strcat(buf, ", ");
             }
         }
         if (y) {
             i++;
-            strcat(buf, y == 1 ? "wand" : "wands");
+            strcat(buf, y == 1 ? "жезл" : "жезлы");
             if (i == categoryCount - 1) {
-                strcat(buf, " and ");
+                strcat(buf, " и ");
             } else if (i <= categoryCount - 2) {
                 strcat(buf, ", ");
             }
         }
         if (z) {
-            strcat(buf, z == 1 ? "charm" : "charms");
+            strcat(buf, z == 1 ? "оберег" : "обереги");
         }
         strcat(buf, ".");
         message(buf, 0);
     } else {
-        message("a surge of energy courses through your pack, but nothing happens.", 0);
+        message("по рюкзаку прокатывается волна энергии, но ничего не происходит.", 0);
     }
 }
 
@@ -4096,7 +4040,7 @@ static void negationBlast(const char *emitterName, const short distance) {
     item *theItem;
     char buf[DCOLS];
 
-    sprintf(buf, "%s emits a numbing torrent of anti-magic!", emitterName);
+    sprintf(buf, "%s испускает оцепеняющий поток антимагии!", emitterName);
     messageWithColor(buf, &itemMessageColor, 0);
     colorFlash(&pink, 0, IN_FIELD_OF_VIEW, 3 + distance / 5, distance, player.loc.x, player.loc.y);
     negate(&player);
@@ -4151,7 +4095,7 @@ static void negationBlast(const char *emitterName, const short distance) {
 static void discordBlast(const char *emitterName, const short distance) {
     char buf[DCOLS];
 
-    sprintf(buf, "%s emits a wave of unsettling purple radiation!", emitterName);
+    sprintf(buf, "%s испускает волну тревожного пурпурного излучения!", emitterName);
     messageWithColor(buf, &itemMessageColor, 0);
     colorFlash(&discordColor, 0, IN_FIELD_OF_VIEW, 3 + distance / 5, distance, player.loc.x, player.loc.y);
     for (creatureIterator it = iterateCreatures(monsters); hasNextCreature(it);) {
@@ -4389,7 +4333,7 @@ static boolean updateBolt(bolt *theBolt, creature *caster, short x, short y,
                    boolean boltInView, boolean alreadyReflected,
                    boolean *autoID, boolean *lightingChanged,
                    short numCoordinates, pos coordinates[]) {
-    char buf[COLS], monstName[COLS];
+    char buf[COLS * 2], monstName[COLS], monstAcc[COLS], boltName[COLS];
     creature *monst; // Creature being hit by the bolt, if any.
     creature *newMonst; // Utility variable for plenty
     boolean terminateBolt = false;
@@ -4431,11 +4375,11 @@ static boolean updateBolt(bolt *theBolt, creature *caster, short x, short y,
                     || (monst->info.flags & MONST_INVULNERABLE)) {
 
                     if (canSeeMonster(monst)) {
-                        sprintf(buf, "%s ignore%s %s %s",
+                        ruPhraseCase(boltName, theBolt->name, RU_ACC);
+                        sprintf(buf, "%s не замеча%s %s",
                                 monstName,
-                                (monst == &player ? "" : "s"),
-                                canSeeMonster(caster) ? "the" : "a",
-                                theBolt->name);
+                                (monst == &player ? "ешь" : "ет"),
+                                boltName);
                         combatMessage(buf, 0);
                     }
                 } else if (inflictDamage(caster, monst, staffDamage(theBolt->magnitude * FP_FACTOR), theBolt->backColor, false)) {
@@ -4443,18 +4387,21 @@ static boolean updateBolt(bolt *theBolt, creature *caster, short x, short y,
                     if (player.currentHP <= 0) {
                         killCreature(monst, false);
                         if (caster == &player) {
-                            sprintf(buf, "Killed by a reflected %s", theBolt->name);
+                            ruForms reflected;
+                            ruCountForms(1, false, RU_INS, &reflected);
+                            ruPhrase(boltName, "", "отражённый", "", theBolt->name, &reflected);
+                            sprintf(buf, "Убит %s", boltName);
                             gameOver(buf, true);
                         }
                         terminateBolt = true;
                         return true;
                     }
                     if (boltInView || canSeeMonster(monst)) {
-                        sprintf(buf, "%s %s %s %s",
-                                canSeeMonster(caster) ? "the" : "a",
+                        monsterName(monstAcc, monst, true, RU_ACC);
+                        sprintf(buf, "%s %s %s",
                                 theBolt->name,
-                                ((monst->info.flags & MONST_INANIMATE) ? "destroys" : "kills"),
-                                monstName);
+                                ((monst->info.flags & MONST_INANIMATE) ? "уничтожает" : "убивает"),
+                                monstAcc);
                         combatMessage(buf, messageColorFromVictim(monst));
                     } else {
                         sprintf(buf, "ты слышишь, как %s %s", monstName, ((monst->info.flags & MONST_INANIMATE) ? "разрушается" : "погибает"));
@@ -4470,10 +4417,10 @@ static boolean updateBolt(bolt *theBolt, creature *caster, short x, short y,
                         monst->creatureState = MONSTER_TRACKING_SCENT;
                     }
                     if (boltInView) {
-                        sprintf(buf, "%s %s hits %s",
-                                canSeeMonster(caster) ? "the" : "a",
+                        monsterName(monstAcc, monst, true, RU_ACC);
+                        sprintf(buf, "%s поражает %s",
                                 theBolt->name,
-                                monstName);
+                                monstAcc);
                         combatMessage(buf, messageColorFromVictim(monst));
                     }
                     if (theBolt->flags & BF_FIERY) {
@@ -4555,7 +4502,7 @@ static boolean updateBolt(bolt *theBolt, creature *caster, short x, short y,
                             if (autoID) {
                                 *autoID = true;
                             }
-                            sprintf(buf, "%s is bound to your will!", monstName);
+                            sprintf(buf, "%s подчиняется твоей воле!", monstName);
                             message(buf, 0);
                             if (boltCatalog[BOLT_DOMINATION].backColor) {
                                 flashMonster(monst, boltCatalog[BOLT_DOMINATION].backColor, 100);
@@ -4566,7 +4513,7 @@ static boolean updateBolt(bolt *theBolt, creature *caster, short x, short y,
                         if (autoID) {
                             *autoID = true;
                         }
-                        sprintf(buf, "%s resists the bolt of domination.", monstName);
+                        sprintf(buf, "%s противится подчинению.", monstName);
                         message(buf, 0);
                     }
                 }
@@ -4603,10 +4550,10 @@ static boolean updateBolt(bolt *theBolt, creature *caster, short x, short y,
                             *autoID = true;
                         }
                         if (monst != &player) {
-                            sprintf(buf, "%s %s %s sick",
+                            sprintf(buf, "%s выглядит %s больн%s",
                                     monstName,
-                                    (monst == &player ? "feel" : "looks"),
-                                    (monst->status[STATUS_POISONED] * monst->poisonAmount >= monst->currentHP && !player.status[STATUS_HALLUCINATING] ? "fatally" : "very"));
+                                    (monst->status[STATUS_POISONED] * monst->poisonAmount >= monst->currentHP && !player.status[STATUS_HALLUCINATING] ? "смертельно" : "очень"),
+                                    (monsterGender(monst) == RU_FEM ? "ой" : "ым"));
                             combatMessage(buf, messageColorFromVictim(monst));
                         }
                     }
@@ -4617,7 +4564,7 @@ static boolean updateBolt(bolt *theBolt, creature *caster, short x, short y,
                     flashMonster(monst, &confusionGasColor, 100);
                     monst->status[STATUS_CONFUSED] = staffEntrancementDuration(theBolt->magnitude * FP_FACTOR);
                     monst->maxStatus[STATUS_CONFUSED] = max(monst->status[STATUS_CONFUSED], monst->maxStatus[STATUS_CONFUSED]);
-                    message("the bolt hits you and you suddenly feel disoriented.", REQUIRE_ACKNOWLEDGMENT);
+                    message("заряд попадает в тебя, и ты внезапно теряешь ориентацию.", REQUIRE_ACKNOWLEDGMENT);
                     if (autoID) {
                         *autoID = true;
                     }
@@ -4631,7 +4578,7 @@ static boolean updateBolt(bolt *theBolt, creature *caster, short x, short y,
                         if (autoID) {
                             *autoID = true;
                         }
-                        sprintf(buf, "%s is entranced!", monstName);
+                        sprintf(buf, "%s впадает в транс!", monstName);
                         message(buf, 0);
                     }
                 }
@@ -4861,7 +4808,7 @@ static boolean zapInner(pos originLoc, pos targetLoc, bolt *theBolt, boolean hid
     pos listOfCoordinates[MAX_BOLT_LENGTH];
     short i, j, k, x, y, x2, y2, numCells, blinkDistance = 0, boltLength, initialBoltLength, lights[DCOLS][DROWS][3];
     creature *monst = NULL, *shootingMonst;
-    char buf[COLS], monstName[COLS];
+    char buf[COLS * 2], monstName[COLS], boltName[COLS];
     boolean autoID = false;
     boolean lightingChanged = false;
     boolean fastForward = false;
@@ -4969,10 +4916,11 @@ static boolean zapInner(pos originLoc, pos targetLoc, bolt *theBolt, boolean hid
 
             if (boltInView) {
                 monsterName(monstName, monst, true, RU_NOM);
-                sprintf(buf, "%s deflect%s the %s",
+                ruPhraseCase(boltName, hideDetails ? "заряд" : theBolt->name, RU_ACC);
+                sprintf(buf, "%s отража%s %s",
                         monstName,
-                        (monst == &player ? "" : "s"),
-                        hideDetails ? "bolt" : theBolt->name);
+                        (monst == &player ? "ешь" : "ет"),
+                        boltName);
                 combatMessage(buf, 0);
             }
             if (monst == &player
@@ -5121,7 +5069,7 @@ static boolean zapInner(pos originLoc, pos targetLoc, bolt *theBolt, boolean hid
                     || (theBolt->boltEffect == BE_TUNNELING && (pmap[x2][y2].flags & IMPREGNABLE)))
                 && i < MAX_BOLT_LENGTH - max(DCOLS, DROWS)) {
 
-                sprintf(buf, "the bolt reflects off of %s", tileText(x2, y2));
+                sprintf(buf, "заряд отражается от %s", tileText(x2, y2)); // shortcut: terrain name is still English
                 if (projectileReflects(shootingMonst, NULL)) {
                     // If it scores another reflection roll, reflect at caster, unless it's already reflected.
                     numCells = reflectBolt(originLoc.x, originLoc.y, listOfCoordinates, i, !alreadyReflected);
@@ -6020,9 +5968,11 @@ void autoIdentify(item *theItem) {
         theItem->quantity = 1;
         itemName(theItem, newName, false, true, NULL);
         theItem->quantity = quantityBackup;
-        sprintf(buf, "(It must %s %s.)",
-                ((theItem->category & (POTION | SCROLL)) ? "have been" : "be"),
-                newName);
+        if (theItem->category & (POTION | SCROLL)) {
+            sprintf(buf, "(Значит, это был%s %s.)", itemGender(theItem) == RU_FEM ? "а" : itemGender(theItem) == RU_NEUT ? "о" : "", newName);
+        } else {
+            sprintf(buf, "(Значит, это %s.)", newName);
+        }
         messageWithColor(buf, &itemMessageColor, 0);
     }
 
@@ -6033,14 +5983,14 @@ void autoIdentify(item *theItem) {
         itemName(theItem, oldName, false, false, NULL);
         theItem->flags |= (ITEM_RUNIC_IDENTIFIED | ITEM_RUNIC_HINTED);
         itemName(theItem, newName, true, true, NULL);
-        sprintf(buf, "(Your %s must be %s.)", oldName, newName);
+        sprintf(buf, "(Значит, %s %s - это %s.)", itemYour(theItem, RU_NOM), oldName, newName);
         messageWithColor(buf, &itemMessageColor, 0);
     }
 }
 
 // returns whether the item disappeared
 static boolean hitMonsterWithProjectileWeapon(creature *thrower, creature *monst, item *theItem) {
-    char buf[DCOLS], theItemName[DCOLS], targetName[DCOLS], armorRunicString[DCOLS];
+    char buf[DCOLS * 2], theItemName[DCOLS], targetName[DCOLS], targetGen[DCOLS], armorRunicString[DCOLS];
     boolean thrownWeaponHit;
     item *equippedWeapon;
     short damage;
@@ -6055,7 +6005,8 @@ static boolean hitMonsterWithProjectileWeapon(creature *thrower, creature *monst
     armorRunicString[0] = '\0';
 
     itemName(theItem, theItemName, false, false, NULL);
-    monsterName(targetName, monst, true, RU_NOM);
+    monsterName(targetName, monst, true, RU_ACC);
+    monsterName(targetGen, monst, true, RU_GEN);
 
     monst->status[STATUS_ENTRANCED] = 0;
 
@@ -6090,14 +6041,14 @@ static boolean hitMonsterWithProjectileWeapon(creature *thrower, creature *monst
         }
 
         if (inflictDamage(thrower, monst, damage, &red, false)) { // monster killed
-            sprintf(buf, "the %s %s %s.",
+            sprintf(buf, "%s %s %s.",
                     theItemName,
-                    (monst->info.flags & MONST_INANIMATE) ? "destroyed" : "killed",
+                    (monst->info.flags & MONST_INANIMATE) ? "уничтожает" : "убивает",
                     targetName);
             messageWithColor(buf, messageColorFromVictim(monst), 0);
             killCreature(monst, false);
         } else {
-            sprintf(buf, "the %s hit %s.", theItemName, targetName);
+            sprintf(buf, "%s попадает в %s.", theItemName, targetName);
             if (theItem->flags & ITEM_RUNIC) {
                 magicWeaponHit(monst, theItem, false);
             }
@@ -6111,7 +6062,7 @@ static boolean hitMonsterWithProjectileWeapon(creature *thrower, creature *monst
         return true;
     } else {
         theItem->flags &= ~ITEM_PLAYER_AVOIDS; // Don't avoid thrown weapons that missed.
-        sprintf(buf, "the %s missed %s.", theItemName, targetName);
+        sprintf(buf, "%s пролетает мимо %s.", theItemName, targetGen);
         message(buf, 0);
         return false;
     }
@@ -6142,8 +6093,8 @@ static void throwItem(item *theItem, creature *thrower, pos targetLoc, short max
         && (pmapAt(originLoc)->flags & IN_FIELD_OF_VIEW)) {
 
         monsterName(buf2, thrower, true, RU_NOM);
-        itemName(theItem, buf3, false, true, NULL);
-        sprintf(buf, "%s hurls %s.", buf2, buf3);
+        itemNameCase(theItem, buf3, false, true, NULL, RU_ACC);
+        sprintf(buf, "%s бросает %s.", buf2, buf3);
         message(buf, 0);
     }
 
@@ -6236,37 +6187,37 @@ static void throwItem(item *theItem, creature *thrower, pos targetLoc, short max
             || theItem->kind == POTION_DESCENT) {
             switch (theItem->kind) {
                 case POTION_POISON:
-                    strcpy(buf, "the flask shatters and a deadly purple cloud billows out!");
+                    strcpy(buf, "колба разбивается, и из неё вырывается смертоносное пурпурное облако!");
                     spawnDungeonFeature(x, y, &dungeonFeatureCatalog[DF_POISON_GAS_CLOUD_POTION], true, false);
                     message(buf, 0);
                     break;
                 case POTION_CONFUSION:
-                    strcpy(buf, "the flask shatters and a multi-hued cloud billows out!");
+                    strcpy(buf, "колба разбивается, и из неё вырывается разноцветное облако!");
                     spawnDungeonFeature(x, y, &dungeonFeatureCatalog[DF_CONFUSION_GAS_CLOUD_POTION], true, false);
                     message(buf, 0);
                     break;
                 case POTION_PARALYSIS:
-                    strcpy(buf, "the flask shatters and a cloud of pink gas billows out!");
+                    strcpy(buf, "колба разбивается, и из неё вырывается облако розового газа!");
                     spawnDungeonFeature(x, y, &dungeonFeatureCatalog[DF_PARALYSIS_GAS_CLOUD_POTION], true, false);
                     message(buf, 0);
                     break;
                 case POTION_INCINERATION:
-                    strcpy(buf, "the flask shatters and its contents burst violently into flame!");
+                    strcpy(buf, "колба разбивается, и её содержимое яростно вспыхивает!");
                     message(buf, 0);
                     spawnDungeonFeature(x, y, &dungeonFeatureCatalog[DF_INCINERATION_POTION], true, false);
                     break;
                 case POTION_DARKNESS:
-                    strcpy(buf, "the flask shatters and the lights in the area start fading.");
+                    strcpy(buf, "колба разбивается, и свет вокруг начинает меркнуть.");
                     spawnDungeonFeature(x, y, &dungeonFeatureCatalog[DF_DARKNESS_POTION], true, false);
                     message(buf, 0);
                     break;
                 case POTION_DESCENT:
-                    strcpy(buf, "as the flask shatters, the ground vanishes!");
+                    strcpy(buf, "колба разбивается, и земля исчезает!");
                     message(buf, 0);
                     spawnDungeonFeature(x, y, &dungeonFeatureCatalog[DF_HOLE_POTION], true, false);
                     break;
                 case POTION_LICHEN:
-                    strcpy(buf, "the flask shatters and deadly spores spill out!");
+                    strcpy(buf, "колба разбивается, и из неё высыпаются смертоносные споры!");
                     message(buf, 0);
                     spawnDungeonFeature(x, y, &dungeonFeatureCatalog[DF_LICHEN_PLANTED], true, false);
                     break;
@@ -6281,15 +6232,11 @@ static void throwItem(item *theItem, creature *thrower, pos targetLoc, short max
             //  applyInstantTileEffectsToCreature(monst);
             //}
         } else {
-            if (cellHasTerrainFlag((pos){ x, y }, T_OBSTRUCTS_PASSABILITY)) {
-                strcpy(buf2, "against");
-            } else if (tileCatalog[pmap[x][y].layers[highestPriorityLayer(x, y, false)]].mechFlags & TM_STAND_IN_TILE) {
-                strcpy(buf2, "into");
-            } else {
-                strcpy(buf2, "on");
-            }
-            sprintf(buf, "the flask shatters and %s liquid splashes harmlessly %s %s.",
-                    potionTable[theItem->kind].flavor, buf2, tileText(x, y));
+            // shortcut: the terrain the liquid splashes on is left out until terrain names are translated.
+            ruForms liquidForms;
+            ruCountForms(1, false, RU_NOM, &liquidForms);
+            ruPhrase(buf2, "", potionTable[theItem->kind].flavor, "", "жидкость", &liquidForms);
+            sprintf(buf, "колба разбивается, и %s безвредно растекается.", buf2);
             message(buf, 0);
             // hallucination is the only malevolent potion that splashes harmlessly when thrown
             if (theItem->kind == POTION_HALLUCINATION) {
@@ -6323,7 +6270,7 @@ targeted creature is still targetable, the item is thrown at it without promptin
 */
 void throwCommand(item *theItem, boolean autoThrow) {
     item *thrownItem;
-    char buf[COLS], theName[COLS];
+    char buf[COLS * 2], theName[COLS], buf2[COLS];
     unsigned char command[10];
     short maxDistance, quantity;
 
@@ -6335,7 +6282,7 @@ void throwCommand(item *theItem, boolean autoThrow) {
     //
     if (theItem == NULL) {
         theItem = promptForItemOfType((ALL_ITEMS), 0, 0,
-                                      KEYBOARD_LABELS ? "Throw what? (a-z, shift for more info; or <esc> to cancel)" : "Throw what?", true);
+                                      KEYBOARD_LABELS ? "Бросить что? (a-z, shift - подробнее; <esc> - отмена)" : "Бросить что?", true);
     }
     if (theItem == NULL) {
         return;
@@ -6358,12 +6305,14 @@ void throwCommand(item *theItem, boolean autoThrow) {
     if (((theItem->flags & ITEM_EQUIPPED) || theItem->timesEnchanted > 0)
         && theItem->quantity <= 1) {
 
-        sprintf(buf, "Are you sure you want to throw your %s?", theName);
+        itemNameCase(theItem, buf2, false, false, NULL, RU_ACC);
+        sprintf(buf, "Ты точно хочешь бросить %s %s?", itemOwn(theItem, RU_ACC), buf2);
         if (!confirm(buf, false)) {
             return;
         }
         if (theItem->flags & ITEM_CURSED) {
-            sprintf(buf, "You cannot unequip your %s; it appears to be cursed.", theName);
+            sprintf(buf, "Ты не можешь снять %s %s: похоже, %s проклят%s.", itemOwn(theItem, RU_ACC), buf2,
+                    itemEnding(theItem, "он", "она", "оно", "они"), itemEnding(theItem, "", "а", "о", "ы"));
             messageWithColor(buf, &itemMessageColor, 0);
             return;
         }
@@ -6372,9 +6321,13 @@ void throwCommand(item *theItem, boolean autoThrow) {
     //
     // Ask location to throw
     //
-    sprintf(buf, "Throw %s %s where? (<hjklyubn>, mouse, or <tab>)",
-            (theItem->quantity > 1 ? "a" : "your"),
-            theName);
+    item oneItem = *theItem;
+    oneItem.quantity = 1;
+    itemNameCase(&oneItem, buf2, false, false, NULL, RU_ACC);
+    sprintf(buf, "Куда бросить %s%s%s? (<hjklyubn>, мышь или <tab>)",
+            (theItem->quantity > 1 ? "" : itemOwn(theItem, RU_ACC)),
+            (theItem->quantity > 1 ? "" : " "),
+            buf2);
     temporaryMessage(buf, REFRESH_SIDEBAR);
     maxDistance = (12 + 2 * max(rogue.strength - player.weaknessAmount - 12, 2));
 
@@ -6432,12 +6385,12 @@ void relabel(item *theItem) {
     }
     if (theItem == NULL) {
         theItem = promptForItemOfType((ALL_ITEMS), 0, 0,
-                                      KEYBOARD_LABELS ? "Relabel what? (a-z, shift for more info; or <esc> to cancel)" : "Relabel what?", true);
+                                      KEYBOARD_LABELS ? "Сменить букву чего? (a-z, shift - подробнее; <esc> - отмена)" : "Сменить букву чего?", true);
     }
     if (theItem == NULL) {
         return;
     }
-    temporaryMessage("New letter? (a-z)", 0);
+    temporaryMessage("Новая буква? (a-z)", 0);
     newLabel = '\0';
     do {
         newLabel = nextKeyPress(true);
@@ -6458,18 +6411,17 @@ void relabel(item *theItem) {
             if (oldItem) {
                 oldItem->inventoryLetter = theItem->inventoryLetter;
                 itemName(oldItem, theName, true, true, NULL);
-                sprintf(buf, "Relabeled %s as (%c);", theName, oldItem->inventoryLetter);
+                sprintf(buf, "%s теперь под буквой (%c);", theName, oldItem->inventoryLetter);
                 messageWithColor(buf, &itemMessageColor, 0);
             }
             theItem->inventoryLetter = newLabel;
             itemName(theItem, theName, true, true, NULL);
-            sprintf(buf, "%selabeled %s as (%c).", oldItem ? " r" : "R", theName, newLabel);
+            sprintf(buf, "%s%s теперь под буквой (%c).", oldItem ? " " : "", theName, newLabel);
             messageWithColor(buf, &itemMessageColor, 0);
         } else {
             itemName(theItem, theName, true, true, NULL);
-            sprintf(buf, "%s %s already labeled (%c).",
+            sprintf(buf, "%s и так под буквой (%c).",
                     theName,
-                    theItem->quantity == 1 ? "is" : "are",
                     theItem->inventoryLetter);
             messageWithColor(buf, &itemMessageColor, 0);
         }
@@ -6484,7 +6436,7 @@ void swapLastEquipment(void) {
 
     if (rogue.swappedIn == NULL || rogue.swappedOut == NULL) {
         confirmMessages();
-        message("You have nothing to swap.", 0);
+        message("Тебе нечего менять.", 0);
         return;
     }
 
@@ -6558,11 +6510,11 @@ static boolean playerCancelsBlinking(const pos originLoc, const pos targetLoc, c
         }
     }
     if (possibleDeath && certainDeath) {
-        message("that would be certain death!", 0);
+        message("это верная смерть!", 0);
         return true;
     }
     if (possibleDeath
-        && !confirm("Blink across lava with unknown range?", false)) {
+        && !confirm("Прыгнуть через лаву, не зная дальности?", false)) {
         return true;
     }
     return false;
@@ -6637,9 +6589,13 @@ static boolean useStaffOrWand(item *theItem) {
             creature *monst = monsterAtLoc(zapTarget);
             if (monst) {
                 monsterName(buf3, monst, true, RU_NOM);
-                sprintf(buf, "you zap your %s at %s.", buf2, buf3);
+                monsterName(buf3, monst, true, RU_ACC);
+                itemNameCase(theItem, buf2, false, false, NULL, RU_ACC);
+                sprintf(buf, "ты направляешь %s %s на %s.", itemOwn(theItem, RU_ACC), buf2, buf3);
+                itemName(theItem, buf2, false, false, NULL);
             } else {
-                sprintf(buf, "you zap your %s.", buf2);
+                itemNameCase(theItem, buf3, false, false, NULL, RU_INS);
+                sprintf(buf, "ты взмахиваешь %s %s.", itemOwn(theItem, RU_INS), buf3);
             }
             message(buf, 0);
 
@@ -6648,7 +6604,7 @@ static boolean useStaffOrWand(item *theItem) {
                          !boltKnown);   // hide bolt details
             if (autoID) {
                 if (!tableForItemCategory(theItem->category)[theItem->kind].identified) {
-                    sprintf(buf, "(Your %s must be ", buf2);
+                    sprintf(buf, "(Значит, %s %s - это ", itemYour(theItem, RU_NOM), buf2);
                     identifyItemKind(theItem);
                     itemName(theItem, buf2, false, true, NULL);
                     strcat(buf, buf2);
@@ -6658,9 +6614,9 @@ static boolean useStaffOrWand(item *theItem) {
             }
         } else {
             if (theItem->category == STAFF) {
-                sprintf(buf, "Your %s fizzles; it must be out of charges for now.", buf2);
+                sprintf(buf, "%s %s шипит и гаснет: похоже, заряды пока кончились.", itemYour(theItem, RU_NOM), buf2);
             } else {
-                sprintf(buf, "Your %s fizzles; it must be depleted.", buf2);
+                sprintf(buf, "%s %s шипит и гаснет: похоже, заряды кончились.", itemYour(theItem, RU_NOM), buf2);
             }
             messageWithColor(buf, &itemMessageColor, 0);
             theItem->flags |= ITEM_MAX_CHARGES_KNOWN;
@@ -6729,8 +6685,8 @@ boolean eat(item *theItem, boolean recordCommands) {
 
     if (STOMACH_SIZE - player.status[STATUS_NUTRITION] < foodTable[theItem->kind].power) { // Not hungry enough.
         char buf[COLS * 3];
-        sprintf(buf, "You're not hungry enough to fully enjoy the %s. Eat it anyway?",
-                (theItem->kind == RATION ? "food" : "mango"));
+        sprintf(buf, "Ты не так голоден, чтобы оценить %s по достоинству. Всё равно съесть?",
+                (theItem->kind == RATION ? "паёк" : "манго"));
         if (!confirm(buf, false)) {
             return false;
         }
@@ -6738,9 +6694,9 @@ boolean eat(item *theItem, boolean recordCommands) {
 
     player.status[STATUS_NUTRITION] = min(foodTable[theItem->kind].power + player.status[STATUS_NUTRITION], STOMACH_SIZE);
     if (theItem->kind == RATION) {
-        messageWithColor("That food tasted delicious!", &itemMessageColor, 0);
+        messageWithColor("Паёк оказался очень вкусным!", &itemMessageColor, 0);
     } else {
-        messageWithColor("My, what a yummy mango!", &itemMessageColor, 0);
+        messageWithColor("Ах, какое сочное манго!", &itemMessageColor, 0);
     }
 
     if (recordCommands) {
@@ -6769,7 +6725,7 @@ static boolean useCharm(item *theItem) {
     switch (theItem->kind) {
         case CHARM_HEALTH:
             heal(&player, charmHealing(enchant), false);
-            message("You feel much healthier.", 0);
+            message("Ты чувствуешь себя гораздо лучше.", 0);
             break;
         case CHARM_PROTECTION:
             if (charmProtection(enchant) > player.status[STATUS_SHIELDED]) {
@@ -6779,7 +6735,7 @@ static boolean useCharm(item *theItem) {
             if (boltCatalog[BOLT_SHIELDING].backColor) {
                 flashMonster(&player, boltCatalog[BOLT_SHIELDING].backColor, 100);
             }
-            message("A shimmering shield coalesces around you.", 0);
+            message("Вокруг тебя сгущается мерцающий щит.", 0);
             break;
         case CHARM_HASTE:
             haste(&player, charmEffectDuration(theItem->kind, theItem->enchant1));
@@ -6789,11 +6745,11 @@ static boolean useCharm(item *theItem) {
             if (player.status[STATUS_BURNING]) {
                 extinguishFireOnCreature(&player);
             }
-            message("you no longer fear fire.", 0);
+            message("ты больше не боишься огня.", 0);
             break;
         case CHARM_INVISIBILITY:
             imbueInvisibility(&player, charmEffectDuration(theItem->kind, theItem->enchant1));
-            message("You shiver as a chill runs up your spine.", 0);
+            message("Ты вздрагиваешь: по спине пробегает холодок.", 0);
             break;
         case CHARM_TELEPATHY:
             makePlayerTelepathic(charmEffectDuration(theItem->kind, theItem->enchant1));
@@ -6801,14 +6757,14 @@ static boolean useCharm(item *theItem) {
         case CHARM_LEVITATION:
             player.status[STATUS_LEVITATING] = player.maxStatus[STATUS_LEVITATING] = charmEffectDuration(theItem->kind, theItem->enchant1);
             player.bookkeepingFlags &= ~MB_SEIZED; // break free of holding monsters
-            message("you float into the air!", 0);
+            message("ты взмываешь в воздух!", 0);
             break;
         case CHARM_SHATTERING:
-            messageWithColor("your charm emits a wave of turquoise light that pierces the nearby walls!", &itemMessageColor, 0);
+            messageWithColor("твой оберег испускает волну бирюзового света, пронзающую стены вокруг!", &itemMessageColor, 0);
             crystalize(charmShattering(enchant));
             break;
         case CHARM_GUARDIAN:
-            messageWithColor("your charm flashes and the form of a mythical guardian coalesces!", &itemMessageColor, 0);
+            messageWithColor("твой оберег вспыхивает, и из воздуха возникает мифический страж!", &itemMessageColor, 0);
             summonGuardian(theItem);
             break;
         case CHARM_TELEPORTATION:
@@ -6818,7 +6774,7 @@ static boolean useCharm(item *theItem) {
             rechargeItems(STAFF);
             break;
         case CHARM_NEGATION:
-            negationBlast("your charm", charmNegationRadius(enchant) + 1); // Add 1 because otherwise radius 1 would affect only the player.
+            negationBlast("твой оберег", charmNegationRadius(enchant) + 1); // Add 1 because otherwise radius 1 would affect only the player.
             break;
         default:
             break;
@@ -6834,7 +6790,7 @@ void apply(item *theItem) {
 
     if (!theItem) {
         theItem = promptForItemOfType((SCROLL|FOOD|POTION|STAFF|WAND|CHARM), 0, 0,
-                                      KEYBOARD_LABELS ? "Apply what? (a-z, shift for more info; or <esc> to cancel)" : "Apply what?",
+                                      KEYBOARD_LABELS ? "Применить что? (a-z, shift - подробнее; <esc> - отмена)" : "Применить что?",
                                       true);
     }
 
@@ -6872,8 +6828,8 @@ void apply(item *theItem) {
             }
             return;
         default:
-            itemName(theItem, buf2, false, true, NULL);
-            sprintf(buf, "you can't apply %s.", buf2);
+            itemNameCase(theItem, buf2, false, true, NULL, RU_ACC);
+            sprintf(buf, "нельзя применить %s.", buf2);
             message(buf, 0);
             return;
     }
@@ -6935,7 +6891,7 @@ void describeMonsterClass(char *buf, const short classID, boolean conjunctionAnd
         strcpy(buf2, monsterCatalog[monsterClassCatalog[classID].memberList[i]].monsterName);
         if (monsterClassCatalog[classID].memberList[i + 1] != 0) {
             if (monsterClassCatalog[classID].memberList[i + 2] == 0) {
-                strcat(buf2, conjunctionAnd ? " and " : " or ");
+                strcat(buf2, conjunctionAnd ? " и " : " или ");
             } else {
                 strcat(buf2, ", ");
             }
@@ -7007,9 +6963,9 @@ boolean readScroll(item *theItem) {
         && ((theItem->flags & ITEM_MAGIC_DETECTED) || scrollKind.identified)) {
 
         if (scrollKind.identified) {
-            sprintf(buf, "Really read a scroll of %s?", scrollKind.name);
+            sprintf(buf, "Точно прочитать свиток %s?", scrollKind.name);
         } else {
-            sprintf(buf, "Really read a cursed scroll?");
+            sprintf(buf, "Точно прочитать проклятый свиток?");
         }
         if (!confirm(buf, false)) {
             return false;
@@ -7023,14 +6979,14 @@ boolean readScroll(item *theItem) {
         case SCROLL_IDENTIFY:
             identify(theItem);
             updateIdentifiableItems();
-            messageWithColor("this is a scroll of identify.", &itemMessageColor, REQUIRE_ACKNOWLEDGMENT);
+            messageWithColor("это свиток опознания.", &itemMessageColor, REQUIRE_ACKNOWLEDGMENT);
             if (numberOfMatchingPackItems(ALL_ITEMS, ITEM_CAN_BE_IDENTIFIED, 0, false) == 0) {
-                message("everything in your pack is already identified.", 0);
+                message("всё в твоём рюкзаке уже опознано.", 0);
                 break; // regardless, the scroll is consumed
             }
             do {
                 theItem = promptForItemOfType((ALL_ITEMS), ITEM_CAN_BE_IDENTIFIED, 0,
-                                              KEYBOARD_LABELS ? "Identify what? (a-z; shift for more info)" : "Identify what?",
+                                              KEYBOARD_LABELS ? "Опознать что? (a-z; shift - подробнее)" : "Опознать что?",
                                               false);
                 if (rogue.gameHasEnded) {
                     return false;
@@ -7038,7 +6994,7 @@ boolean readScroll(item *theItem) {
                 if (theItem && !(theItem->flags & ITEM_CAN_BE_IDENTIFIED)) {
                     confirmMessages();
                     itemName(theItem, buf2, true, true, NULL);
-                    sprintf(buf, "you already know %s %s.", (theItem->quantity > 1 ? "they're" : "it's"), buf2);
+                    sprintf(buf, "ты уже знаешь, что это %s.", buf2);
                     messageWithColor(buf, &itemMessageColor, 0);
                 }
             } while (theItem == NULL || !(theItem->flags & ITEM_CAN_BE_IDENTIFIED));
@@ -7046,7 +7002,7 @@ boolean readScroll(item *theItem) {
             confirmMessages();
             identify(theItem);
             itemName(theItem, buf, true, true, NULL);
-            sprintf(buf2, "%s %s.", (theItem->quantity == 1 ? "this is" : "these are"), buf);
+            sprintf(buf2, "это %s.", buf);
             messageWithColor(buf2, &itemMessageColor, 0);
             break;
         case SCROLL_TELEPORT:
@@ -7057,26 +7013,26 @@ boolean readScroll(item *theItem) {
                 hadEffect |= uncurse(tempItem);
             }
             if (hadEffect) {
-                message("your pack glows with a cleansing light, and a malevolent energy disperses.", 0);
+                message("твой рюкзак озаряется очищающим светом, и злая сила рассеивается.", 0);
             } else {
-                message("your pack glows with a cleansing light, but nothing happens.", 0);
+                message("твой рюкзак озаряется очищающим светом, но ничего не происходит.", 0);
             }
             break;
         case SCROLL_ENCHANTING:
             identify(theItem);
-            messageWithColor("this is a scroll of enchanting.", &itemMessageColor, REQUIRE_ACKNOWLEDGMENT);
+            messageWithColor("это свиток зачарования.", &itemMessageColor, REQUIRE_ACKNOWLEDGMENT);
             if (!numberOfMatchingPackItems((WEAPON | ARMOR | RING | STAFF | WAND | CHARM), 0, 0, false)) {
                 confirmMessages();
-                message("you have nothing that can be enchanted.", 0);
+                message("у тебя нет ничего, что можно зачаровать.", 0);
                 break; // regardless, the scroll is consumed
             }
             do {
                 theItem = promptForItemOfType((WEAPON | ARMOR | RING | STAFF | WAND | CHARM), 0, 0,
-                                              KEYBOARD_LABELS ? "Enchant what? (a-z; shift for more info)" : "Enchant what?",
+                                              KEYBOARD_LABELS ? "Зачаровать что? (a-z; shift - подробнее)" : "Зачаровать что?",
                                               false);
                 confirmMessages();
                 if (theItem == NULL || !(theItem->category & (WEAPON | ARMOR | RING | STAFF | WAND | CHARM))) {
-                    message("Can't enchant that.", REQUIRE_ACKNOWLEDGMENT);
+                    message("Это нельзя зачаровать.", REQUIRE_ACKNOWLEDGMENT);
                 }
                 if (rogue.gameHasEnded) {
                     return false;
@@ -7130,10 +7086,12 @@ boolean readScroll(item *theItem) {
                 equipItem(theItem, true, NULL);
             }
             itemName(theItem, buf, false, false, NULL);
-            sprintf(buf2, "your %s gleam%s briefly in the darkness.", buf, (theItem->quantity == 1 ? "s" : ""));
+            sprintf(buf2, "%s %s на миг вспыхива%s во тьме.", itemYour(theItem, RU_NOM), buf,
+                    itemEnding(theItem, "ет", "ет", "ет", "ют"));
             messageWithColor(buf2, &itemMessageColor, 0);
             if (uncurse(theItem)) {
-                sprintf(buf2, "a malevolent force leaves your %s.", buf);
+                itemNameCase(theItem, buf, false, false, NULL, RU_ACC);
+                sprintf(buf2, "злая сила покидает %s %s.", itemYour(theItem, RU_ACC), buf);
                 messageWithColor(buf2, &itemMessageColor, 0);
             }
             createFlare(player.loc.x, player.loc.y, SCROLL_ENCHANTMENT_LIGHT);
@@ -7145,15 +7103,15 @@ boolean readScroll(item *theItem) {
             if (rogue.armor) {
                 tempItem = rogue.armor;
                 tempItem->flags |= ITEM_PROTECTED;
-                itemName(tempItem, buf2, false, false, NULL);
-                sprintf(buf, "a protective golden light covers your %s.", buf2);
+                itemNameCase(tempItem, buf2, false, false, NULL, RU_ACC);
+                sprintf(buf, "защитный золотой свет окутывает %s %s.", itemYour(tempItem, RU_ACC), buf2);
                 messageWithColor(buf, &itemMessageColor, 0);
                 if (uncurse(tempItem)) {
-                    sprintf(buf, "a malevolent force leaves your %s.", buf2);
+                    sprintf(buf, "злая сила покидает %s %s.", itemYour(tempItem, RU_ACC), buf2);
                     messageWithColor(buf, &itemMessageColor, 0);
                 }
             } else {
-                message("a protective golden light surrounds you, but it quickly disperses.", 0);
+                message("тебя окутывает защитный золотой свет, но быстро рассеивается.", 0);
             }
             createFlare(player.loc.x, player.loc.y, SCROLL_PROTECTION_LIGHT);
             break;
@@ -7161,28 +7119,28 @@ boolean readScroll(item *theItem) {
             if (rogue.weapon) {
                 tempItem = rogue.weapon;
                 tempItem->flags |= ITEM_PROTECTED;
-                itemName(tempItem, buf2, false, false, NULL);
-                sprintf(buf, "a protective golden light covers your %s.", buf2);
+                itemNameCase(tempItem, buf2, false, false, NULL, RU_ACC);
+                sprintf(buf, "защитный золотой свет окутывает %s %s.", itemYour(tempItem, RU_ACC), buf2);
                 messageWithColor(buf, &itemMessageColor, 0);
                 if (uncurse(tempItem)) {
-                    sprintf(buf, "a malevolent force leaves your %s.", buf2);
+                    sprintf(buf, "злая сила покидает %s %s.", itemYour(tempItem, RU_ACC), buf2);
                     messageWithColor(buf, &itemMessageColor, 0);
                 }
                 if (rogue.weapon->quiverNumber) {
                     rogue.weapon->quiverNumber = rand_range(1, 60000);
                 }
             } else {
-                message("a protective golden light covers your empty hands, but it quickly disperses.", 0);
+                message("защитный золотой свет окутывает твои пустые руки, но быстро рассеивается.", 0);
             }
             createFlare(player.loc.x, player.loc.y, SCROLL_PROTECTION_LIGHT);
             break;
         case SCROLL_SANCTUARY:
             spawnDungeonFeature(player.loc.x, player.loc.y, &dungeonFeatureCatalog[DF_SACRED_GLYPHS], true, false);
-            messageWithColor("sprays of color arc to the ground, forming glyphs where they alight.", &itemMessageColor, 0);
+            messageWithColor("разноцветные струи дугой опадают на землю и оставляют на ней светящиеся знаки.", &itemMessageColor, 0);
             break;
         case SCROLL_MAGIC_MAPPING:
             confirmMessages();
-            messageWithColor("this scroll has a map on it!", &itemMessageColor, 0);
+            messageWithColor("на этом свитке - карта!", &itemMessageColor, 0);
             for (i=0; i<DCOLS; i++) {
                 for (j=0; j<DROWS; j++) {
                     if (cellHasTMFlag((pos){ i, j }, TM_IS_SECRET)) {
@@ -7210,7 +7168,7 @@ boolean readScroll(item *theItem) {
             break;
         case SCROLL_AGGRAVATE_MONSTER:
             aggravateMonsters(DCOLS + DROWS, player.loc.x, player.loc.y, &gray);
-            message("the scroll emits a piercing shriek that echoes throughout the dungeon!", 0);
+            message("свиток издаёт пронзительный визг, и эхо разносит его по всему подземелью!", 0);
             break;
         case SCROLL_SUMMON_MONSTER:
             for (j=0; j<25 && numberOfMonsters < 3; j++) {
@@ -7232,22 +7190,22 @@ boolean readScroll(item *theItem) {
                 }
             }
             if (numberOfMonsters > 1) {
-                message("the fabric of space ripples, and monsters appear!", 0);
+                message("ткань пространства идёт рябью, и появляются чудовища!", 0);
             } else if (numberOfMonsters == 1) {
-                message("the fabric of space ripples, and a monster appears!", 0);
+                message("ткань пространства идёт рябью, и появляется чудовище!", 0);
             } else {
-                message("the fabric of space boils violently around you, but nothing happens.", 0);
+                message("ткань пространства вокруг тебя бурлит, но ничего не происходит.", 0);
             }
             break;
         case SCROLL_NEGATION:
-            negationBlast("the scroll", DCOLS);
+            negationBlast("свиток", DCOLS);
             break;
         case SCROLL_SHATTERING:
-            messageWithColor("the scroll emits a wave of turquoise light that pierces the nearby walls!", &itemMessageColor, 0);
+            messageWithColor("свиток испускает волну бирюзового света, пронзающую стены вокруг!", &itemMessageColor, 0);
             crystalize(9);
             break;
         case SCROLL_DISCORD:
-            discordBlast("the scroll", DCOLS);
+            discordBlast("свиток", DCOLS);
             break;
     }
 
@@ -7284,9 +7242,9 @@ boolean drinkPotion(item *theItem) {
         && ((theItem->flags & ITEM_MAGIC_DETECTED) || potionKind.identified)) {
 
         if (potionKind.identified) {
-            sprintf(buf,"Really drink a potion of %s?", potionKind.name);
+            sprintf(buf,"Точно выпить зелье %s?", potionKind.name);
         } else {
-            sprintf(buf,"Really drink a cursed potion?");
+            sprintf(buf,"Точно выпить проклятое зелье?");
         }
         if (!confirm(buf, false)) {
             return false;
@@ -7298,8 +7256,8 @@ boolean drinkPotion(item *theItem) {
 
     switch (theItem->kind) {
         case POTION_LIFE:
-            sprintf(buf, "%syour maximum health increases by %i%%.",
-                    ((player.currentHP < player.info.maxHP) ? "you heal completely and " : ""),
+            sprintf(buf, "%sтвоё максимальное здоровье растёт на %i%%.",
+                    ((player.currentHP < player.info.maxHP) ? "ты полностью исцеляешься, и " : ""),
                     (player.info.maxHP + magnitude) * 100 / player.info.maxHP - 100);
 
             player.info.maxHP += magnitude;
@@ -7309,11 +7267,11 @@ boolean drinkPotion(item *theItem) {
             break;
         case POTION_HALLUCINATION:
             player.status[STATUS_HALLUCINATING] = player.maxStatus[STATUS_HALLUCINATING] = magnitude;
-            message("colors are everywhere! The walls are singing!", 0);
+            message("всё вокруг переливается цветами! Стены поют!", 0);
             break;
         case POTION_INCINERATION:
             //colorFlash(&darkOrange, 0, IN_FIELD_OF_VIEW, 4, 4, player.loc.x, player.loc.y);
-            message("as you uncork the flask, it explodes in flame!", 0);
+            message("едва ты откупориваешь колбу, она взрывается пламенем!", 0);
             spawnDungeonFeature(player.loc.x, player.loc.y, &dungeonFeatureCatalog[DF_INCINERATION_POTION], true, false);
             exposeCreatureToFire(&player);
             break;
@@ -7322,11 +7280,11 @@ boolean drinkPotion(item *theItem) {
             player.maxStatus[STATUS_DARKNESS] = max(magnitude, player.maxStatus[STATUS_DARKNESS]);
             updateMinersLightRadius();
             updateVision(true);
-            message("your vision flickers as a cloak of darkness settles around you!", 0);
+            message("в глазах мерцает: тебя окутывает покров тьмы!", 0);
             break;
         case POTION_DESCENT:
             colorFlash(&darkBlue, 0, IN_FIELD_OF_VIEW, 3, 3, player.loc.x, player.loc.y);
-            message("vapor pours out of the flask and causes the floor to disappear!", 0);
+            message("из колбы валит пар, и пол исчезает!", 0);
             spawnDungeonFeature(player.loc.x, player.loc.y, &dungeonFeatureCatalog[DF_HOLE_POTION], true, false);
             if (!player.status[STATUS_LEVITATING]) {
                 player.bookkeepingFlags |= MB_IS_FALLING;
@@ -7340,16 +7298,16 @@ boolean drinkPotion(item *theItem) {
             //Needed to make potion have immediate effect
             player.weaknessAmount = 0;
             updateEncumbrance();
-            messageWithColor("newfound strength surges through your body.", &advancementMessageColor, 0);
+            messageWithColor("по телу разливается новая сила.", &advancementMessageColor, 0);
             createFlare(player.loc.x, player.loc.y, POTION_STRENGTH_LIGHT);
             break;
         case POTION_POISON:
             spawnDungeonFeature(player.loc.x, player.loc.y, &dungeonFeatureCatalog[DF_POISON_GAS_CLOUD_POTION], true, false);
-            message("caustic gas billows out of the open flask!", 0);
+            message("из открытой колбы вырывается едкий газ!", 0);
             break;
         case POTION_PARALYSIS:
             spawnDungeonFeature(player.loc.x, player.loc.y, &dungeonFeatureCatalog[DF_PARALYSIS_GAS_CLOUD_POTION], true, false);
-            message("your muscles stiffen as a cloud of pink gas bursts from the open flask!", 0);
+            message("из открытой колбы вырывается облако розового газа, и твои мышцы цепенеют!", 0);
             break;
         case POTION_TELEPATHY:
             makePlayerTelepathic(magnitude);
@@ -7357,14 +7315,14 @@ boolean drinkPotion(item *theItem) {
         case POTION_LEVITATION:
             player.status[STATUS_LEVITATING] = player.maxStatus[STATUS_LEVITATING] = magnitude;
             player.bookkeepingFlags &= ~MB_SEIZED; // break free of holding monsters
-            message("you float into the air!", 0);
+            message("ты взмываешь в воздух!", 0);
             break;
         case POTION_CONFUSION:
             spawnDungeonFeature(player.loc.x, player.loc.y, &dungeonFeatureCatalog[DF_CONFUSION_GAS_CLOUD_POTION], true, false);
-            message("a shimmering cloud of rainbow-colored gas billows out of the open flask!", 0);
+            message("из открытой колбы вырывается мерцающее облако радужного газа!", 0);
             break;
         case POTION_LICHEN:
-            message("a handful of tiny spores burst out of the open flask!", 0);
+            message("из открытой колбы вырывается горсть крошечных спор!", 0);
             spawnDungeonFeature(player.loc.x, player.loc.y, &dungeonFeatureCatalog[DF_LICHEN_PLANTED], true, false);
             break;
         case POTION_DETECT_MAGIC: {
@@ -7404,14 +7362,14 @@ boolean drinkPotion(item *theItem) {
             if (hadEffectOnLevel || hadEffectOnPack) {
                 tryIdentifyLastItemKinds(HAS_INTRINSIC_POLARITY);
                 if (hadEffectOnLevel && hadEffectOnPack) {
-                    message("you can somehow feel the presence of magic on the level and in your pack.", 0);
+                    message("каким-то образом ты чувствуешь присутствие магии на уровне и в рюкзаке.", 0);
                 } else if (hadEffectOnLevel) {
-                    message("you can somehow feel the presence of magic on the level.", 0);
+                    message("каким-то образом ты чувствуешь присутствие магии на уровне.", 0);
                 } else {
-                    message("you can somehow feel the presence of magic in your pack.", 0);
+                    message("каким-то образом ты чувствуешь присутствие магии в рюкзаке.", 0);
                 }
             } else {
-                message("you can somehow feel the absence of magic on the level and in your pack.", 0);
+                message("каким-то образом ты чувствуешь, что магии нет ни на уровне, ни в рюкзаке.", 0);
             }
             break;
         }
@@ -7423,14 +7381,14 @@ boolean drinkPotion(item *theItem) {
             if (player.status[STATUS_BURNING]) {
                 extinguishFireOnCreature(&player);
             }
-            message("a comforting breeze envelops you, and you no longer fear fire.", 0);
+            message("тебя обдаёт приятным ветерком, и ты больше не боишься огня.", 0);
             break;
         case POTION_INVISIBILITY:
             player.status[STATUS_INVISIBLE] = player.maxStatus[STATUS_INVISIBLE] = magnitude;
-            message("you shiver as a chill runs up your spine.", 0);
+            message("ты вздрагиваешь: по спине пробегает холодок.", 0);
             break;
         default:
-            message("you feel very strange, as though your body doesn't know how to react!", REQUIRE_ACKNOWLEDGMENT);
+            message("ты чувствуешь себя очень странно, будто тело не знает, как на это ответить!", REQUIRE_ACKNOWLEDGMENT);
     }
 
     if (!potionKind.identified) {
@@ -7539,7 +7497,7 @@ void unequip(item *theItem) {
     command[0] = UNEQUIP_KEY;
     if (theItem == NULL) {
         theItem = promptForItemOfType(ALL_ITEMS, ITEM_EQUIPPED, 0,
-                                      KEYBOARD_LABELS ? "Remove (unequip) what? (a-z or <esc> to cancel)" : "Remove (unequip) what?",
+                                      KEYBOARD_LABELS ? "Снять что? (a-z; <esc> - отмена)" : "Снять что?",
                                       true);
     }
     if (theItem == NULL) {
@@ -7551,9 +7509,10 @@ void unequip(item *theItem) {
 
     if (!(theItem->flags & ITEM_EQUIPPED)) {
         itemName(theItem, buf2, false, false, NULL);
-        sprintf(buf, "your %s %s not equipped.",
+        sprintf(buf, "%s %s и так не использу%s.",
+                itemYour(theItem, RU_NOM),
                 buf2,
-                theItem->quantity == 1 ? "was" : "were");
+                itemEnding(theItem, "ется", "ется", "ется", "ются"));
         confirmMessages();
         messageWithColor(buf, &itemMessageColor, 0);
         return;
@@ -7562,12 +7521,12 @@ void unequip(item *theItem) {
             return; // cursed
         }
         recordKeystrokeSequence(command);
-        itemName(theItem, buf2, true, true, NULL);
+        itemNameCase(theItem, buf2, true, true, NULL, RU_ACC);
         if (strLenWithoutEscapes(buf2) > 52) {
-            itemName(theItem, buf2, false, true, NULL);
+            itemNameCase(theItem, buf2, false, true, NULL, RU_ACC);
         }
         confirmMessages();
-        sprintf(buf, "you are no longer %s %s.", (theItem->category & WEAPON ? "wielding" : "wearing"), buf2);
+        sprintf(buf, "ты %s %s.", (theItem->category & WEAPON ? "убираешь" : "снимаешь"), buf2);
         messageWithColor(buf, &itemMessageColor, 0);
     }
     playerTurnEnded();
@@ -7587,7 +7546,7 @@ void drop(item *theItem) {
     command[0] = DROP_KEY;
     if (theItem == NULL) {
         theItem = promptForItemOfType(ALL_ITEMS, 0, 0,
-                                      KEYBOARD_LABELS ? "Drop what? (a-z, shift for more info; or <esc> to cancel)" : "Drop what?",
+                                      KEYBOARD_LABELS ? "Положить что? (a-z, shift - подробнее; <esc> - отмена)" : "Положить что?",
                                       true);
     }
     if (theItem == NULL) {
@@ -7598,7 +7557,8 @@ void drop(item *theItem) {
 
     if ((theItem->flags & ITEM_EQUIPPED) && (theItem->flags & ITEM_CURSED)) {
         itemName(theItem, buf2, false, false, NULL);
-        sprintf(buf, "you can't; your %s appears to be cursed.", buf2);
+        sprintf(buf, "не получается: похоже, %s %s проклят%s.", itemYour(theItem, RU_NOM), buf2,
+                itemEnding(theItem, "", "а", "о", "ы"));
         confirmMessages();
         messageWithColor(buf, &itemMessageColor, 0);
     } else if (canDrop()) {
@@ -7608,13 +7568,13 @@ void drop(item *theItem) {
         }
         theItem = dropItem(theItem); // This is where it gets dropped.
         theItem->flags |= ITEM_PLAYER_AVOIDS; // Try not to pick up stuff you've already dropped.
-        itemName(theItem, buf2, true, true, NULL);
-        sprintf(buf, "You dropped %s.", buf2);
+        itemNameCase(theItem, buf2, true, true, NULL, RU_ACC);
+        sprintf(buf, "Ты положил %s.", buf2);
         messageWithColor(buf, &itemMessageColor, 0);
         playerTurnEnded();
     } else {
         confirmMessages();
-        message("There is already something there.", 0);
+        message("Здесь уже что-то лежит.", 0);
     }
 }
 
@@ -7642,7 +7602,7 @@ item *promptForItemOfType(unsigned short category,
     if (keystroke < 'a' || keystroke > 'z') {
         confirmMessages();
         if (keystroke != ESCAPE_KEY && keystroke != ACKNOWLEDGE_KEY) {
-            message("Invalid entry.", 0);
+            message("Неверный выбор.", 0);
         }
         return NULL;
     }
@@ -7650,7 +7610,7 @@ item *promptForItemOfType(unsigned short category,
     theItem = itemOfPackLetter(keystroke);
     if (theItem == NULL) {
         confirmMessages();
-        message("No such item.", 0);
+        message("Нет такого предмета.", 0);
         return NULL;
     }
 
@@ -7806,10 +7766,11 @@ boolean equipItem(item *theItem, boolean force, item *unequipHint) {
 
     if (!force) {
         if (previouslyEquippedItem) {
-            itemName(previouslyEquippedItem, buf3, false, false, NULL);
-            sprintf(buf1, "Now %s %s instead of your %s.", (theItem->category & WEAPON ? "wielding" : "wearing"), buf2, buf3);
+            itemNameCase(previouslyEquippedItem, buf3, false, false, NULL, RU_GEN);
+            sprintf(buf1, "Теперь %s %s вместо %s %s.", (theItem->category & WEAPON ? "в руках" : "на тебе"), buf2,
+                    itemYour(previouslyEquippedItem, RU_GEN), buf3);
         } else {
-            sprintf(buf1, "Now %s %s.", (theItem->category & WEAPON ? "wielding" : "wearing"), buf2);
+            sprintf(buf1, "Теперь %s %s.", (theItem->category & WEAPON ? "в руках" : "на тебе"), buf2);
         }
 
         confirmMessages();
@@ -7819,16 +7780,17 @@ boolean equipItem(item *theItem, boolean force, item *unequipHint) {
             itemName(theItem, buf2, false, false, NULL);
             switch(theItem->category) {
                 case WEAPON:
-                    sprintf(buf1, "you wince as your grip involuntarily tightens around your %s.", buf2);
+                    itemNameCase(theItem, buf2, false, false, NULL, RU_ACC);
+                    sprintf(buf1, "ты морщишься: рука невольно стискивает %s %s.", itemYour(theItem, RU_ACC), buf2);
                     break;
                 case ARMOR:
-                    sprintf(buf1, "your %s constricts around you painfully.", buf2);
+                    sprintf(buf1, "%s %s болезненно сдавливает тебя.", itemYour(theItem, RU_NOM), buf2);
                     break;
                 case RING:
-                    sprintf(buf1, "your %s tightens around your finger painfully.", buf2);
+                    sprintf(buf1, "%s %s болезненно сжимает палец.", itemYour(theItem, RU_NOM), buf2);
                     break;
                 default:
-                    sprintf(buf1, "your %s seizes you with a malevolent force.", buf2);
+                    sprintf(buf1, "%s %s сковывает тебя злой силой.", itemYour(theItem, RU_NOM), buf2);
                     break;
             }
             messageWithColor(buf1, &itemMessageColor, 0);
@@ -7847,9 +7809,10 @@ boolean unequipItem(item *theItem, boolean force) {
     }
     if ((theItem->flags & ITEM_CURSED) && !force) {
         itemName(theItem, buf2, false, false, NULL);
-        sprintf(buf, "you can't; your %s appear%s to be cursed.",
+        sprintf(buf, "не получается: похоже, %s %s проклят%s.",
+                itemYour(theItem, RU_NOM),
                 buf2,
-                theItem->quantity == 1 ? "s" : "");
+                itemEnding(theItem, "", "а", "о", "ы"));
         confirmMessages();
         messageWithColor(buf, &itemMessageColor, 0);
         return false;

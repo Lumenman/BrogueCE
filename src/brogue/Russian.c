@@ -129,7 +129,7 @@ void ruDecline(char *buf, const char *nominative, enum ruCase grammaticalCase) {
     const char *tail;
     const ruNoun *noun = ruFind(nominative, &tail);
     if (!noun) {
-        strcpy(buf, nominative); // not translated yet
+        ruPhraseCase(buf, nominative, grammaticalCase); // unchanged if its words are unknown too
         return;
     }
     strcpy(buf, noun->forms[grammaticalCase]);
@@ -139,24 +139,19 @@ void ruDecline(char *buf, const char *nominative, enum ruCase grammaticalCase) {
 enum ruGender ruNounGender(const char *nominative) {
     const char *tail;
     const ruNoun *noun = ruFind(nominative, &tail);
-    return noun ? noun->gender : RU_MASC;
+    return noun ? noun->gender : ruPhraseGender(nominative);
 }
 
-// "твой" agreeing with a noun; animate masculine nouns take the genitive form as accusative.
+// "твой" agreeing with a monster name; animate masculine nouns take the genitive form as accusative.
+// Names outside the monster table ("призрачный молот") decline as inanimate item phrases.
 static const char *ruYour(const char *nominative, enum ruCase grammaticalCase) {
-    static const char *const forms[3][RU_CASES] = {
-        {"твой", "твоего", "твоему", "твой", "твоим", "твоём"},
-        {"твоя", "твоей", "твоей", "твою", "твоей", "твоей"},
-        {"твоё", "твоего", "твоему", "твоё", "твоим", "твоём"},
-    };
     const char *tail;
     const ruNoun *noun = ruFind(nominative, &tail);
-    const enum ruGender gender = noun ? noun->gender : RU_MASC;
-    if (grammaticalCase == RU_ACC && gender == RU_MASC
-        && (!noun || strcmp(noun->forms[RU_ACC], noun->forms[RU_GEN]) == 0)) {
+    if (noun && grammaticalCase == RU_ACC && noun->gender == RU_MASC
+        && strcmp(noun->forms[RU_ACC], noun->forms[RU_GEN]) == 0) {
         return "твоего";
     }
-    return forms[gender][grammaticalCase];
+    return ruYourForm(noun ? noun->gender : ruPhraseGender(nominative), false, grammaticalCase);
 }
 
 // While hallucinating, a creature shows a random name. It stays the same for the whole turn,
@@ -198,4 +193,269 @@ enum ruGender monsterGender(const creature *monst) {
         return RU_NEUT; // "что-то"
     }
     return ruNounGender(hallucinatedName(monst) ? hallucinatedName(monst) : monst->info.monsterName);
+}
+
+// ---- Items: nouns with plural forms, adjective agreement, numerals ----
+
+typedef struct ruItemNoun {
+    enum ruGender gender;
+    const char *sg[RU_CASES];
+    const char *pl[RU_CASES];
+} ruItemNoun;
+
+// The head noun of every item name; adjectives in front of it and the words after it
+// ("зелье исцеления", "боевой молот") are handled by ruPhrase.
+static const ruItemNoun itemNouns[] = {
+    {RU_NEUT, {"зелье", "зелья", "зелью", "зелье", "зельем", "зелье"},
+              {"зелья", "зелий", "зельям", "зелья", "зельями", "зельях"}},
+    {RU_MASC, {"свиток", "свитка", "свитку", "свиток", "свитком", "свитке"},
+              {"свитки", "свитков", "свиткам", "свитки", "свитками", "свитках"}},
+    {RU_MASC, {"посох", "посоха", "посоху", "посох", "посохом", "посохе"},
+              {"посохи", "посохов", "посохам", "посохи", "посохами", "посохах"}},
+    {RU_MASC, {"жезл", "жезла", "жезлу", "жезл", "жезлом", "жезле"},
+              {"жезлы", "жезлов", "жезлам", "жезлы", "жезлами", "жезлах"}},
+    {RU_NEUT, {"кольцо", "кольца", "кольцу", "кольцо", "кольцом", "кольце"},
+              {"кольца", "колец", "кольцам", "кольца", "кольцами", "кольцах"}},
+    {RU_MASC, {"оберег", "оберега", "оберегу", "оберег", "оберегом", "обереге"},
+              {"обереги", "оберегов", "оберегам", "обереги", "оберегами", "оберегах"}},
+    {RU_MASC, {"паёк", "пайка", "пайку", "паёк", "пайком", "пайке"},
+              {"пайки", "пайков", "пайкам", "пайки", "пайками", "пайках"}},
+    {RU_NEUT, {"манго", "манго", "манго", "манго", "манго", "манго"},
+              {"манго", "манго", "манго", "манго", "манго", "манго"}},
+    {RU_FEM,  {"монета", "монеты", "монете", "монету", "монетой", "монете"},
+              {"монеты", "монет", "монетам", "монеты", "монетами", "монетах"}},
+    {RU_MASC, {"Амулет", "Амулета", "Амулету", "Амулет", "Амулетом", "Амулете"},
+              {"Амулеты", "Амулетов", "Амулетам", "Амулеты", "Амулетами", "Амулетах"}},
+    {RU_MASC, {"светокамень", "светокамня", "светокамню", "светокамень", "светокамнем", "светокамне"},
+              {"светокамни", "светокамней", "светокамням", "светокамни", "светокамнями", "светокамнях"}},
+    {RU_MASC, {"ключ", "ключа", "ключу", "ключ", "ключом", "ключе"},
+              {"ключи", "ключей", "ключам", "ключи", "ключами", "ключах"}},
+    {RU_FEM,  {"сфера", "сферы", "сфере", "сферу", "сферой", "сфере"},
+              {"сферы", "сфер", "сферам", "сферы", "сферами", "сферах"}},
+    {RU_FEM,  {"жидкость", "жидкости", "жидкости", "жидкость", "жидкостью", "жидкости"},
+              {"жидкости", "жидкостей", "жидкостям", "жидкости", "жидкостями", "жидкостях"}},
+    // bolts (boltCatalog names)
+    {RU_NEUT, {"заклинание", "заклинания", "заклинанию", "заклинание", "заклинанием", "заклинании"},
+              {"заклинания", "заклинаний", "заклинаниям", "заклинания", "заклинаниями", "заклинаниях"}},
+    {RU_FEM,  {"магия", "магии", "магии", "магию", "магией", "магии"},
+              {"магии", "магий", "магиям", "магии", "магиями", "магиях"}},
+    {RU_FEM,  {"молния", "молнии", "молнии", "молнию", "молнией", "молнии"},
+              {"молнии", "молний", "молниям", "молнии", "молниями", "молниях"}},
+    {RU_NEUT, {"пламя", "пламени", "пламени", "пламя", "пламенем", "пламени"},
+              {"пламена", "пламён", "пламенам", "пламена", "пламенами", "пламенах"}},
+    {RU_MASC, {"луч", "луча", "лучу", "луч", "лучом", "луче"},
+              {"лучи", "лучей", "лучам", "лучи", "лучами", "лучах"}},
+    {RU_MASC, {"скачок", "скачка", "скачку", "скачок", "скачком", "скачке"},
+              {"скачки", "скачков", "скачкам", "скачки", "скачками", "скачках"}},
+    {RU_FEM,  {"паутина", "паутины", "паутине", "паутину", "паутиной", "паутине"},
+              {"паутины", "паутин", "паутинам", "паутины", "паутинами", "паутинах"}},
+    {RU_FEM,  {"искра", "искры", "искре", "искру", "искрой", "искре"},
+              {"искры", "искр", "искрам", "искры", "искрами", "искрах"}},
+    {RU_FEM,  {"стрела", "стрелы", "стреле", "стрелу", "стрелой", "стреле"},
+              {"стрелы", "стрел", "стрелам", "стрелы", "стрелами", "стрелах"}},
+    {RU_FEM,  {"лоза", "лозы", "лозе", "лозу", "лозой", "лозе"},
+              {"лозы", "лоз", "лозам", "лозы", "лозами", "лозах"}},
+    {RU_MASC, {"заряд", "заряда", "заряду", "заряд", "зарядом", "заряде"},
+              {"заряды", "зарядов", "зарядам", "заряды", "зарядами", "зарядах"}},
+    {RU_MASC, {"предмет", "предмета", "предмету", "предмет", "предметом", "предмете"},
+              {"предметы", "предметов", "предметам", "предметы", "предметами", "предметах"}},
+    // weapons
+    {RU_MASC, {"кинжал", "кинжала", "кинжалу", "кинжал", "кинжалом", "кинжале"},
+              {"кинжалы", "кинжалов", "кинжалам", "кинжалы", "кинжалами", "кинжалах"}},
+    {RU_MASC, {"меч", "меча", "мечу", "меч", "мечом", "мече"},
+              {"мечи", "мечей", "мечам", "мечи", "мечами", "мечах"}},
+    {RU_MASC, {"палаш", "палаша", "палашу", "палаш", "палашом", "палаше"},
+              {"палаши", "палашей", "палашам", "палаши", "палашами", "палашах"}},
+    {RU_MASC, {"кнут", "кнута", "кнуту", "кнут", "кнутом", "кнуте"},
+              {"кнуты", "кнутов", "кнутам", "кнуты", "кнутами", "кнутах"}},
+    {RU_FEM,  {"рапира", "рапиры", "рапире", "рапиру", "рапирой", "рапире"},
+              {"рапиры", "рапир", "рапирам", "рапиры", "рапирами", "рапирах"}},
+    {RU_MASC, {"цеп", "цепа", "цепу", "цеп", "цепом", "цепе"},
+              {"цепы", "цепов", "цепам", "цепы", "цепами", "цепах"}},
+    {RU_FEM,  {"булава", "булавы", "булаве", "булаву", "булавой", "булаве"},
+              {"булавы", "булав", "булавам", "булавы", "булавами", "булавах"}},
+    {RU_MASC, {"молот", "молота", "молоту", "молот", "молотом", "молоте"},
+              {"молоты", "молотов", "молотам", "молоты", "молотами", "молотах"}},
+    {RU_NEUT, {"копьё", "копья", "копью", "копьё", "копьём", "копье"},
+              {"копья", "копий", "копьям", "копья", "копьями", "копьях"}},
+    {RU_FEM,  {"пика", "пики", "пике", "пику", "пикой", "пике"},
+              {"пики", "пик", "пикам", "пики", "пиками", "пиках"}},
+    {RU_MASC, {"топор", "топора", "топору", "топор", "топором", "топоре"},
+              {"топоры", "топоров", "топорам", "топоры", "топорами", "топорах"}},
+    {RU_FEM,  {"секира", "секиры", "секире", "секиру", "секирой", "секире"},
+              {"секиры", "секир", "секирам", "секиры", "секирами", "секирах"}},
+    {RU_MASC, {"дротик", "дротика", "дротику", "дротик", "дротиком", "дротике"},
+              {"дротики", "дротиков", "дротикам", "дротики", "дротиками", "дротиках"}},
+    // armor
+    {RU_MASC, {"доспех", "доспеха", "доспеху", "доспех", "доспехом", "доспехе"},
+              {"доспехи", "доспехов", "доспехам", "доспехи", "доспехами", "доспехах"}},
+    {RU_FEM,  {"кольчуга", "кольчуги", "кольчуге", "кольчугу", "кольчугой", "кольчуге"},
+              {"кольчуги", "кольчуг", "кольчугам", "кольчуги", "кольчугами", "кольчугах"}},
+};
+
+static const ruItemNoun *ruFindItemNoun(const char *word, size_t len) {
+    for (size_t i = 0; i < sizeof(itemNouns) / sizeof(itemNouns[0]); i++) {
+        if (strlen(itemNouns[i].sg[RU_NOM]) == len && strncmp(itemNouns[i].sg[RU_NOM], word, len) == 0) {
+            return &itemNouns[i];
+        }
+    }
+    return NULL;
+}
+
+enum ruAdjType { ADJ_HARD, ADJ_VELAR, ADJ_SOFT, ADJ_SIB, ADJ_SIB_STRESSED };
+
+// Endings by type, then masculine/feminine/neuter/plural, then case (inanimate accusative).
+static const char *const adjEndings[5][4][RU_CASES] = {
+    {{"ый", "ого", "ому", "ый", "ым", "ом"}, {"ая", "ой", "ой", "ую", "ой", "ой"},
+     {"ое", "ого", "ому", "ое", "ым", "ом"}, {"ые", "ых", "ым", "ые", "ыми", "ых"}},
+    {{"ий", "ого", "ому", "ий", "им", "ом"}, {"ая", "ой", "ой", "ую", "ой", "ой"},
+     {"ое", "ого", "ому", "ое", "им", "ом"}, {"ие", "их", "им", "ие", "ими", "их"}},
+    {{"ий", "его", "ему", "ий", "им", "ем"}, {"яя", "ей", "ей", "юю", "ей", "ей"},
+     {"ее", "его", "ему", "ее", "им", "ем"}, {"ие", "их", "им", "ие", "ими", "их"}},
+    {{"ий", "его", "ему", "ий", "им", "ем"}, {"ая", "ей", "ей", "ую", "ей", "ей"},
+     {"ее", "его", "ему", "ее", "им", "ем"}, {"ие", "их", "им", "ие", "ими", "их"}},
+    {{"ой", "ого", "ому", "ой", "им", "ом"}, {"ая", "ой", "ой", "ую", "ой", "ой"},
+     {"ое", "ого", "ому", "ое", "им", "ом"}, {"ие", "их", "им", "ие", "ими", "их"}},
+};
+
+static boolean endsWith2(const char *word, size_t len, const char *ending) {
+    return len > 2 && strncmp(word + len - 2, ending, 2) == 0;
+}
+
+static boolean isAdjective(const char *word, size_t len) {
+    static const char *const endings[] = {"ый", "ий", "ой", "ая", "яя", "ое", "ее"};
+    for (int i = 0; i < 7; i++) {
+        if (endsWith2(word, len, endings[i])) return true;
+    }
+    return false;
+}
+
+// Declines an adjective given in any nominative singular form ("красный", "боевая", "синее").
+static void ruAdjective(char *out, const char *word, size_t len, enum ruGender gender, boolean plural, enum ruCase c) {
+    const char last = word[len - 3];
+    const boolean velar = (strchr("гкх", last) != NULL);
+    const boolean sib = (strchr("жшчщ", last) != NULL);
+    boolean stressed = false;
+    enum ruAdjType type;
+    if (endsWith2(word, len, "яя") || ((endsWith2(word, len, "ий") || endsWith2(word, len, "ее")) && !velar && !sib)) {
+        type = ADJ_SOFT;
+    } else if (velar) {
+        type = ADJ_VELAR;
+        stressed = endsWith2(word, len, "ой");
+    } else if (sib) {
+        type = (endsWith2(word, len, "ой") || endsWith2(word, len, "ое")) ? ADJ_SIB_STRESSED : ADJ_SIB;
+    } else {
+        type = ADJ_HARD;
+        stressed = endsWith2(word, len, "ой");
+    }
+    const int column = plural ? 3 : (int) gender;
+    const char *ending = adjEndings[type][column][c];
+    if (stressed && column == RU_MASC && (c == RU_NOM || c == RU_ACC)) {
+        ending = "ой";
+    }
+    memcpy(out, word, len - 2);
+    strcpy(out + len - 2, ending);
+}
+
+// Finds the head noun of a phrase: the first word that is not an adjective, or a listed noun.
+static const ruItemNoun *ruHead(const char *phrase, const char **headStart, size_t *headLen) {
+    const char *p = phrase;
+    while (*p) {
+        const char *end = strchr(p, ' ');
+        size_t len = end ? (size_t) (end - p) : strlen(p);
+        const ruItemNoun *noun = ruFindItemNoun(p, len);
+        if (noun || !end || !isAdjective(p, len)) {
+            *headStart = p;
+            *headLen = len;
+            return noun;
+        }
+        p = end + 1;
+    }
+    *headStart = p;
+    *headLen = 0;
+    return NULL;
+}
+
+enum ruGender ruPhraseGender(const char *phrase) {
+    const char *head;
+    size_t len;
+    const ruItemNoun *noun = ruHead(phrase, &head, &len);
+    return noun ? noun->gender : RU_MASC;
+}
+
+void ruCountForms(int quantity, boolean numeral, enum ruCase c, ruForms *f) {
+    const int d = quantity % 10, k = quantity % 100;
+    f->nounCase = f->adjCase = c;
+    f->nounPlural = f->adjPlural = (quantity != 1);
+    if (quantity == 1 || !numeral) {
+        return;
+    }
+    if (d == 1 && k != 11) {
+        f->nounPlural = f->adjPlural = false; // "21 дротик"
+    } else if (c == RU_NOM || c == RU_ACC) {
+        f->adjCase = RU_GEN;
+        f->adjPlural = true;
+        f->nounCase = RU_GEN;
+        f->nounPlural = !(d >= 2 && d <= 4 && (k < 12 || k > 14)); // "3 дротика", "5 дротиков"
+    }
+}
+
+void ruPhrase(char *out, const char *adjPrefix, const char *adj, const char *adjSuffix,
+              const char *phrase, const ruForms *f) {
+    const char *head;
+    size_t headLen;
+    const ruItemNoun *noun = ruHead(phrase, &head, &headLen);
+    const enum ruGender gender = noun ? noun->gender : RU_MASC;
+    out[0] = '\0';
+    if (adj && adj[0]) {
+        strcat(out, adjPrefix);
+        ruAdjective(out + strlen(out), adj, strlen(adj), gender, f->adjPlural, f->adjCase);
+        strcat(out, adjSuffix);
+        strcat(out, " ");
+    }
+    for (const char *p = phrase; p < head; ) { // adjectives in front of the head noun
+        const char *end = strchr(p, ' ');
+        ruAdjective(out + strlen(out), p, (size_t) (end - p), gender, f->adjPlural, f->adjCase);
+        strcat(out, " ");
+        p = end + 1;
+    }
+    if (noun) {
+        strcat(out, (f->nounPlural ? noun->pl : noun->sg)[f->nounCase]);
+    } else {
+        strncat(out, head, headLen);
+    }
+    strcat(out, head + headLen); // the words after the head stay as they are
+}
+
+const char *ruYourForm(enum ruGender gender, boolean plural, enum ruCase c) {
+    static const char *const forms[4][RU_CASES] = {
+        {"твой", "твоего", "твоему", "твой", "твоим", "твоём"},
+        {"твоя", "твоей", "твоей", "твою", "твоей", "твоей"},
+        {"твоё", "твоего", "твоему", "твоё", "твоим", "твоём"},
+        {"твои", "твоих", "твоим", "твои", "твоими", "твоих"},
+    };
+    return forms[plural ? 3 : gender][c];
+}
+
+const char *ruOwnForm(enum ruGender gender, boolean plural, enum ruCase c) {
+    static const char *const forms[4][RU_CASES] = {
+        {"свой", "своего", "своему", "свой", "своим", "своём"},
+        {"своя", "своей", "своей", "свою", "своей", "своей"},
+        {"своё", "своего", "своему", "своё", "своим", "своём"},
+        {"свои", "своих", "своим", "свои", "своими", "своих"},
+    };
+    return forms[plural ? 3 : gender][c];
+}
+
+void ruPhraseCase(char *out, const char *phrase, enum ruCase c) {
+    ruForms f;
+    ruCountForms(1, false, c, &f);
+    ruPhrase(out, "", NULL, "", phrase, &f);
+}
+
+const char *ruPluralWord(int n, const char *one, const char *few, const char *many) {
+    const int d = n % 10, k = n % 100;
+    if (d == 1 && k != 11) return one;
+    if (d >= 2 && d <= 4 && (k < 12 || k > 14)) return few;
+    return many;
 }

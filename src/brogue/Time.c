@@ -327,7 +327,7 @@ void applyInstantTileEffectsToCreature(creature *monst) {
             message(tileCatalog[pmap[*x][*y].layers[layer]].flavorText, 0);
             if (rogue.armor && (rogue.armor->flags & ITEM_RUNIC) && rogue.armor->enchant2 == A_DAMPENING) {
                 itemName(rogue.armor, buf2, false, false, NULL);
-                sprintf(buf, "Your %s pulses and absorbs the damage.", buf2);
+                sprintf(buf, "%s %s пульсирует и поглощает урон.", itemYour(rogue.armor, RU_NOM), buf2);
                 messageWithColor(buf, &goodMessageColor, 0);
                 autoIdentify(rogue.armor);
             } else if (inflictDamage(NULL, &player, damage, &yellow, false)) {
@@ -376,7 +376,7 @@ void applyInstantTileEffectsToCreature(creature *monst) {
         && (rogue.armor->flags & ITEM_RUNIC)
         && rogue.armor->enchant2 == A_RESPIRATION) {
         if (!(rogue.armor->flags & ITEM_RUNIC_IDENTIFIED)) {
-            message("Your armor trembles and a pocket of clean air swirls around you.", 0);
+            message("Твоя броня дрожит, и вокруг тебя закручивается чистый воздух.", 0);
             autoIdentify(rogue.armor);
         }
     } else {
@@ -506,10 +506,8 @@ static void applyGradualTileEffectsToCreature(creature *monst, short ticks) {
                     }
                     theItem = dropItem(theItem);
                     if (theItem) {
-                        itemName(theItem, buf2, false, true, NULL);
-                        sprintf(buf, "%s float%s away in the current!",
-                                buf2,
-                                (theItem->quantity == 1 ? "s" : ""));
+                        itemNameCase(theItem, buf2, false, true, NULL, RU_ACC);
+                        sprintf(buf, "течение уносит %s!", buf2);
                         messageWithColor(buf, &itemMessageColor, 0);
                     }
                 }
@@ -529,7 +527,7 @@ static void applyGradualTileEffectsToCreature(creature *monst, short ticks) {
         if (monst == &player) {
             if (rogue.armor && (rogue.armor->flags & ITEM_RUNIC) && rogue.armor->enchant2 == A_RESPIRATION) {
                 if (!(rogue.armor->flags & ITEM_RUNIC_IDENTIFIED)) {
-                    message("Your armor trembles and a pocket of clean air swirls around you.", 0);
+                    message("Твоя броня дрожит, и вокруг тебя закручивается чистый воздух.", 0);
                     autoIdentify(rogue.armor);
                 }
             } else {
@@ -859,8 +857,8 @@ static void forceEatFood(void) {
     // Force the player to eat something if he has it
     for (item *theItem = packItems->nextItem; theItem != NULL; theItem = theItem->nextItem) {
         if (theItem->category == FOOD) {
-            const char *foodName = theItem->kind == FRUIT ? "mango" : "ration of food";
-            sprintf(buf, "unable to control your hunger, you eat a %s.", foodName);
+            const char *foodName = theItem->kind == FRUIT ? "манго" : "паёк";
+            sprintf(buf, "не в силах совладать с голодом, ты съедаешь %s.", foodName);
             messageWithColor(buf, &itemMessageColor, REQUIRE_ACKNOWLEDGMENT);
             confirmMessages();
             eat(theItem, false);
@@ -874,9 +872,9 @@ void burnItem(item *theItem) {
     short x, y;
     char buf1[COLS * 3], buf2[COLS * 3];
     itemName(theItem, buf1, false, true, NULL);
-    sprintf(buf2, "%s burn%s up!",
+    sprintf(buf2, "%s сгора%s!",
             buf1,
-            theItem->quantity == 1 ? "s" : "");
+            itemEnding(theItem, "ет", "ет", "ет", "ют"));
     x = theItem->loc.x;
     y = theItem->loc.y;
     removeItemFromChain(theItem, floorItems);
@@ -1827,8 +1825,9 @@ static void processIncrementalAutoID(void) {
 
             theItem->charges--;
             if (theItem->charges <= 0) {
-                itemName(theItem, theItemName, false, false, NULL);
-                sprintf(buf, "you are now familiar enough with your %s to identify it.", theItemName);
+                itemNameCase(theItem, theItemName, false, false, NULL, RU_ACC);
+                sprintf(buf, "ты достаточно освоил %s %s, чтобы опознать %s.", itemOwn(theItem, RU_ACC), theItemName,
+                        itemEnding(theItem, "его", "её", "его", "их"));
                 messageWithColor(buf, &itemMessageColor, 0);
 
                 if (theItem->category & ARMOR) {
@@ -1840,7 +1839,7 @@ static void processIncrementalAutoID(void) {
                 updateIdentifiableItems();
 
                 itemName(theItem, theItemName, true, true, NULL);
-                sprintf(buf, "%s %s.", (theItem->quantity > 1 ? "they are" : "it is"), theItemName);
+                sprintf(buf, "это %s.", theItemName);
                 messageWithColor(buf, &itemMessageColor, 0);
             }
         }
@@ -1893,7 +1892,7 @@ void rechargeItemsIncrementally(short multiplier) {
             theItem->charges = clamp(theItem->charges - multiplier, 0, charmRechargeDelay(theItem->kind, theItem->enchant1));
             if (theItem->charges == 0) {
                 itemName(theItem, theItemName, false, false, NULL);
-                sprintf(buf, "your %s has recharged.", theItemName);
+                sprintf(buf, "%s %s снова готов%s.", itemYour(theItem, RU_NOM), theItemName, itemEnding(theItem, "", "а", "о", "ы"));
                 message(buf, 0);
             }
         }
@@ -2033,24 +2032,24 @@ static void decrementPlayerStatus(void) {
 
     if (player.status[STATUS_TELEPATHIC] > 0 && !--player.status[STATUS_TELEPATHIC]) {
         updateVision(true);
-        message("your preternatural mental sensitivity fades.", 0);
+        message("твоя сверхъестественная чуткость разума угасает.", 0);
     }
 
     if (player.status[STATUS_DARKNESS] > 0) {
         player.status[STATUS_DARKNESS]--;
         updateMinersLightRadius();
         if (!player.status[STATUS_DARKNESS]) {
-            message("the cloak of darkness lifts from your vision.", 0);
+            message("покров тьмы спадает с твоих глаз.", 0);
         }
     }
 
     if (player.status[STATUS_HALLUCINATING] > 0 && !--player.status[STATUS_HALLUCINATING]) {
         displayLevel();
-        message("your hallucinations fade.", 0);
+        message("галлюцинации проходят.", 0);
     }
 
     if (player.status[STATUS_LEVITATING] > 0 && !--player.status[STATUS_LEVITATING]) {
-        message("you are no longer levitating.", 0);
+        message("ты больше не паришь в воздухе.", 0);
     }
 
     if (player.status[STATUS_CONFUSED] > 0 && !--player.status[STATUS_CONFUSED]) {
@@ -2069,7 +2068,7 @@ static void decrementPlayerStatus(void) {
         player.movementSpeed = player.info.movementSpeed;
         player.attackSpeed = player.info.attackSpeed;
         synchronizePlayerTimeState();
-        message("your supernatural speed fades.", 0);
+        message("твоя сверхъестественная скорость угасает.", 0);
     }
 
     if (player.status[STATUS_SLOWED] > 0 && !--player.status[STATUS_SLOWED]) {
@@ -2091,7 +2090,7 @@ static void decrementPlayerStatus(void) {
     }
 
     if (player.status[STATUS_IMMUNE_TO_FIRE] > 0 && !--player.status[STATUS_IMMUNE_TO_FIRE]) {
-        message("you no longer feel immune to fire.", 0);
+        message("ты больше не чувствуешь неуязвимости к огню.", 0);
     }
 
     if (player.status[STATUS_STUCK] && !cellHasTerrainFlag(player.loc, T_ENTANGLES)) {
@@ -2118,7 +2117,7 @@ static void decrementPlayerStatus(void) {
     }
 
     if (player.status[STATUS_INVISIBLE] > 0 && !--player.status[STATUS_INVISIBLE]) {
-        message("you are no longer invisible.", 0);
+        message("ты больше не невидим.", 0);
     }
 
     if (rogue.monsterSpawnFuse <= 0) {
@@ -2582,8 +2581,8 @@ void playerTurnEnded(void) {
                         && monsterIsInClass(monst, rogue.weapon->vorpalEnemy)) {
 
                         rogue.weapon->flags |= ITEM_RUNIC_HINTED;
-                        itemName(rogue.weapon, buf2, false, false, NULL);
-                        sprintf(buf, "the runes on your %s gleam balefully.", buf2);
+                        itemNameCase(rogue.weapon, buf2, false, false, NULL, RU_PRE);
+                        sprintf(buf, "руны на %s %s зловеще вспыхивают.", itemYour(rogue.weapon, RU_PRE), buf2);
                         messageWithColor(buf, &itemMessageColor, REQUIRE_ACKNOWLEDGMENT);
                     }
                     if (rogue.armor && rogue.armor->flags & ITEM_RUNIC
@@ -2592,8 +2591,8 @@ void playerTurnEnded(void) {
                         && monsterIsInClass(monst, rogue.armor->vorpalEnemy)) {
 
                         rogue.armor->flags |= ITEM_RUNIC_HINTED;
-                        itemName(rogue.armor, buf2, false, false, NULL);
-                        sprintf(buf, "the runes on your %s glow protectively.", buf2);
+                        itemNameCase(rogue.armor, buf2, false, false, NULL, RU_PRE);
+                        sprintf(buf, "руны на %s %s ободряюще светятся.", itemYour(rogue.armor, RU_PRE), buf2);
                         messageWithColor(buf, &itemMessageColor, REQUIRE_ACKNOWLEDGMENT);
                     }
                 }

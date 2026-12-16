@@ -449,11 +449,9 @@ void useKeyAt(item *theItem, short x, short y) {
 
     if (disposable) {
         if (removeItemFromChain(theItem, packItems)) {
-            itemName(theItem, buf2, true, false, NULL);
-            sprintf(buf, "you use your %s %s %s.",
-                    buf2,
-                    preposition,
-                    terrainName);
+            // shortcut: the terrain (preposition, terrainName) is left out until terrain names are translated.
+            itemNameCase(theItem, buf2, true, false, NULL, RU_ACC);
+            sprintf(buf, "ты используешь %s %s.", itemOwn(theItem, RU_ACC), buf2);
             messageWithColor(buf, &itemMessageColor, 0);
             deleteItem(theItem);
         } else if (removeItemFromChain(theItem, floorItems)) {
@@ -581,8 +579,8 @@ static boolean abortAttackAgainstAcidicTarget(creature *hitList[8]) {
                     || !monsterIsInClass(hitList[i], rogue.weapon->vorpalEnemy))) {
 
                 monsterName(monstName, hitList[i], true, RU_ACC);
-                itemName(rogue.weapon, weaponName, false, false, NULL);
-                sprintf(buf, "Degrade your %s by attacking %s?", weaponName, monstName);
+                itemNameCase(rogue.weapon, weaponName, false, false, NULL, RU_ACC);
+                sprintf(buf, "Атаковать %s и повредить %s %s?", monstName, itemOwn(rogue.weapon, RU_ACC), weaponName);
                 if (confirm(buf, false)) {
                     return false; // Fire when ready!
                 } else {
@@ -2291,8 +2289,8 @@ void updateFieldOfViewDisplay(boolean updateDancingTerrain, boolean refreshDispl
                     if (pmap[i][j].flags & HAS_ITEM) {
                         theItem = itemAtLoc((pos){ i, j });
                         if (theItem && (theItem->category & KEY)) {
-                            itemName(theItem, name, false, true, NULL);
-                            sprintf(buf, "you see %s.", name);
+                            itemNameCase(theItem, name, false, true, NULL, RU_ACC);
+                            sprintf(buf, "ты видишь %s.", name);
                             messageWithColor(buf, &itemMessageColor, 0);
                         }
                     }

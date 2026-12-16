@@ -2193,6 +2193,10 @@ typedef struct creatureType {
 // Russian grammar (Russian.c)
 enum ruCase { RU_NOM, RU_GEN, RU_DAT, RU_ACC, RU_INS, RU_PRE, RU_CASES };
 enum ruGender { RU_MASC, RU_FEM, RU_NEUT };
+typedef struct ruForms { // the forms a counted noun phrase takes: "3 красных зелья"
+    enum ruCase nounCase, adjCase;
+    boolean nounPlural, adjPlural;
+} ruForms;
 
 typedef struct monsterWords {
     char flavorText[COLS*5];
@@ -3252,6 +3256,14 @@ extern "C" {
     void ruDecline(char *buf, const char *nominative, enum ruCase grammaticalCase);
     enum ruGender ruNounGender(const char *nominative);
     boolean ruKnownNoun(const char *nominative);
+    enum ruGender ruPhraseGender(const char *phrase);
+    void ruCountForms(int quantity, boolean numeral, enum ruCase c, ruForms *f);
+    void ruPhrase(char *out, const char *adjPrefix, const char *adj, const char *adjSuffix,
+                  const char *phrase, const ruForms *f);
+    const char *ruYourForm(enum ruGender gender, boolean plural, enum ruCase c);
+    const char *ruPluralWord(int n, const char *one, const char *few, const char *many);
+    const char *ruOwnForm(enum ruGender gender, boolean plural, enum ruCase c);
+    void ruPhraseCase(char *out, const char *phrase, enum ruCase c);
     boolean monsterIsInClass(const creature *monst, const short monsterClass);
     boolean chooseTarget(pos *returnLoc, short maxDistance, enum autoTargetMode targetingMode, const item *theItem);
     fixpt strengthModifier(const item *theItem);
@@ -3316,6 +3328,12 @@ extern "C" {
     void itemKindName(const item *theItem, char *kindName);
     void itemRunicName(const item *theItem, char *runicName);
     void itemName(const item *theItem, char *root, boolean includeDetails, boolean includeArticle, const color *baseColor);
+    void itemNameCase(const item *theItem, char *root, boolean includeDetails, boolean includeArticle, const color *baseColor,
+                      enum ruCase grammaticalCase);
+    enum ruGender itemGender(const item *theItem);
+    const char *itemEnding(const item *theItem, const char *masc, const char *fem, const char *neut, const char *plural);
+    const char *itemYour(const item *theItem, enum ruCase grammaticalCase);
+    const char *itemOwn(const item *theItem, enum ruCase grammaticalCase);
     int itemKindCount(enum itemCategory category, int magicPolarity);
     char displayInventory(unsigned short categoryMask,
                           unsigned long requiredFlags,

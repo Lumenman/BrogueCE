@@ -4252,19 +4252,19 @@ void printDiscoveriesScreen(void) {
 
     clearDisplayBuffer(&dbuf);
 
-    printString("-- SCROLLS --", mapToWindowX(2), y = mapToWindowY(1), &flavorTextColor, &black, &dbuf);
+    printString("-- СВИТКИ --", mapToWindowX(2), y = mapToWindowY(1), &flavorTextColor, &black, &dbuf);
     printDiscoveries(SCROLL, gameConst->numberScrollKinds, G_SCROLL, mapToWindowX(3), ++y, &dbuf);
 
-    printString("-- RINGS --", mapToWindowX(2), y += gameConst->numberScrollKinds + 1, &flavorTextColor, &black, &dbuf);
+    printString("-- КОЛЬЦА --", mapToWindowX(2), y += gameConst->numberScrollKinds + 1, &flavorTextColor, &black, &dbuf);
     printDiscoveries(RING, NUMBER_RING_KINDS, G_RING, mapToWindowX(3), ++y, &dbuf);
 
-    printString("-- POTIONS --", mapToWindowX(29), y = mapToWindowY(1), &flavorTextColor, &black, &dbuf);
+    printString("-- ЗЕЛЬЯ --", mapToWindowX(29), y = mapToWindowY(1), &flavorTextColor, &black, &dbuf);
     printDiscoveries(POTION, gameConst->numberPotionKinds, G_POTION, mapToWindowX(30), ++y, &dbuf);
 
-    printString("-- STAFFS --", mapToWindowX(53), y = mapToWindowY(1), &flavorTextColor, &black, &dbuf);
+    printString("-- ПОСОХИ --", mapToWindowX(53), y = mapToWindowY(1), &flavorTextColor, &black, &dbuf);
     printDiscoveries(STAFF, NUMBER_STAFF_KINDS, G_STAFF, mapToWindowX(54), ++y, &dbuf);
 
-    printString("-- WANDS --", mapToWindowX(53), y += NUMBER_STAFF_KINDS + 1, &flavorTextColor, &black, &dbuf);
+    printString("-- ЖЕЗЛЫ --", mapToWindowX(53), y += NUMBER_STAFF_KINDS + 1, &flavorTextColor, &black, &dbuf);
     printDiscoveries(WAND, gameConst->numberWandKinds, G_WAND, mapToWindowX(54), ++y, &dbuf);
 
     printString(KEYBOARD_LABELS ? "-- press any key to continue --" : "-- touch anywhere to continue --",
@@ -4572,6 +4572,9 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
         }
 
         sprintf(buf, ": %s", monstName);
+        while (strLenWithoutEscapes(buf) > STAT_BAR_WIDTH - (monst->carriedItem ? 2 : 1)) {
+            buf[strlen(buf) - 1] = '\0'; // Russian names are longer: keep the line inside the sidebar
+        }
         printString(buf, monst->carriedItem?2:1, y++, (dim ? &gray : &white), &black, 0);
     }
 

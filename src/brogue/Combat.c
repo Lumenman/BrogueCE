@@ -402,7 +402,7 @@ static void specialHit(creature *attacker, creature *defender, short damage) {
             rogue.armor->enchant1--;
             equipItem(rogue.armor, true, NULL);
             itemName(rogue.armor, buf2, false, false, NULL);
-            sprintf(buf, "your %s weakens!", buf2);
+            sprintf(buf, "%s %s слабеет!", itemYour(rogue.armor, RU_NOM), buf2);
             messageWithColor(buf, &itemMessageColor, 0);
             checkForDisenchantment(rogue.armor);
         }
@@ -463,8 +463,9 @@ static void specialHit(creature *attacker, creature *defender, short damage) {
                     attacker->creatureMode = MODE_PERM_FLEEING;
                     attacker->creatureState = MONSTER_FLEEING;
                     monsterName(buf2, attacker, true, RU_NOM);
-                    itemName(theItem, buf3, false, true, NULL);
-                    sprintf(buf, "%s stole %s!", buf2, buf3);
+                    itemNameCase(theItem, buf3, false, true, NULL, RU_ACC);
+                    sprintf(buf, "%s украл$a %s!", buf2, buf3);
+                    resolvePronounEscapes(buf, attacker);
                     messageWithColor(buf, &badMessageColor, 0);
                     rogue.autoPlayingLevel = false;
                 }
@@ -645,7 +646,7 @@ void magicWeaponHit(creature *defender, item *theItem, boolean backstabbed) {
         switch (enchantType) {
             case W_SPEED:
                 if (player.ticksUntilTurn != -1) {
-                    sprintf(buf, "your %s trembles and time freezes for a moment", theItemName);
+                    sprintf(buf, "%s %s дрожит, и время на миг застывает", itemYour(theItem, RU_NOM), theItemName);
                     buf[DCOLS] = '\0';
                     combatMessage(buf, 0);
                     player.ticksUntilTurn = -1; // free turn!
@@ -674,11 +675,10 @@ void magicWeaponHit(creature *defender, item *theItem, boolean backstabbed) {
                 }
                 break;
             case W_MULTIPLICITY:
-                sprintf(buf, "Your %s emits a flash of light, and %sspectral duplicate%s appear%s!",
+                sprintf(buf, "%s %s вспыхивает, и %s!",
+                        itemYour(theItem, RU_NOM),
                         theItemName,
-                        (weaponImageCount(enchant) == 1 ? "a " : ""),
-                        (weaponImageCount(enchant) == 1 ? "" : "s"),
-                        (weaponImageCount(enchant) == 1 ? "s" : ""));
+                        (weaponImageCount(enchant) == 1 ? "появляется призрачный двойник" : "появляются призрачные двойники"));
                 buf[DCOLS] = '\0';
 
                 for (i = 0; i < (weaponImageCount(enchant)); i++) {
@@ -710,23 +710,12 @@ void magicWeaponHit(creature *defender, item *theItem, boolean backstabbed) {
                     newMonst->info.accuracy = player.info.accuracy + (5 * netEnchant(theItem) / FP_FACTOR);
                     newMonst->info.damage = player.info.damage;
                     newMonst->status[STATUS_LIFESPAN_REMAINING] = newMonst->maxStatus[STATUS_LIFESPAN_REMAINING] = weaponImageDuration(enchant);
-                    // shortcut: generic names until item names are translated; then "призрачн* <weapon>"
-                    switch (rogue.weapon->kind) {
-                        case BROADSWORD:
-                            strcpy(newMonst->info.monsterName, "призрачный меч");
-                            break;
-                        case HAMMER:
-                            strcpy(newMonst->info.monsterName, "призрачный молот");
-                            break;
-                        case PIKE:
-                            strcpy(newMonst->info.monsterName, "призрачная пика");
-                            break;
-                        case WAR_AXE:
-                            strcpy(newMonst->info.monsterName, "призрачный топор");
-                            break;
-                        default:
-                            strcpy(newMonst->info.monsterName, "призрачное оружие");
-                            break;
+                    { // "призрачный молот": the spectral adjective with the weapon's noun (its last word)
+                        const char *weaponNoun = strrchr(weaponTable[rogue.weapon->kind].name, ' ');
+                        ruForms spectral;
+                        ruCountForms(1, false, RU_NOM, &spectral);
+                        ruPhrase(newMonst->info.monsterName, "", "призрачный", "",
+                                 weaponNoun ? weaponNoun + 1 : weaponTable[rogue.weapon->kind].name, &spectral);
                     }
                     pmapAt(newMonst->loc)->flags |= HAS_MONSTER;
                     fadeInMonster(newMonst);
@@ -805,7 +794,7 @@ static void attackVerb(char returnString[DCOLS], const creature *attacker, short
 }
 
 void applyArmorRunicEffect(char returnString[DCOLS], creature *attacker, short *damage, boolean melee) {
-    char armorName[DCOLS], attackerName[DCOLS], monstName[DCOLS], buf[DCOLS * 3];
+    char armorName[DCOLS], attackerName[DCOLS], monstName[DCOLS], monstIns[DCOLS], buf[DCOLS * 3];
     boolean runicKnown;
     boolean runicDiscovered;
     short newDamage, dir, newX, newY, count, i;
@@ -864,7 +853,9 @@ void applyArmorRunicEffect(char returnString[DCOLS], creature *attacker, short *
                 updateVision(true);
 
                 runicDiscovered = true;
-                sprintf(returnString, "Your %s flashes, and spectral images of %s appear!", armorName, attackerName);
+                monsterName(buf, attacker, true, RU_GEN);
+                snprintf(returnString, DCOLS, "%s %s вспыхивает, и появляются призрачные двойники %s!",
+                         itemYour(rogue.armor, RU_NOM), armorName, buf);
             }
             break;
         case A_MUTUALITY:
@@ -892,6 +883,7 @@ void applyArmorRunicEffect(char returnString[DCOLS], creature *attacker, short *
                     for (i=0; i<8; i++) {
                         if (hitList[i] && !(hitList[i]->bookkeepingFlags & MB_IS_DYING)) {
                             monsterName(monstName, hitList[i], true, RU_NOM);
+                            monsterName(monstIns, hitList[i], true, RU_INS);
                             if (inflictDamage(&player, hitList[i], (*damage + count) / (count + 1), &blue, true)) {
                                 if (canSeeMonster(hitList[i])) {
                                     sprintf(buf, "%s %s", monstName, ((hitList[i]->info.flags & MONST_INANIMATE) ? "разрушается" : "погибает"));
@@ -903,9 +895,10 @@ void applyArmorRunicEffect(char returnString[DCOLS], creature *attacker, short *
                     }
                     runicDiscovered = true;
                     if (!runicKnown) {
-                        sprintf(returnString, "Your %s pulses, and the damage is shared with %s!",
-                                armorName,
-                                (count == 1 ? monstName : "the other adjacent enemies"));
+                        snprintf(returnString, DCOLS, "%s %s пульсирует, и урон делится с %s!",
+                                 itemYour(rogue.armor, RU_NOM),
+                                 armorName,
+                                 (count == 1 ? monstIns : "соседними врагами"));
                     }
                     *damage = (*damage + count) / (count + 1);
                 }
@@ -920,7 +913,7 @@ void applyArmorRunicEffect(char returnString[DCOLS], creature *attacker, short *
                 *damage = 0;
                 runicDiscovered = true;
                 if (!runicKnown) {
-                    sprintf(returnString, "your %s pulses and absorbs the blow!", armorName);
+                    snprintf(returnString, DCOLS, "%s %s пульсирует и поглощает удар!", itemYour(rogue.armor, RU_NOM), armorName);
                 }
             }
             break;
@@ -929,13 +922,13 @@ void applyArmorRunicEffect(char returnString[DCOLS], creature *attacker, short *
                 newDamage = max(1, armorReprisalPercent(enchant) * (*damage) / 100); // 5% reprisal per armor level
                 if (inflictDamage(&player, attacker, newDamage, &blue, true)) {
                     if (canSeeMonster(attacker)) {
-                        sprintf(returnString, "your %s pulses and %s drops dead!", armorName, attackerName);
+                        snprintf(returnString, DCOLS, "%s %s пульсирует, и %s падает замертво!", itemYour(rogue.armor, RU_NOM), armorName, attackerName);
                         runicDiscovered = true;
                     }
                     killCreature(attacker, false);
                 } else if (!runicKnown) {
                     if (canSeeMonster(attacker)) {
-                        sprintf(returnString, "your %s pulses and %s shudders in pain!", armorName, attackerName);
+                        snprintf(returnString, DCOLS, "%s %s пульсирует, и %s корчится от боли!", itemYour(rogue.armor, RU_NOM), armorName, attackerName);
                         runicDiscovered = true;
                     }
                 }
@@ -950,7 +943,7 @@ void applyArmorRunicEffect(char returnString[DCOLS], creature *attacker, short *
         case A_BURDEN:
             if (rand_percent(10)) {
                 rogue.armor->strengthRequired++;
-                sprintf(returnString, "your %s suddenly feels heavier!", armorName);
+                snprintf(returnString, DCOLS, "%s %s вдруг становится тяжелее!", itemYour(rogue.armor, RU_NOM), armorName);
                 equipItem(rogue.armor, true, NULL);
                 runicDiscovered = true;
             }
@@ -958,13 +951,14 @@ void applyArmorRunicEffect(char returnString[DCOLS], creature *attacker, short *
         case A_VULNERABILITY:
             *damage *= 2;
             if (!runicKnown) {
-                sprintf(returnString, "your %s pulses and you are wracked with pain!", armorName);
+                snprintf(returnString, DCOLS, "%s %s пульсирует, и тебя пронзает боль!", itemYour(rogue.armor, RU_NOM), armorName);
                 runicDiscovered = true;
             }
             break;
         case A_IMMOLATION:
             if (rand_percent(10)) {
-                sprintf(returnString, "flames suddenly explode out of your %s!", armorName);
+                itemNameCase(rogue.armor, buf, false, false, NULL, RU_GEN);
+                snprintf(returnString, DCOLS, "из %s %s внезапно вырывается пламя!", itemYour(rogue.armor, RU_GEN), buf);
                 message(returnString, runicKnown ? 0 : REQUIRE_ACKNOWLEDGMENT);
                 returnString[0] = '\0';
                 spawnDungeonFeature(player.loc.x, player.loc.y, &(dungeonFeatureCatalog[DF_ARMOR_IMMOLATION]), true, false);
@@ -988,9 +982,9 @@ static void decrementWeaponAutoIDTimer(void) {
 
         rogue.weapon->flags |= ITEM_IDENTIFIED;
         updateIdentifiableItems();
-        messageWithColor("you are now familiar enough with your weapon to identify it.", &itemMessageColor, 0);
+        messageWithColor("ты достаточно освоил своё оружие, чтобы опознать его.", &itemMessageColor, 0);
         itemName(rogue.weapon, buf2, true, true, NULL);
-        sprintf(buf, "%s %s.", (rogue.weapon->quantity > 1 ? "they are" : "it is"), buf2);
+        sprintf(buf, "это %s.", buf2);
         messageWithColor(buf, &itemMessageColor, 0);
     }
 }
@@ -1247,7 +1241,7 @@ boolean attack(creature *attacker, creature *defender, boolean lungeAttack) {
             }
             equipItem(rogue.weapon, true, NULL);
             itemName(rogue.weapon, buf2, false, false, NULL);
-            sprintf(buf, "your %s weakens!", buf2);
+            sprintf(buf, "%s %s слабеет!", itemYour(rogue.weapon, RU_NOM), buf2);
             messageWithColor(buf, &itemMessageColor, 0);
             checkForDisenchantment(rogue.weapon);
         }
