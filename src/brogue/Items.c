@@ -1839,24 +1839,52 @@ static boolean monsterClassHasAcidicMonster(const short classID) {
     return false;
 }
 
+// "ход/хода/ходов" after a number in the accusative: "на 5 ходов", "за 2 хода".
+static const char *turnsWord(long long n) {
+    return ruPluralWord((int) (n % 1000), "ход", "хода", "ходов");
+}
+
+// After "до", "в течение", "не больше": "до 1 хода", "до 5 ходов".
+static const char *turnsGenWord(long long n) {
+    return ruPluralWord((int) (n % 1000), "хода", "ходов", "ходов");
+}
+
+static const char *spacesGenWord(long long n) {
+    return ruPluralWord((int) (n % 1000), "клетки", "клеток", "клеток");
+}
+
+static const char *chargesWord(long long n) {
+    return ruPluralWord((int) (n % 1000), "заряд", "заряда", "зарядов");
+}
+
+// "3 призрачных кинжала": the spectral copies a weapon of multiplicity summons.
+static void spectralImages(char *out, const item *theItem, int count) {
+    char phrase[COLS * 2];
+    ruForms forms;
+    ruCountForms(count, true, RU_NOM, &forms);
+    ruPhrase(phrase, "", "призрачный", "", tableForItemCategory(theItem->category)[theItem->kind].name, &forms);
+    sprintf(out, "%i %s", count, phrase);
+}
+
 void itemDetails(char *buf, const item *theItem) {
-    char buf2[1000], buf3[1000], theName[500], goodColorEscape[20], badColorEscape[20], whiteColorEscape[20];
+    char buf2[1000], buf3[1000], theName[500], theNameAcc[500], theNameGen[500], theNamePre[500], capName[500],
+        goodColorEscape[20], badColorEscape[20], whiteColorEscape[20];
     boolean singular, carried;
     fixpt enchant;
     fixpt currentDamage, newDamage;
     short nextLevelState = 0, new, current, accuracyChange, damageChange;
     unsigned long turnsSinceLatestUse;
     const char weaponRunicEffectDescriptions[NUMBER_WEAPON_RUNIC_KINDS][DCOLS] = {
-        "time will stop while you take an extra turn",
-        "the enemy will die instantly",
-        "the enemy will be paralyzed",
+        "время остановится, и ты сделаешь лишний ход",
+        "враг мгновенно погибнет",
+        "враг будет парализован",
         "[multiplicity]", // never used
-        "the enemy will be slowed",
-        "the enemy will be confused",
-        "the enemy will be flung",
+        "враг будет замедлен",
+        "враг впадёт в помрачение",
+        "врага отбросит",
         "[slaying]", // never used
-        "the enemy will be healed",
-        "the enemy will be cloned"
+        "враг исцелится",
+        "у врага появится двойник"
     };
 
     goodColorEscape[0] = badColorEscape[0] = whiteColorEscape[0] = '\0';
@@ -1883,6 +1911,12 @@ void itemDetails(char *buf, const item *theItem) {
     enchant = netEnchant(theItem);
 
     itemName(theItem, theName, false, false, NULL);
+    itemNameCase(theItem, theNameAcc, false, false, NULL, RU_ACC);
+    itemNameCase(theItem, theNameGen, false, false, NULL, RU_GEN);
+    itemNameCase(theItem, theNamePre, false, false, NULL, RU_PRE);
+    strcpy(capName, theName);
+    upperCase(capName);
+    const char *pronounAcc = itemEnding(theItem, "его", "её", "его", "их");
 
     // introductory text
     if (tableForItemCategory(theItem->category)
@@ -1891,59 +1925,59 @@ void itemDetails(char *buf, const item *theItem) {
         strcat(buf, tableForItemCategory(theItem->category)[theItem->kind].description);
 
         if (theItem->category == POTION && theItem->kind == POTION_LIFE) {
-            sprintf(buf2, "\n\nIt will increase your maximum health by %s%i%%%s.",
+            sprintf(buf2, "\n\nОно увеличит твоё максимальное здоровье на %s%i%%%s.",
                     goodColorEscape,
                     (player.info.maxHP + 10) * 100 / player.info.maxHP - 100,
                     whiteColorEscape);
             strcat(buf, buf2);
         }
     } else {
+        const char *flavor = tableForItemCategory(theItem->category) ? tableForItemCategory(theItem->category)[theItem->kind].flavor : "";
+        ruForms forms;
         switch (theItem->category) {
             case POTION:
-                sprintf(buf2, "%s flask%s contain%s a swirling %s liquid. Who knows what %s will do when drunk or thrown?",
-                        (singular ? "This" : "These"),
-                        (singular ? "" : "s"),
-                        (singular ? "s" : ""),
-                        tableForItemCategory(theItem->category)[theItem->kind].flavor,
-                        (singular ? "it" : "they"));
+                ruCountForms(1, false, RU_NOM, &forms);
+                ruPhrase(buf3, "", flavor, "", "жидкость", &forms);
+                sprintf(buf2, "В %s переливается %s. Кто знает, что будет, если %s выпить или бросить?",
+                        (singular ? "этой колбе" : "этих колбах"),
+                        buf3,
+                        (singular ? "её" : "их"));
                 break;
             case SCROLL:
-                sprintf(buf2, "%s parchment%s %s covered with indecipherable writing, and bear%s a title of \"%s.\" Who knows what %s will do when read aloud?",
-                        (singular ? "This" : "These"),
-                        (singular ? "" : "s"),
-                        (singular ? "is" : "are"),
-                        (singular ? "s" : ""),
-                        tableForItemCategory(theItem->category)[theItem->kind].flavor,
-                        (singular ? "it" : "they"));
+                sprintf(buf2, "%s покрыт%s неразборчивыми письменами и озаглавлен%s «%s». Кто знает, что будет, если прочесть %s вслух?",
+                        (singular ? "Этот пергамент" : "Эти пергаменты"),
+                        (singular ? "" : "ы"),
+                        (singular ? "" : "ы"),
+                        flavor,
+                        (singular ? "его" : "их"));
                 break;
             case STAFF:
-                sprintf(buf2, "This gnarled %s staff is warm to the touch. Who knows what it will do when used?",
-                        tableForItemCategory(theItem->category)[theItem->kind].flavor);
+                sprintf(buf2, "Этот узловатый %s посох тёплый на ощупь. Кто знает, что будет, если им воспользоваться?", flavor);
                 break;
             case WAND:
-                sprintf(buf2, "This thin %s wand is warm to the touch. Who knows what it will do when used?",
-                        tableForItemCategory(theItem->category)[theItem->kind].flavor);
+                sprintf(buf2, "Этот тонкий %s жезл тёплый на ощупь. Кто знает, что будет, если им воспользоваться?", flavor);
                 break;
             case RING:
-                sprintf(buf2, "This metal band is adorned with a%s %s gem that glitters in the darkness. Who knows what effect it has when worn? ",
-                        isVowelish(tableForItemCategory(theItem->category)[theItem->kind].flavor) ? "n" : "",
-                        tableForItemCategory(theItem->category)[theItem->kind].flavor);
+                ruCountForms(1, false, RU_INS, &forms);
+                ruPhrase(buf3, "", flavor, "", "камень", &forms);
+                sprintf(buf2, "Это металлическое кольцо украшено %s, мерцающим во тьме. Кто знает, что будет, если его надеть? ", buf3);
                 break;
             case CHARM: // Should never be displayed.
-                strcat(buf2, "What a perplexing charm!");
+                strcpy(buf2, "Какой загадочный оберег!");
                 break;
             case AMULET:
-                strcpy(buf2, "Legends are told about this mysterious golden amulet, and legions of adventurers have perished in its pursuit. Unfathomable riches await anyone with the skill and ambition to carry it into the light of day.");
+                strcpy(buf2, "Об этом загадочном золотом амулете слагают легенды, и легионы искателей приключений сгинули в погоне за ним. Несметные богатства ждут того, кому хватит умения и честолюбия вынести его на белый свет.");
                 break;
             case GEM:
-                sprintf(buf2, "Faint golden lights swirl and fluoresce beneath the stone%s surface. Lumenstones are said to contain mysterious properties of untold power, but for you, they mean one thing: riches.",
-                        (singular ? "'s" : "s'"));
+                sprintf(buf2, "Под поверхностью %s кружатся и мерцают слабые золотые огоньки. Говорят, светокамни таят загадочные свойства невиданной силы, но для тебя они значат одно: богатство.",
+                        (singular ? "камня" : "камней"));
                 break;
             case KEY:
                 strcpy(buf2, keyTable[theItem->kind].description);
                 break;
             case GOLD:
-                sprintf(buf2, "A pile of %i shining gold coins.", theItem->quantity);
+                sprintf(buf2, "Горка из %i %s.", theItem->quantity,
+                        ruPluralWord(theItem->quantity, "блестящей золотой монеты", "блестящих золотых монет", "блестящих золотых монет"));
                 break;
             default:
                 break;
@@ -1952,12 +1986,12 @@ void itemDetails(char *buf, const item *theItem) {
     }
 
     if (carried && theItem->originDepth > 0) {
-        sprintf(buf2, " (You found %s%s on depth %i.) ",
-            singular ? "it" : "them",
+        sprintf(buf2, " (Ты нашёл %s%s на глубине %i.) ",
+            pronounAcc,
             // items in an item-choice vault are "keys", but are not a KEY
             // we ignore any actual KEY, as those might not be on an altar
             theItem->flags & ITEM_IS_KEY && !(theItem->category & KEY)
-                ? " in a vault" : "",
+                ? " в хранилище" : "",
             theItem->originDepth
         );
         strcat(buf, buf2);
@@ -1967,9 +2001,10 @@ void itemDetails(char *buf, const item *theItem) {
     switch (theItem->category) {
 
         case FOOD:
-            sprintf(buf2, "\n\nYou are %shungry enough to fully enjoy a %s.",
-                    ((STOMACH_SIZE - player.status[STATUS_NUTRITION]) >= foodTable[theItem->kind].power ? "" : "not yet "),
-                    foodTable[theItem->kind].name);
+            ruPhraseCase(buf3, foodTable[theItem->kind].name, RU_ACC);
+            sprintf(buf2, "\n\nТы %sдостаточно голоден, чтобы съесть %s с полным удовольствием.",
+                    ((STOMACH_SIZE - player.status[STATUS_NUTRITION]) >= foodTable[theItem->kind].power ? "" : "ещё не"),
+                    buf3);
             strcat(buf, buf2);
             break;
 
@@ -1979,58 +2014,58 @@ void itemDetails(char *buf, const item *theItem) {
             if ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) {
                 if (theItem->enchant1) {
                     if (theItem->enchant1 > 0) {
-                        sprintf(buf2, "\n\nThe %s bear%s an intrinsic enchantment of %s+%i%s",
-                                theName,
-                                (singular ? "s" : ""),
+                        sprintf(buf2, "\n\n%s облада%s врождённым зачарованием %s+%i%s",
+                                capName,
+                                itemEnding(theItem, "ет", "ет", "ет", "ют"),
                                 goodColorEscape,
                                 theItem->enchant1,
                                 whiteColorEscape);
                     } else {
-                        sprintf(buf2, "\n\nThe %s bear%s an intrinsic penalty of %s%i%s",
-                                theName,
-                                (singular ? "s" : ""),
+                        sprintf(buf2, "\n\n%s облада%s врождённым изъяном %s%i%s",
+                                capName,
+                                itemEnding(theItem, "ет", "ет", "ет", "ют"),
                                 badColorEscape,
                                 theItem->enchant1,
                                 whiteColorEscape);
                     }
                 } else {
-                    sprintf(buf2, "\n\nThe %s bear%s no intrinsic enchantment",
-                            theName,
-                            (singular ? "s" : ""));
+                    sprintf(buf2, "\n\n%s не облада%s врождённым зачарованием",
+                            capName,
+                            itemEnding(theItem, "ет", "ет", "ет", "ют"));
                 }
                 strcat(buf, buf2);
                 if (strengthModifier(theItem)) {
-                    sprintf(buf2, ", %s %s %s %s%s%+.2f%s because of your %s strength. ",
-                            (theItem->enchant1 ? "and" : "but"),
-                            (singular ? "carries" : "carry"),
-                            (theItem->enchant1 && (theItem->enchant1 > 0) == (strengthModifier(theItem) > 0) ? "an additional" : "a"),
-                            (strengthModifier(theItem) > 0 ? "bonus of " : "penalty of "),
+                    sprintf(buf2, ", %s получа%s %s%s %s%+.2f%s за %s силы. ",
+                            (theItem->enchant1 ? "и" : "но"),
+                            itemEnding(theItem, "ет", "ет", "ет", "ют"),
+                            (theItem->enchant1 && (theItem->enchant1 > 0) == (strengthModifier(theItem) > 0) ? "дополнительный " : ""),
+                            (strengthModifier(theItem) > 0 ? "бонус" : "штраф"),
                             (strengthModifier(theItem) > 0 ? goodColorEscape : badColorEscape),
                             strengthModifier(theItem) / (double) FP_FACTOR,
                             whiteColorEscape,
-                            (strengthModifier(theItem) > 0 ? "excess" : "inadequate"));
+                            (strengthModifier(theItem) > 0 ? "избыток" : "недостаток"));
                     strcat(buf, buf2);
                 } else {
                     strcat(buf, ". ");
                 }
             } else {
                 if ((theItem->enchant1 > 0) && (theItem->flags & ITEM_MAGIC_DETECTED)) {
-                    sprintf(buf2, "\n\nYou can feel an %saura of benevolent magic%s radiating from the %s. ",
+                    sprintf(buf2, "\n\nТы чувствуешь, как от %s исходит %sаура доброй магии%s. ",
+                            theNameGen,
                             goodColorEscape,
-                            whiteColorEscape,
-                            theName);
+                            whiteColorEscape);
                     strcat(buf, buf2);
                 }
                 if (strengthModifier(theItem)) {
-                    sprintf(buf2, "\n\nThe %s %s%s a %s%s%+.2f%s because of your %s strength. ",
-                            theName,
-                            ((theItem->enchant1 > 0) && (theItem->flags & ITEM_MAGIC_DETECTED) ? "also " : ""),
-                            (singular ? "carries" : "carry"),
-                            (strengthModifier(theItem) > 0 ? "bonus of " : "penalty of "),
+                    sprintf(buf2, "\n\n%s %sполуча%s %s %s%+.2f%s за %s силы. ",
+                            capName,
+                            ((theItem->enchant1 > 0) && (theItem->flags & ITEM_MAGIC_DETECTED) ? "также " : ""),
+                            itemEnding(theItem, "ет", "ет", "ет", "ют"),
+                            (strengthModifier(theItem) > 0 ? "бонус" : "штраф"),
                             (strengthModifier(theItem) > 0 ? goodColorEscape : badColorEscape),
                             strengthModifier(theItem) / (double) FP_FACTOR,
                             whiteColorEscape,
-                            (strengthModifier(theItem) > 0 ? "excess" : "inadequate"));
+                            (strengthModifier(theItem) > 0 ? "избыток" : "недостаток"));
                     strcat(buf, buf2);
                 }
                 // Is neither of the above two conditionals true? Add a space to compensate for the lack of a trailing space
@@ -2040,15 +2075,15 @@ void itemDetails(char *buf, const item *theItem) {
                 }
 
                 if (theItem->category & WEAPON) {
-                    sprintf(buf2, "It will reveal its secrets if you defeat %i%s %s with it. ",
+                    sprintf(buf2, "Свойства откроются, когда ты одолеешь этим оружием %s%i %s. ",
+                            (theItem->charges == gameConst->weaponKillsToAutoID ? "" : "ещё "),
                             theItem->charges,
-                            (theItem->charges == gameConst->weaponKillsToAutoID ? "" : " more"),
-                            (theItem->charges == 1 ? "enemy" : "enemies"));
+                            ruPluralWord(theItem->charges, "врага", "врага", "врагов"));
                 } else {
-                    sprintf(buf2, "It will reveal its secrets if worn for %i%s turn%s. ",
+                    sprintf(buf2, "Свойства откроются, если проносить эту броню %s%i %s. ",
+                            (theItem->charges == gameConst->armorDelayToAutoID ? "" : "ещё "),
                             theItem->charges,
-                            (theItem->charges == gameConst->armorDelayToAutoID ? "" : " more"),
-                            (theItem->charges == 1 ? "" : "s"));
+                            turnsWord(theItem->charges));
                 }
                 strcat(buf, buf2);
             }
@@ -2080,14 +2115,14 @@ void itemDetails(char *buf, const item *theItem) {
                 }
                 accuracyChange  = (new * 100 / current) - 100;
                 damageChange    = (newDamage * 100 / currentDamage) - 100;
-                sprintf(buf2, "Wielding the %s%s will %s your current accuracy by %s%i%%%s, and will %s your current damage by %s%i%%%s. ",
-                        theName,
-                        ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) ? "" : ", assuming it has no hidden properties,",
-                        (((short) accuracyChange) < 0) ? "decrease" : "increase",
+                sprintf(buf2, "Если взять в руки %s%s, твоя точность %s на %s%i%%%s, а урон %s на %s%i%%%s. ",
+                        theNameAcc,
+                        ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) ? "" : " (если нет скрытых свойств)",
+                        (((short) accuracyChange) < 0) ? "снизится" : "вырастет",
                         (((short) accuracyChange) < 0) ? badColorEscape : (accuracyChange > 0 ? goodColorEscape : ""),
                         abs((short) accuracyChange),
                         whiteColorEscape,
-                        (((short) damageChange) < 0) ? "decrease" : "increase",
+                        (((short) damageChange) < 0) ? "снизится" : "вырастет",
                         (((short) damageChange) < 0) ? badColorEscape : (damageChange > 0 ? goodColorEscape : ""),
                         abs((short) damageChange),
                         whiteColorEscape);
@@ -2111,15 +2146,15 @@ void itemDetails(char *buf, const item *theItem) {
                 }
 
                 if (theItem->flags & ITEM_EQUIPPED) {
-                    sprintf(buf2, "%s has an armor rating of %s%.2f%s. ",
-                            ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) ? "It" : "If it has no hidden properties, it",
+                    sprintf(buf2, "Класс брони%s: %s%.2f%s. ",
+                            ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) ? "" : " (если нет скрытых свойств)",
                             armorValue > 0 ? goodColorEscape : badColorEscape,
                             armorValue,
                             whiteColorEscape);
                 } else {
-                    sprintf(buf2, "Wearing the %s%s will result in an armor rating of %s%.2f%s. ",
-                            theName,
-                            ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) ? "" : ", assuming it has no hidden properties,",
+                    sprintf(buf2, "Если надеть %s%s, класс брони станет %s%.2f%s. ",
+                            theNameAcc,
+                            ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) ? "" : " (если нет скрытых свойств)",
                             (armorValue > displayedArmorValue() ? goodColorEscape : (armorValue < displayedArmorValue() ? badColorEscape : whiteColorEscape)),
                             armorValue, whiteColorEscape);
                 }
@@ -2128,9 +2163,10 @@ void itemDetails(char *buf, const item *theItem) {
 
             // protected?
             if (theItem->flags & ITEM_PROTECTED) {
-                sprintf(buf2, "%sThe %s cannot be corroded by acid.%s ",
+                sprintf(buf2, "%s%s не подда%s кислоте.%s ",
                         goodColorEscape,
-                        theName,
+                        capName,
+                        itemEnding(theItem, "ётся", "ётся", "ётся", "ются"),
                         whiteColorEscape);
                 strcat(buf, buf2);
             }
@@ -2145,10 +2181,10 @@ void itemDetails(char *buf, const item *theItem) {
                 if (rogue.armor) {
                     new -= armorStealthAdjustment(rogue.armor);
                 }
-                sprintf(buf2, "Equipping the %s will %s%s your stealth range by %i%s. ",
-                        theName,
+                sprintf(buf2, "Если надеть %s, радиус заметности %s%s на %i%s. ",
+                        theNameAcc,
                         new > 0 ? badColorEscape : goodColorEscape,
-                        new > 0 ? "increase" : "decrease",
+                        new > 0 ? "вырастет" : "уменьшится",
                         abs(new),
                         whiteColorEscape);
                 strcat(buf, buf2);
@@ -2159,38 +2195,40 @@ void itemDetails(char *buf, const item *theItem) {
                 // runic?
                 if (theItem->flags & ITEM_RUNIC) {
                     if ((theItem->flags & ITEM_RUNIC_IDENTIFIED) || rogue.playbackOmniscience) {
-                        sprintf(buf2, "\n\nGlowing runes of %s adorn the %s. ",
-                                weaponRunicNames[theItem->enchant2],
-                                theName);
+                        sprintf(buf2, "\n\nНа %s светятся руны %s. ",
+                                theNamePre,
+                                weaponRunicNames[theItem->enchant2]);
                         strcat(buf, buf2);
                         if (theItem->enchant2 == W_SLAYING) {
-                            describeMonsterClass(buf3, theItem->vorpalEnemy, false);
+                            describeMonsterClass(buf3, theItem->vorpalEnemy, false, RU_ACC);
                             if (monsterClassHasAcidicMonster(theItem->vorpalEnemy)) {
-                                sprintf(buf2, "It is impervious to corrosion when attacking a%s %s, and will never fail to slay one in a single stroke. ",
-                                        (isVowelish(buf3) ? "n" : ""),
+                                sprintf(buf2, "Атакуя %s, это оружие не подвергается коррозии и всегда убивает с одного удара. ",
                                         buf3);
                             } else {
-                                sprintf(buf2, "It will never fail to slay a%s %s in a single stroke. ",
-                                        (isVowelish(buf3) ? "n" : ""),
+                                sprintf(buf2, "Это оружие всегда убивает с одного удара %s. ",
                                         buf3);
                             }
                             strcat(buf, buf2);
                         } else if (theItem->enchant2 == W_MULTIPLICITY) {
                             if ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) {
-                                sprintf(buf2, "%i%% of the time that it hits an enemy, %i spectral %s%s will spring into being with accuracy and attack power equal to your own, and will dissipate %i turns later. (If the %s is enchanted, %i image%s will appear %i%% of the time, and will last %i turns.)",
+                                const fixpt nextEnchant = enchant + enchantMagnitude() * enchantIncrement(theItem);
+                                char images[COLS * 2], images2[COLS * 2];
+                                spectralImages(images, theItem, weaponImageCount(enchant));
+                                spectralImages(images2, theItem, weaponImageCount(nextEnchant));
+                                sprintf(buf2, "С вероятностью %i%% при попадании по врагу %s %s с твоими точностью и силой атаки и через %i %s %s. (Если зачаровать %s, с вероятностью %i%% будут появляться %s на %i %s.)",
                                         runicWeaponChance(theItem, false, 0),
-                                        weaponImageCount(enchant),
-                                        theName,
-                                        (weaponImageCount(enchant) > 1 ? "s" : ""),
+                                        ruPluralWord(weaponImageCount(enchant), "появится", "появятся", "появятся"),
+                                        images,
                                         weaponImageDuration(enchant),
-                                        theName,
-                                        weaponImageCount(enchant + enchantMagnitude() * enchantIncrement(theItem)),
-                                        (weaponImageCount(enchant + enchantMagnitude() * enchantIncrement(theItem)) > 1 ? "s" : ""),
-                                        runicWeaponChance(theItem, true, enchant + enchantMagnitude() * enchantIncrement(theItem)),
-                                        weaponImageDuration(enchant + enchantMagnitude() * enchantIncrement(theItem)));
+                                        turnsWord(weaponImageDuration(enchant)),
+                                        ruPluralWord(weaponImageCount(enchant), "исчезнет", "исчезнут", "исчезнут"),
+                                        theNameAcc,
+                                        runicWeaponChance(theItem, true, nextEnchant),
+                                        images2,
+                                        weaponImageDuration(nextEnchant),
+                                        turnsWord(weaponImageDuration(nextEnchant)));
                             } else {
-                                sprintf(buf2, "Sometimes, when it hits an enemy, spectral %ss will spring into being with accuracy and attack power equal to your own, and will dissipate shortly thereafter.",
-                                        theName);
+                                strcpy(buf2, "Иногда при попадании по врагу появляются призрачные копии этого оружия с твоими точностью и силой атаки и вскоре исчезают.");
                             }
                             strcat(buf, buf2);
                         } else {
@@ -2198,16 +2236,16 @@ void itemDetails(char *buf, const item *theItem) {
                                 if (runicWeaponChance(theItem, false, 0) < 2
                                     && rogue.strength - player.weaknessAmount < theItem->strengthRequired) {
 
-                                    strcpy(buf2, "Its runic effect will almost never activate because of your inadequate strength, but sometimes, when");
+                                    strcpy(buf2, "Из-за недостатка силы руны почти никогда не срабатывают, но иногда при");
                                 } else {
-                                    sprintf(buf2, "%i%% of the time that",
+                                    sprintf(buf2, "С вероятностью %i%% при",
                                             runicWeaponChance(theItem, false, 0));
                                 }
                                 strcat(buf, buf2);
                             } else {
-                                strcat(buf, "Sometimes, when");
+                                strcat(buf, "Иногда при");
                             }
-                            sprintf(buf2, " it hits an enemy, %s",
+                            sprintf(buf2, " попадании по врагу %s",
                                     weaponRunicEffectDescriptions[theItem->enchant2]);
                             strcat(buf, buf2);
 
@@ -2217,31 +2255,35 @@ void itemDetails(char *buf, const item *theItem) {
                                         strcat(buf, ". ");
                                         break;
                                     case W_PARALYSIS:
-                                        sprintf(buf2, " for %i turns. ",
-                                                (int) (weaponParalysisDuration(enchant)));
+                                        sprintf(buf2, " на %i %s. ",
+                                                (int) (weaponParalysisDuration(enchant)),
+                                                turnsWord(weaponParalysisDuration(enchant)));
                                         strcat(buf, buf2);
                                         nextLevelState = (int) (weaponParalysisDuration(enchant + enchantMagnitude() * enchantIncrement(theItem)));
                                         break;
                                     case W_SLOWING:
-                                        sprintf(buf2, " for %i turns. ",
-                                                weaponSlowDuration(enchant));
+                                        sprintf(buf2, " на %i %s. ",
+                                                weaponSlowDuration(enchant),
+                                                turnsWord(weaponSlowDuration(enchant)));
                                         strcat(buf, buf2);
                                         nextLevelState = weaponSlowDuration(enchant + enchantMagnitude() * enchantIncrement(theItem));
                                         break;
                                     case W_CONFUSION:
-                                        sprintf(buf2, " for %i turns. ",
-                                                weaponConfusionDuration(enchant));
+                                        sprintf(buf2, " на %i %s. ",
+                                                weaponConfusionDuration(enchant),
+                                                turnsWord(weaponConfusionDuration(enchant)));
                                         strcat(buf, buf2);
                                         nextLevelState = weaponConfusionDuration(enchant + enchantMagnitude() * enchantIncrement(theItem));
                                         break;
                                     case W_FORCE:
-                                        sprintf(buf2, " up to %i spaces backward. If the enemy hits an obstruction, it (and any monster it hits) will take damage in proportion to the distance it flew. ",
-                                                weaponForceDistance(enchant));
+                                        sprintf(buf2, " назад на расстояние до %i %s. Если враг врежется в препятствие, он (и любой, в кого он врежется) получит урон, зависящий от пролетевшего расстояния. ",
+                                                weaponForceDistance(enchant),
+                                                spacesGenWord(weaponForceDistance(enchant)));
                                         strcat(buf, buf2);
                                         nextLevelState = weaponForceDistance(enchant + enchantMagnitude() * enchantIncrement(theItem));
                                         break;
                                     case W_MERCY:
-                                        strcpy(buf2, " by 50% of its maximum health. ");
+                                        strcpy(buf2, " на 50% своего максимального здоровья. ");
                                         strcat(buf, buf2);
                                         break;
                                     default:
@@ -2252,17 +2294,18 @@ void itemDetails(char *buf, const item *theItem) {
 
                                 if (((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience)
                                     && runicWeaponChance(theItem, false, 0) < runicWeaponChance(theItem, true, enchant + enchantMagnitude() * enchantIncrement(theItem))){
-                                    sprintf(buf2, "(If the %s is enchanted, the chance will increase to %i%%",
-                                            theName,
+                                    sprintf(buf2, "(Если зачаровать %s, вероятность вырастет до %i%%",
+                                            theNameAcc,
                                             runicWeaponChance(theItem, true, enchant + enchantMagnitude() * enchantIncrement(theItem)));
                                     strcat(buf, buf2);
                                     if (nextLevelState) {
                                         if (theItem->enchant2 == W_FORCE) {
-                                            sprintf(buf2, " and the distance will increase to %i.)",
+                                            sprintf(buf2, ", а расстояние - до %i.)",
                                                     nextLevelState);
                                         } else {
-                                            sprintf(buf2, " and the duration will increase to %i turns.)",
-                                                    nextLevelState);
+                                            sprintf(buf2, ", а длительность - до %i %s.)",
+                                                    nextLevelState,
+                                                    turnsGenWord(nextLevelState));
                                         }
                                     } else {
                                         strcpy(buf2, ".)");
@@ -2275,23 +2318,24 @@ void itemDetails(char *buf, const item *theItem) {
                         }
 
                     } else if (theItem->flags & ITEM_IDENTIFIED) {
-                        sprintf(buf2, "\n\nGlowing runes of an indecipherable language run down the length of the %s. ",
-                                theName);
+                        sprintf(buf2, "\n\nПо всей длине %s бегут светящиеся руны на неведомом языке. ",
+                                theNameGen);
                         strcat(buf, buf2);
                     }
                 }
 
                 // equipped? cursed?
                 if (theItem->flags & ITEM_EQUIPPED) {
-                    sprintf(buf2, "\n\nYou hold the %s at the ready%s. ",
-                            theName,
-                            ((theItem->flags & ITEM_CURSED) ? ", and because it is cursed, you are powerless to let go" : ""));
+                    sprintf(buf3, ", и из-за проклятия не можешь выпустить %s из рук", pronounAcc);
+                    sprintf(buf2, "\n\nТы держишь %s наготове%s. ",
+                            theNameAcc,
+                            ((theItem->flags & ITEM_CURSED) ? buf3 : ""));
                     strcat(buf, buf2);
                 } else if (((theItem->flags & (ITEM_IDENTIFIED | ITEM_MAGIC_DETECTED)) || rogue.playbackOmniscience)
                            && (theItem->flags & ITEM_CURSED)) {
-                    sprintf(buf2, "\n\n%sYou can feel a malevolent magic lurking within the %s.%s ",
+                    sprintf(buf2, "\n\n%sТы чувствуешь, что в %s таится злая магия.%s ",
                             badColorEscape,
-                            theName,
+                            theNamePre,
                             whiteColorEscape);
                     strcat(buf, buf2);
                 }
@@ -2301,52 +2345,53 @@ void itemDetails(char *buf, const item *theItem) {
                 // runic?
                 if (theItem->flags & ITEM_RUNIC) {
                     if ((theItem->flags & ITEM_RUNIC_IDENTIFIED) || rogue.playbackOmniscience) {
-                        sprintf(buf2, "\n\nGlowing runes of %s adorn the %s. ",
-                                armorRunicNames[theItem->enchant2],
-                                theName);
+                        sprintf(buf2, "\n\nНа %s светятся руны %s. ",
+                                theNamePre,
+                                armorRunicNames[theItem->enchant2]);
                         strcat(buf, buf2);
 
                         // A_MULTIPLICITY, A_MUTUALITY, A_ABSORPTION, A_REPRISAL, A_IMMUNITY, A_REFLECTION, A_BURDEN, A_VULNERABILITY, A_IMMOLATION
                         switch (theItem->enchant2) {
                             case A_MULTIPLICITY:
-                                sprintf(buf2, "When worn, 33%% of the time that an enemy's attack connects, %i allied spectral duplicate%s of your attacker will appear for 3 turns. ",
+                                sprintf(buf2, "Пока ты носишь эту броню, с вероятностью 33%% при попадании вражеской атаки %s %i %s нападающего на 3 хода. ",
+                                        ruPluralWord(armorImageCount(enchant), "появится", "появятся", "появятся"),
                                         armorImageCount(enchant),
-                                        (armorImageCount(enchant) == 1 ? "" : "s"));
+                                        ruPluralWord(armorImageCount(enchant), "союзный призрачный двойник", "союзных призрачных двойника", "союзных призрачных двойников"));
                                 if (armorImageCount(enchant + enchantMagnitude() * enchantIncrement(theItem)) > armorImageCount(enchant)) {
-                                    sprintf(buf3, "(If the %s is enchanted, the number of duplicates will increase to %i.) ",
-                                            theName,
+                                    sprintf(buf3, "(Если зачаровать %s, число двойников вырастет до %i.) ",
+                                            theNameAcc,
                                             (armorImageCount(enchant + enchantMagnitude() * enchantIncrement(theItem))));
                                     strcat(buf2, buf3);
                                 }
                                 break;
                             case A_MUTUALITY:
-                                strcpy(buf2, "When worn, the damage that you incur from physical attacks will be split evenly among yourself and all other adjacent enemies. ");
+                                strcpy(buf2, "Пока ты носишь эту броню, урон от физических атак будет поровну делиться между тобой и всеми соседними врагами. ");
                                 break;
                             case A_ABSORPTION:
                                 if (theItem->flags & ITEM_IDENTIFIED) {
-                                    sprintf(buf2, "It will reduce the damage of inbound attacks by a random amount between 1 and %i, which is %i%% of your current maximum health. (If the %s is enchanted, this maximum amount will %s %i.) ",
+                                    sprintf(buf2, "Броня будет снижать урон входящих атак на случайную величину от 1 до %i, то есть до %i%% твоего нынешнего максимума здоровья. (Если зачаровать %s, этот предел %s %i.) ",
                                             (int) armorAbsorptionMax(enchant),
                                             (int) (100 * armorAbsorptionMax(enchant) / player.info.maxHP),
-                                            theName,
-                                            (armorAbsorptionMax(enchant) == armorAbsorptionMax(enchant + enchantIncrement(theItem)) ? "remain at" : "increase to"),
+                                            theNameAcc,
+                                            (armorAbsorptionMax(enchant) == armorAbsorptionMax(enchant + enchantIncrement(theItem)) ? "останется равен" : "вырастет до"),
                                             (int) armorAbsorptionMax(enchant + enchantMagnitude() * enchantIncrement(theItem)));
                                 } else {
-                                    strcpy(buf2, "It will reduce the damage of inbound attacks by a random amount determined by its enchantment level. ");
+                                    strcpy(buf2, "Броня снижает урон входящих атак на случайную величину, которая зависит от уровня зачарования. ");
                                 }
                                 break;
                             case A_REPRISAL:
                                 if (theItem->flags & ITEM_IDENTIFIED) {
-                                    sprintf(buf2, "Any enemy that attacks you will itself be wounded by %i%% of the damage that it inflicts. (If the %s is enchanted, this percentage will increase to %i%%.) ",
+                                    sprintf(buf2, "Любой враг, атакующий тебя, сам получит %i%% нанесённого им урона. (Если зачаровать %s, доля вырастет до %i%%.) ",
                                             armorReprisalPercent(enchant),
-                                            theName,
+                                            theNameAcc,
                                             armorReprisalPercent(enchant + enchantMagnitude() * enchantIncrement(theItem)));
                                 } else {
-                                    strcpy(buf2, "Any enemy that attacks you will itself be wounded by a percentage (determined by enchantment level) of the damage that it inflicts. ");
+                                    strcpy(buf2, "Любой враг, атакующий тебя, сам получит часть нанесённого им урона (она зависит от уровня зачарования). ");
                                 }
                                 break;
                             case A_IMMUNITY:
-                                describeMonsterClass(buf3, theItem->vorpalEnemy, false);
-                                sprintf(buf2, "It offers complete protection from any attacking %s. ",
+                                describeMonsterClass(buf3, theItem->vorpalEnemy, false, RU_GEN);
+                                sprintf(buf2, "Броня полностью защищает от атак %s. ",
                                         buf3);
                                 break;
                             case A_REFLECTION:
@@ -2354,7 +2399,7 @@ void itemDetails(char *buf, const item *theItem) {
                                     if (theItem->enchant1 > 0) {
                                         short reflectChance = reflectionChance(enchant);
                                         short reflectChance2 = reflectionChance(enchant + enchantMagnitude() * enchantIncrement(theItem));
-                                        sprintf(buf2, "When worn, you will deflect %i%% of incoming spells -- including directly back at their source %i%% of the time. (If the armor is enchanted, these will increase to %i%% and %i%%.) ",
+                                        sprintf(buf2, "Пока ты носишь эту броню, ты будешь отклонять %i%% вражеских заклинаний, причём в %i%% случаев - прямо обратно в заклинателя. (Если зачаровать броню, эти числа вырастут до %i%% и %i%%.) ",
                                                 reflectChance,
                                                 reflectChance * reflectChance / 100,
                                                 reflectChance2,
@@ -2362,53 +2407,54 @@ void itemDetails(char *buf, const item *theItem) {
                                     } else if (theItem->enchant1 < 0) {
                                         short reflectChance = reflectionChance(enchant);
                                         short reflectChance2 = reflectionChance(enchant + enchantMagnitude() * enchantIncrement(theItem));
-                                        sprintf(buf2, "When worn, %i%% of your own spells will deflect from their target -- including directly back at you %i%% of the time. (If the armor is enchanted, these will decrease to %i%% and %i%%.) ",
+                                        sprintf(buf2, "Пока ты носишь эту броню, %i%% твоих собственных заклинаний будут отклоняться от цели, причём в %i%% случаев - прямо в тебя. (Если зачаровать броню, эти числа снизятся до %i%% и %i%%.) ",
                                                 reflectChance,
                                                 reflectChance * reflectChance / 100,
                                                 reflectChance2,
                                                 reflectChance2 * reflectChance2 / 100);
                                     }
                                 } else {
-                                    strcpy(buf2, "When worn, you will deflect some percentage of incoming spells, determined by enchantment level. ");
+                                    strcpy(buf2, "Пока ты носишь эту броню, ты будешь отклонять часть вражеских заклинаний; она зависит от уровня зачарования. ");
                                 }
                                 break;
                             case A_RESPIRATION:
-                                strcpy(buf2, "When worn, it will maintain a pocket of fresh air around you, rendering you immune to the effects of steam and all toxic gases. ");
+                                strcpy(buf2, "Пока ты носишь эту броню, вокруг тебя держится облачко свежего воздуха: пар и ядовитые газы тебе не страшны. ");
                                 break;
                             case A_DAMPENING:
-                                strcpy(buf2, "When worn, it will safely absorb the concussive impact of any explosions (though you may still be burned). ");
+                                strcpy(buf2, "Пока ты носишь эту броню, она безопасно гасит ударную волну любых взрывов (хотя обжечься всё ещё можно). ");
                                 break;
                             case A_BURDEN:
-                                strcpy(buf2, "10% of the time it absorbs a blow, its strength requirement will permanently increase. ");
+                                strcpy(buf2, "С вероятностью 10% при поглощении удара требование брони к силе навсегда вырастет. ");
                                 break;
                             case A_VULNERABILITY:
-                                strcpy(buf2, "While it is worn, inbound attacks will inflict twice as much damage. ");
+                                strcpy(buf2, "Пока ты носишь эту броню, входящие атаки наносят вдвое больше урона. ");
                                 break;
                             case A_IMMOLATION:
-                                strcpy(buf2, "10% of the time it absorbs a blow, it will explode in flames. ");
+                                strcpy(buf2, "С вероятностью 10% при поглощении удара броня взорвётся пламенем. ");
                                 break;
                             default:
                                 break;
                         }
                         strcat(buf, buf2);
                     } else if (theItem->flags & ITEM_IDENTIFIED) {
-                        sprintf(buf2, "\n\nGlowing runes of an indecipherable language spiral around the %s. ",
-                                theName);
+                        sprintf(buf2, "\n\nВокруг %s вьются светящиеся руны на неведомом языке. ",
+                                theNameGen);
                         strcat(buf, buf2);
                     }
                 }
 
                 // equipped? cursed?
                 if (theItem->flags & ITEM_EQUIPPED) {
-                    sprintf(buf2, "\n\nYou are wearing the %s%s. ",
+                    sprintf(buf3, ", и из-за проклятия ты не можешь %s снять", pronounAcc);
+                    sprintf(buf2, "\n\nНа тебе %s%s. ",
                             theName,
-                            ((theItem->flags & ITEM_CURSED) ? ", and because it is cursed, you are powerless to remove it" : ""));
+                            ((theItem->flags & ITEM_CURSED) ? buf3 : ""));
                     strcat(buf, buf2);
                 } else if (((theItem->flags & (ITEM_IDENTIFIED | ITEM_MAGIC_DETECTED)) || rogue.playbackOmniscience)
                            && (theItem->flags & ITEM_CURSED)) {
-                    sprintf(buf2, "\n\n%sYou can feel a malevolent magic lurking within the %s.%s ",
+                    sprintf(buf2, "\n\n%sТы чувствуешь, что в %s таится злая магия.%s ",
                             badColorEscape,
-                            theName,
+                            theNamePre,
                             whiteColorEscape);
                     strcat(buf, buf2);
                 }
@@ -2421,109 +2467,130 @@ void itemDetails(char *buf, const item *theItem) {
             // charges
             new = apparentRingBonus(RING_WISDOM);
             if ((theItem->flags & ITEM_IDENTIFIED)  || rogue.playbackOmniscience) {
-                sprintf(buf2, "\n\nThe %s has %i charges remaining out of a maximum of %i charges, and%s recovers a charge in approximately %lli turns. ",
-                        theName,
+                const long long rechargeTurns = FP_DIV(staffChargeDuration(theItem), 10 * ringWisdomMultiplier(new * FP_FACTOR));
+                sprintf(buf2, "\n\nУ %s %s %i %s из %i; новый заряд накапливается%s примерно за %lli %s. ",
+                        theNameGen,
+                        ruPluralWord(theItem->charges, "остался", "осталось", "осталось"),
                         theItem->charges,
+                        chargesWord(theItem->charges),
                         theItem->enchant1,
-                        new == 0 ? "" : ", with your current rings,",
-                        FP_DIV(staffChargeDuration(theItem), 10 * ringWisdomMultiplier(new * FP_FACTOR)));
+                        new == 0 ? "" : " (с твоими нынешними кольцами)",
+                        rechargeTurns,
+                        turnsWord(rechargeTurns));
                 strcat(buf, buf2);
             } else if (theItem->flags & ITEM_MAX_CHARGES_KNOWN) {
-                sprintf(buf2, "\n\nThe %s has a maximum of %i charges, and%s recovers a charge in approximately %lli turns. ",
-                        theName,
+                const long long rechargeTurns = FP_DIV(staffChargeDuration(theItem), 10 * ringWisdomMultiplier(new * FP_FACTOR));
+                sprintf(buf2, "\n\nУ %s не больше %i %s; новый заряд накапливается%s примерно за %lli %s. ",
+                        theNameGen,
                         theItem->enchant1,
-                        new == 0 ? "" : ", with your current rings,",
-                        FP_DIV(staffChargeDuration(theItem), 10 * ringWisdomMultiplier(new * FP_FACTOR)));
+                        ruPluralWord(theItem->enchant1, "заряда", "зарядов", "зарядов"),
+                        new == 0 ? "" : " (с твоими нынешними кольцами)",
+                        rechargeTurns,
+                        turnsWord(rechargeTurns));
                 strcat(buf, buf2);
             } else {
                 strcat(buf, " ");
             }
 
             if (theItem->lastUsed[0] > 0 && theItem->lastUsed[1] > 0 && theItem->lastUsed[2] > 0) {
-                sprintf(buf2, "You last used it %li, %li and %li turns ago. ",
+                sprintf(buf2, "В последний раз ты пользовался им %li, %li и %li %s назад. ",
                         rogue.absoluteTurnNumber - theItem->lastUsed[0],
                         rogue.absoluteTurnNumber - theItem->lastUsed[1],
-                        rogue.absoluteTurnNumber - theItem->lastUsed[2]);
+                        rogue.absoluteTurnNumber - theItem->lastUsed[2],
+                        turnsWord(rogue.absoluteTurnNumber - theItem->lastUsed[2]));
                 strcat(buf, buf2);
             } else if (theItem->lastUsed[0] > 0 && theItem->lastUsed[1] > 0) {
-                sprintf(buf2, "You last used it %li and %li turns ago. ",
+                sprintf(buf2, "В последний раз ты пользовался им %li и %li %s назад. ",
                         rogue.absoluteTurnNumber - theItem->lastUsed[0],
-                        rogue.absoluteTurnNumber - theItem->lastUsed[1]);
+                        rogue.absoluteTurnNumber - theItem->lastUsed[1],
+                        turnsWord(rogue.absoluteTurnNumber - theItem->lastUsed[1]));
                 strcat(buf, buf2);
             } else if (theItem->lastUsed[0] > 0) {
                 turnsSinceLatestUse = rogue.absoluteTurnNumber - theItem->lastUsed[0];
-                sprintf(buf2, "You last used it %li turn%s ago. ",
+                sprintf(buf2, "В последний раз ты пользовался им %li %s назад. ",
                         turnsSinceLatestUse,
-                        turnsSinceLatestUse == 1 ? "" : "s");
+                        turnsWord(turnsSinceLatestUse));
                 strcat(buf, buf2);
             }
 
             // effect description
             if (((theItem->flags & (ITEM_IDENTIFIED | ITEM_MAX_CHARGES_KNOWN)) && staffTable[theItem->kind].identified)
                 || rogue.playbackOmniscience) {
+                const fixpt nextEnchant = enchant + enchantMagnitude() * FP_FACTOR;
                 switch (theItem->kind) {
                     case STAFF_LIGHTNING:
-                        sprintf(buf2, "This staff deals damage to every creature in its line of fire; nothing is immune. (If the staff is enchanted, its average damage will increase by %i%%.)",
-                                (int) (100 * (staffDamageLow(enchant + enchantMagnitude() * FP_FACTOR) + staffDamageHigh(enchant + enchantMagnitude() * FP_FACTOR)) / (staffDamageLow(enchant) + staffDamageHigh(enchant)) - 100));
+                        sprintf(buf2, "Этот посох наносит урон каждому существу на линии огня; защиты от него нет. (Если зачаровать посох, средний урон вырастет на %i%%.)",
+                                (int) (100 * (staffDamageLow(nextEnchant) + staffDamageHigh(nextEnchant)) / (staffDamageLow(enchant) + staffDamageHigh(enchant)) - 100));
                         break;
                     case STAFF_FIRE:
-                        sprintf(buf2, "This staff deals damage to any creature that it hits, unless the creature is immune to fire. (If the staff is enchanted, its average damage will increase by %i%%.) It also sets creatures and flammable terrain on fire.",
-                                (int) (100 * (staffDamageLow(enchant + enchantMagnitude() * FP_FACTOR) + staffDamageHigh(enchant + enchantMagnitude() * FP_FACTOR)) / (staffDamageLow(enchant) + staffDamageHigh(enchant)) - 100));
+                        sprintf(buf2, "Этот посох наносит урон любому существу, в которое попадёт, если только оно не защищено от огня. (Если зачаровать посох, средний урон вырастет на %i%%.) Кроме того, он поджигает существ и горючую местность.",
+                                (int) (100 * (staffDamageLow(nextEnchant) + staffDamageHigh(nextEnchant)) / (staffDamageLow(enchant) + staffDamageHigh(enchant)) - 100));
                         break;
                     case STAFF_POISON:
-                        sprintf(buf2, "The bolt from this staff will poison any creature that it hits for %i turns. (If the staff is enchanted, this will increase to %i turns.)",
+                        sprintf(buf2, "Заряд этого посоха отравит любое существо, в которое попадёт, на %i %s. (Если зачаровать посох, срок вырастет до %i %s.)",
                                 staffPoison(enchant),
-                                staffPoison(enchant + enchantMagnitude() * FP_FACTOR));
+                                turnsWord(staffPoison(enchant)),
+                                staffPoison(nextEnchant),
+                                turnsGenWord(staffPoison(nextEnchant)));
                         break;
                     case STAFF_TUNNELING:
-                        sprintf(buf2, "The bolt from this staff will dissolve %i layers of obstruction. (If the staff is enchanted, this will increase to %i layers.)",
+                        sprintf(buf2, "Заряд этого посоха растворит %i %s преград. (Если зачаровать посох, слоёв станет %i.)",
                                 theItem->enchant1,
+                                ruPluralWord(theItem->enchant1, "слой", "слоя", "слоёв"),
                                 theItem->enchant1 + enchantMagnitude());
                         break;
                     case STAFF_BLINKING:
-                        sprintf(buf2, "This staff enables you to teleport up to %i spaces. (If the staff is enchanted, this will increase to %i spaces.)",
+                        sprintf(buf2, "Этот посох позволяет переместиться на расстояние до %i %s. (Если зачаровать посох, дальность вырастет до %i.)",
                                 staffBlinkDistance(enchant),
-                                staffBlinkDistance(enchant + enchantMagnitude() * FP_FACTOR));
+                                spacesGenWord(staffBlinkDistance(enchant)),
+                                staffBlinkDistance(nextEnchant));
                         break;
                     case STAFF_ENTRANCEMENT:
-                        sprintf(buf2, "This staff will compel its target to mirror your movements for %i turns. (If the staff is enchanted, this will increase to %i turns.)",
+                        sprintf(buf2, "Этот посох заставит цель повторять твои движения в течение %i %s. (Если зачаровать посох, срок вырастет до %i %s.)",
                                 staffEntrancementDuration(enchant),
-                                staffEntrancementDuration(enchant + enchantMagnitude() * FP_FACTOR));
+                                turnsGenWord(staffEntrancementDuration(enchant)),
+                                staffEntrancementDuration(nextEnchant),
+                                turnsGenWord(staffEntrancementDuration(nextEnchant)));
                         break;
                     case STAFF_HEALING:
                         if (enchant / FP_FACTOR < 10) {
-                            sprintf(buf2, "This staff will heal its target by %i%% of its maximum health. (If the staff is enchanted, this will increase to %i%%.)",
+                            sprintf(buf2, "Этот посох восстановит цели %i%% её максимального здоровья. (Если зачаровать посох, - %i%%.)",
                                     theItem->enchant1 * 10,
                                     (theItem->enchant1 + enchantMagnitude()) * 10);
                         } else {
-                            strcpy(buf2, "This staff will completely heal its target.");
+                            strcpy(buf2, "Этот посох полностью исцелит цель.");
                         }
                         break;
                     case STAFF_HASTE:
-                        sprintf(buf2, "This staff will cause its target to move twice as fast for %i turns. (If the staff is enchanted, this will increase to %i turns.)",
+                        sprintf(buf2, "Этот посох вдвое ускорит цель на %i %s. (Если зачаровать посох, срок вырастет до %i %s.)",
                                 staffHasteDuration(enchant),
-                                staffHasteDuration(enchant + enchantMagnitude() * FP_FACTOR));
+                                turnsWord(staffHasteDuration(enchant)),
+                                staffHasteDuration(nextEnchant),
+                                turnsGenWord(staffHasteDuration(nextEnchant)));
                         break;
                     case STAFF_OBSTRUCTION:
                         strcpy(buf2, "");
                         break;
                     case STAFF_DISCORD:
-                        sprintf(buf2, "This staff will cause discord for %i turns. (If the staff is enchanted, this will increase to %i turns.)",
+                        sprintf(buf2, "Этот посох посеет раздор на %i %s. (Если зачаровать посох, срок вырастет до %i %s.)",
                                 staffDiscordDuration(enchant),
-                                staffDiscordDuration(enchant + enchantMagnitude() * FP_FACTOR));
+                                turnsWord(staffDiscordDuration(enchant)),
+                                staffDiscordDuration(nextEnchant),
+                                turnsGenWord(staffDiscordDuration(nextEnchant)));
                         break;
                     case STAFF_CONJURATION:
-                        sprintf(buf2, "%i phantom blades will be called into service. (If the staff is enchanted, this will increase to %i blades.)",
+                        sprintf(buf2, "Посох призовёт на службу %i %s. (Если зачаровать посох, клинков станет %i.)",
                                 staffBladeCount(enchant),
-                                staffBladeCount(enchant + enchantMagnitude() * FP_FACTOR));
+                                ruPluralWord(staffBladeCount(enchant), "призрачный клинок", "призрачных клинка", "призрачных клинков"),
+                                staffBladeCount(nextEnchant));
                         break;
                     case STAFF_PROTECTION:
-                        sprintf(buf2, "This staff will shield a creature for up to 20 turns against up to %i damage. (If the staff is enchanted, this will increase to %i damage.)",
+                        sprintf(buf2, "Этот посох на срок до 20 ходов защитит существо от урона до %i. (Если зачаровать посох, предел вырастет до %i.)",
                                 staffProtection(enchant) / 10,
-                                staffProtection(enchant + enchantMagnitude() * FP_FACTOR) / 10);
+                                staffProtection(nextEnchant) / 10);
                         break;
                     default:
-                        strcpy(buf2, "No one knows what this staff does.");
+                        strcpy(buf2, "Никто не знает, что делает этот посох.");
                         break;
                 }
                 if (buf2[0]) {
@@ -2533,41 +2600,43 @@ void itemDetails(char *buf, const item *theItem) {
             }
             break;
 
-        case WAND:
+        case WAND: {
+            const int addedCharges = wandTable[theItem->kind].range.lowerBound * enchantMagnitude();
             strcat(buf, "\n\n");
             if ((theItem->flags & (ITEM_IDENTIFIED | ITEM_MAX_CHARGES_KNOWN)) || rogue.playbackOmniscience) {
                 if (theItem->charges) {
-                    sprintf(buf2, "%i charge%s remain%s. Enchanting this wand will add %i charge%s.",
+                    sprintf(buf2, "%s %i %s. Зачарование добавит этому жезлу %i %s.",
+                            ruPluralWord(theItem->charges, "Остался", "Осталось", "Осталось"),
                             theItem->charges,
-                            (theItem->charges == 1 ? "" : "s"),
-                            (theItem->charges == 1 ? "s" : ""),
-                            wandTable[theItem->kind].range.lowerBound * enchantMagnitude(),
-                            (wandTable[theItem->kind].range.lowerBound * enchantMagnitude() == 1 ? "" : "s"));
+                            chargesWord(theItem->charges),
+                            addedCharges,
+                            chargesWord(addedCharges));
                 } else {
-                    sprintf(buf2, "No charges remain.  Enchanting this wand will add %i charge%s.",
-                            wandTable[theItem->kind].range.lowerBound * enchantMagnitude(),
-                            (wandTable[theItem->kind].range.lowerBound * enchantMagnitude() == 1 ? "" : "s"));
+                    sprintf(buf2, "Зарядов не осталось. Зачарование добавит этому жезлу %i %s.",
+                            addedCharges,
+                            chargesWord(addedCharges));
                 }
             } else {
                 if (theItem->enchant2) {
-                    sprintf(buf2, "You have used this wand %i time%s, but do not know how many charges, if any, remain.",
+                    sprintf(buf2, "Ты использовал этот жезл %i %s, но не знаешь, сколько зарядов осталось и остались ли они вообще.",
                             theItem->enchant2,
-                            (theItem->enchant2 == 1 ? "" : "s"));
+                            ruPluralWord(theItem->enchant2, "раз", "раза", "раз"));
                 } else {
-                    strcpy(buf2, "You have not yet used this wand.");
+                    strcpy(buf2, "Ты ещё не пользовался этим жезлом.");
                 }
 
                 if (wandTable[theItem->kind].identified) {
                     strcat(buf, buf2);
-                    sprintf(buf2, " Wands of this type can be found with %i to %i charges. Enchanting this wand will add %i charge%s.",
+                    sprintf(buf2, " Жезлы этого вида встречаются с %i-%i зарядами. Зачарование добавит этому жезлу %i %s.",
                             wandTable[theItem->kind].range.lowerBound,
                             wandTable[theItem->kind].range.upperBound,
-                            wandTable[theItem->kind].range.lowerBound * enchantMagnitude(),
-                            (wandTable[theItem->kind].range.lowerBound * enchantMagnitude() == 1 ? "" : "s"));
+                            addedCharges,
+                            chargesWord(addedCharges));
                 }
             }
             strcat(buf, buf2);
             break;
+        }
 
         case RING:
             if (((theItem->flags & ITEM_IDENTIFIED) && ringTable[theItem->kind].identified) || rogue.playbackOmniscience) {
@@ -2575,43 +2644,50 @@ void itemDetails(char *buf, const item *theItem) {
                     switch (theItem->kind) {
                         case RING_CLAIRVOYANCE:
                             if (theItem->enchant1 > 0) {
-                                sprintf(buf2, "\n\nThis ring provides magical sight with a radius of %i. (If the ring is enchanted, this will increase to %i.)",
+                                sprintf(buf2, "\n\nЭто кольцо даёт магическое зрение в радиусе %i. (Если зачаровать кольцо, радиус вырастет до %i.)",
                                         theItem->enchant1 + 1,
                                         theItem->enchant1 + 1 + enchantMagnitude());
                             } else {
-                                sprintf(buf2, "\n\nThis ring magically blinds you to a radius of %i. (If the ring is enchanted, this will decrease to %i.)",
+                                sprintf(buf2, "\n\nЭто кольцо магически ослепляет тебя в радиусе %i. (Если зачаровать кольцо, радиус уменьшится до %i.)",
                                         (theItem->enchant1 * -1) + 1,
                                         (theItem->enchant1 * -1) + 1 - enchantMagnitude());
                             }
                             strcat(buf, buf2);
                             break;
-                        case RING_REGENERATION:
-                            sprintf(buf2, "\n\nWith this ring equipped, you will regenerate all of your health in %li turns (instead of %li). (If the ring is enchanted, this will decrease to %li turns.)",
-                                    (long) (turnsForFullRegenInThousandths(enchant) / 1000),
+                        case RING_REGENERATION: {
+                            const long regenTurns = (long) (turnsForFullRegenInThousandths(enchant) / 1000);
+                            const long regenTurns2 = (long) (turnsForFullRegenInThousandths(enchant + enchantMagnitude() * FP_FACTOR) / 1000);
+                            sprintf(buf2, "\n\nС этим кольцом ты полностью восстановишь здоровье за %li %s (а не за %li). (Если зачаровать кольцо, срок сократится до %li %s.)",
+                                    regenTurns,
+                                    turnsWord(regenTurns),
                                     (long) TURNS_FOR_FULL_REGEN,
-                                    (long) (turnsForFullRegenInThousandths(enchant + enchantMagnitude() * FP_FACTOR) / 1000));
+                                    regenTurns2,
+                                    turnsGenWord(regenTurns2));
                             strcat(buf, buf2);
                             break;
+                        }
                         case RING_TRANSFERENCE:
-                            sprintf(buf2, "\n\nDealing direct damage to a creature (whether in melee or otherwise) will %s you by %i%% of the damage dealt. (If the ring is enchanted, this will %s to %i%%.)",
-                                    (theItem->enchant1 >= 0 ? "heal" : "harm"),
+                            sprintf(buf2, "\n\nПрямой урон, нанесённый существу (в ближнем бою или иначе), будет %s тебя на %i%% от нанесённого урона. (Если зачаровать кольцо, это значение %s до %i%%.)",
+                                    (theItem->enchant1 >= 0 ? "исцелять" : "ранить"),
                                     abs(theItem->enchant1) * 5,
-                                    (theItem->enchant1 >= 0 ? "increase" : "decrease"),
+                                    (theItem->enchant1 >= 0 ? "вырастет" : "уменьшится"),
                                     abs(theItem->enchant1 + enchantMagnitude()) * 5);
                             strcat(buf, buf2);
                             break;
                         case RING_WISDOM:
-                            sprintf(buf2, "\n\nWhen worn, your staffs will recharge at %i%% of their normal rate. (If the ring is enchanted, the rate will increase to %i%% of the normal rate.)",
+                            sprintf(buf2, "\n\nПока ты носишь это кольцо, твои посохи перезаряжаются со скоростью %i%% от обычной. (Если зачаровать кольцо, скорость вырастет до %i%% от обычной.)",
                                     (int) (100 * ringWisdomMultiplier(enchant) / FP_FACTOR),
                                     (int) (100 * ringWisdomMultiplier(enchant + enchantMagnitude() * FP_FACTOR) / FP_FACTOR));
                             strcat(buf, buf2);
                             break;
                         case RING_REAPING:
-                            sprintf(buf2, "\n\nEach blow that you land with a weapon will %s your staffs and charms by 0-%i turns per point of damage dealt. (If the ring is enchanted, this will %s to 0-%i turns per point of damage.)",
-                                    (theItem->enchant1 >= 0 ? "recharge" : "drain"),
+                            sprintf(buf2, "\n\nКаждый удар оружием будет %s твои посохи и обереги на 0-%i %s за каждую единицу нанесённого урона. (Если зачаровать кольцо, это значение %s до 0-%i %s за единицу урона.)",
+                                    (theItem->enchant1 >= 0 ? "перезаряжать" : "разряжать"),
                                     abs(theItem->enchant1),
-                                    (theItem->enchant1 >= 0 ? "increase" : "decrease"),
-                                    abs(theItem->enchant1 + enchantMagnitude()));
+                                    turnsWord(abs(theItem->enchant1)),
+                                    (theItem->enchant1 >= 0 ? "вырастет" : "уменьшится"),
+                                    abs(theItem->enchant1 + enchantMagnitude()),
+                                    turnsGenWord(abs(theItem->enchant1 + enchantMagnitude())));
                             strcat(buf, buf2);
                             break;
                         default:
@@ -2619,14 +2695,14 @@ void itemDetails(char *buf, const item *theItem) {
                     }
                 }
             } else {
-                sprintf(buf2, "\n\nIt will reveal its secrets if worn for %i%s turn%s",
+                sprintf(buf2, "\n\nСвойства кольца откроются, если проносить его %s%i %s",
+                        (theItem->charges == gameConst->ringDelayToAutoID ? "" : "ещё "),
                         theItem->charges,
-                        (theItem->charges == gameConst->ringDelayToAutoID ? "" : " more"),
-                        (theItem->charges == 1 ? "" : "s"));
+                        turnsWord(theItem->charges));
                 strcat(buf, buf2);
 
                 if (!(theItem->flags & ITEM_IDENTIFIED) && (theItem->charges < gameConst->ringDelayToAutoID || (theItem->flags & ITEM_MAGIC_DETECTED))) {
-                    sprintf(buf2, ", and until then it will function, at best, as a +%i ring.", theItem->timesEnchanted + 1);
+                    sprintf(buf2, ", а до тех пор оно будет действовать в лучшем случае как кольцо +%i.", theItem->timesEnchanted + 1);
                     strcat(buf, buf2);
                 } else {
                     strcat(buf, ".");
@@ -2635,107 +2711,113 @@ void itemDetails(char *buf, const item *theItem) {
 
             // equipped? cursed?
             if (theItem->flags & ITEM_EQUIPPED) {
-                sprintf(buf2, "\n\nThe %s is on your finger%s. ",
-                        theName,
-                        ((theItem->flags & ITEM_CURSED) ? ", and because it is cursed, you are powerless to remove it" : ""));
+                sprintf(buf2, "\n\n%s у тебя на пальце%s. ",
+                        capName,
+                        ((theItem->flags & ITEM_CURSED) ? ", и из-за проклятия ты не можешь его снять" : ""));
                 strcat(buf, buf2);
             } else if (((theItem->flags & (ITEM_IDENTIFIED | ITEM_MAGIC_DETECTED)) || rogue.playbackOmniscience)
                        && (theItem->flags & ITEM_CURSED)) {
-                sprintf(buf2, "\n\n%sYou can feel a malevolent magic lurking within the %s.%s ",
+                sprintf(buf2, "\n\n%sТы чувствуешь, что в %s таится злая магия.%s ",
                         badColorEscape,
-                        theName,
+                        theNamePre,
                         whiteColorEscape);
                 strcat(buf, buf2);
             }
             break;
-        case CHARM:
+        case CHARM: {
+            const int recharge = charmRechargeDelay(theItem->kind, theItem->enchant1);
+            const int recharge2 = charmRechargeDelay(theItem->kind, theItem->enchant1 + enchantMagnitude());
+            const int duration = charmEffectDuration(theItem->kind, theItem->enchant1);
+            const int duration2 = charmEffectDuration(theItem->kind, theItem->enchant1 + enchantMagnitude());
+            const fixpt nextEnchant = enchant + enchantMagnitude() * FP_FACTOR;
             switch (theItem->kind) {
                 case CHARM_HEALTH:
-                    sprintf(buf2, "\n\nWhen used, the charm will heal %i%% of your health and recharge in %i turns. (If the charm is enchanted, it will heal %i%% of your health and recharge in %i turns.)",
+                    sprintf(buf2, "\n\nПри использовании оберег восстановит %i%% твоего здоровья и перезарядится за %i %s. (Если зачаровать оберег, он будет восстанавливать %i%% здоровья и перезаряжаться за %i %s.)",
                             charmHealing(enchant),
-                            charmRechargeDelay(theItem->kind, theItem->enchant1),
-                            charmHealing(enchant + enchantMagnitude() * FP_FACTOR),
-                            charmRechargeDelay(theItem->kind, theItem->enchant1 + enchantMagnitude()));
+                            recharge, turnsWord(recharge),
+                            charmHealing(nextEnchant),
+                            recharge2, turnsWord(recharge2));
                     break;
                 case CHARM_PROTECTION:
-                    sprintf(buf2, "\n\nWhen used, the charm will shield you for up to 20 turns for up to %i%% of your total health and recharge in %i turns. (If the charm is enchanted, it will shield up to %i%% of your total health and recharge in %i turns.)",
+                    sprintf(buf2, "\n\nПри использовании оберег на срок до 20 ходов защитит тебя от урона в размере до %i%% твоего полного здоровья и перезарядится за %i %s. (Если зачаровать оберег, защита составит до %i%% полного здоровья, а перезарядка - %i %s.)",
                             100 * charmProtection(enchant) / 10 / player.info.maxHP,
-                            charmRechargeDelay(theItem->kind, theItem->enchant1),
-                            100 * charmProtection(enchant + enchantMagnitude() * FP_FACTOR) / 10 / player.info.maxHP,
-                            charmRechargeDelay(theItem->kind, theItem->enchant1 + enchantMagnitude()));
+                            recharge, turnsWord(recharge),
+                            100 * charmProtection(nextEnchant) / 10 / player.info.maxHP,
+                            recharge2, turnsWord(recharge2));
                     break;
                 case CHARM_HASTE:
-                    sprintf(buf2, "\n\nWhen used, the charm will haste you for %i turns and recharge in %i turns. (If the charm is enchanted, the haste will last %i turns and it will recharge in %i turns.)",
-                            charmEffectDuration(theItem->kind, theItem->enchant1),
-                            charmRechargeDelay(theItem->kind, theItem->enchant1),
-                            charmEffectDuration(theItem->kind, theItem->enchant1 + enchantMagnitude()),
-                            charmRechargeDelay(theItem->kind, theItem->enchant1 + enchantMagnitude()));
+                    sprintf(buf2, "\n\nПри использовании оберег ускорит тебя на %i %s и перезарядится за %i %s. (Если зачаровать оберег, ускорение продлится %i %s, а перезарядка займёт %i %s.)",
+                            duration, turnsWord(duration),
+                            recharge, turnsWord(recharge),
+                            duration2, turnsWord(duration2),
+                            recharge2, turnsWord(recharge2));
                     break;
                 case CHARM_FIRE_IMMUNITY:
-                    sprintf(buf2, "\n\nWhen used, the charm will grant you immunity to fire for %i turns and recharge in %i turns. (If the charm is enchanted, the immunity will last %i turns and it will recharge in %i turns.)",
-                            charmEffectDuration(theItem->kind, theItem->enchant1),
-                            charmRechargeDelay(theItem->kind, theItem->enchant1),
-                            charmEffectDuration(theItem->kind, theItem->enchant1 + enchantMagnitude()),
-                            charmRechargeDelay(theItem->kind, theItem->enchant1 + enchantMagnitude()));
+                    sprintf(buf2, "\n\nПри использовании оберег защитит тебя от огня на %i %s и перезарядится за %i %s. (Если зачаровать оберег, защита продлится %i %s, а перезарядка займёт %i %s.)",
+                            duration, turnsWord(duration),
+                            recharge, turnsWord(recharge),
+                            duration2, turnsWord(duration2),
+                            recharge2, turnsWord(recharge2));
                     break;
                 case CHARM_INVISIBILITY:
-                    sprintf(buf2, "\n\nWhen used, the charm will turn you invisible for %i turns and recharge in %i turns. While invisible, monsters more than two spaces away cannot track you. (If the charm is enchanted, the invisibility will last %i turns and it will recharge in %i turns.)",
-                            charmEffectDuration(theItem->kind, theItem->enchant1),
-                            charmRechargeDelay(theItem->kind, theItem->enchant1),
-                            charmEffectDuration(theItem->kind, theItem->enchant1 + enchantMagnitude()),
-                            charmRechargeDelay(theItem->kind, theItem->enchant1 + enchantMagnitude()));
+                    sprintf(buf2, "\n\nПри использовании оберег сделает тебя невидимым на %i %s и перезарядится за %i %s. Пока ты невидим, монстры дальше двух клеток не могут тебя выследить. (Если зачаровать оберег, невидимость продлится %i %s, а перезарядка займёт %i %s.)",
+                            duration, turnsWord(duration),
+                            recharge, turnsWord(recharge),
+                            duration2, turnsWord(duration2),
+                            recharge2, turnsWord(recharge2));
                     break;
                 case CHARM_TELEPATHY:
-                    sprintf(buf2, "\n\nWhen used, the charm will grant you telepathy for %i turns and recharge in %i turns. (If the charm is enchanted, the telepathy will last %i turns and it will recharge in %i turns.)",
-                            charmEffectDuration(theItem->kind, theItem->enchant1),
-                            charmRechargeDelay(theItem->kind, theItem->enchant1),
-                            charmEffectDuration(theItem->kind, theItem->enchant1 + enchantMagnitude()),
-                            charmRechargeDelay(theItem->kind, theItem->enchant1 + enchantMagnitude()));
+                    sprintf(buf2, "\n\nПри использовании оберег даст тебе телепатию на %i %s и перезарядится за %i %s. (Если зачаровать оберег, телепатия продлится %i %s, а перезарядка займёт %i %s.)",
+                            duration, turnsWord(duration),
+                            recharge, turnsWord(recharge),
+                            duration2, turnsWord(duration2),
+                            recharge2, turnsWord(recharge2));
                     break;
                 case CHARM_LEVITATION:
-                    sprintf(buf2, "\n\nWhen used, the charm will lift you off the ground for %i turns and recharge in %i turns. (If the charm is enchanted, the levitation will last %i turns and it will recharge in %i turns.)",
-                            charmEffectDuration(theItem->kind, theItem->enchant1),
-                            charmRechargeDelay(theItem->kind, theItem->enchant1),
-                            charmEffectDuration(theItem->kind, theItem->enchant1 + enchantMagnitude()),
-                            charmRechargeDelay(theItem->kind, theItem->enchant1 + enchantMagnitude()));
+                    sprintf(buf2, "\n\nПри использовании оберег поднимет тебя в воздух на %i %s и перезарядится за %i %s. (Если зачаровать оберег, левитация продлится %i %s, а перезарядка займёт %i %s.)",
+                            duration, turnsWord(duration),
+                            recharge, turnsWord(recharge),
+                            duration2, turnsWord(duration2),
+                            recharge2, turnsWord(recharge2));
                     break;
                 case CHARM_SHATTERING:
-                    sprintf(buf2, "\n\nWhen used, the charm will dissolve the nearby walls up to %i spaces away, and recharge in %i turns. (If the charm is enchanted, it will reach up to %i spaces and recharge in %i turns.)",
-                            charmShattering(enchant),
-                            charmRechargeDelay(theItem->kind, theItem->enchant1),
-                            charmShattering(enchant + enchantMagnitude() * FP_FACTOR),
-                            charmRechargeDelay(theItem->kind, theItem->enchant1 + enchantMagnitude()));
+                    sprintf(buf2, "\n\nПри использовании оберег растворит ближние стены на расстоянии до %i %s и перезарядится за %i %s. (Если зачаровать оберег, дальность составит до %i %s, а перезарядка - %i %s.)",
+                            charmShattering(enchant), spacesGenWord(charmShattering(enchant)),
+                            recharge, turnsWord(recharge),
+                            charmShattering(nextEnchant), spacesGenWord(charmShattering(nextEnchant)),
+                            recharge2, turnsWord(recharge2));
                     break;
                 case CHARM_GUARDIAN:
-                    sprintf(buf2, "\n\nWhen used, a guardian will materialize for %i turns, and the charm will recharge in %i turns. (If the charm is enchanted, the guardian will last for %i turns and the charm will recharge in %i turns.)",
-                            charmGuardianLifespan(enchant),
-                            charmRechargeDelay(theItem->kind, theItem->enchant1),
-                            charmGuardianLifespan(enchant + enchantMagnitude() * FP_FACTOR),
-                            charmRechargeDelay(theItem->kind, theItem->enchant1 + enchantMagnitude()));
+                    sprintf(buf2, "\n\nПри использовании появится страж на %i %s, а оберег перезарядится за %i %s. (Если зачаровать оберег, страж продержится %i %s, а перезарядка займёт %i %s.)",
+                            charmGuardianLifespan(enchant), turnsWord(charmGuardianLifespan(enchant)),
+                            recharge, turnsWord(recharge),
+                            charmGuardianLifespan(nextEnchant), turnsWord(charmGuardianLifespan(nextEnchant)),
+                            recharge2, turnsWord(recharge2));
                     break;
                 case CHARM_TELEPORTATION:
-                    sprintf(buf2, "\n\nWhen used, the charm will teleport you elsewhere in the dungeon and recharge in %i turns. (If the charm is enchanted, it will recharge in %i turns.)",
-                            charmRechargeDelay(theItem->kind, theItem->enchant1),
-                            charmRechargeDelay(theItem->kind, theItem->enchant1 + enchantMagnitude()));
+                    sprintf(buf2, "\n\nПри использовании оберег перенесёт тебя в другое место подземелья и перезарядится за %i %s. (Если зачаровать оберег, перезарядка займёт %i %s.)",
+                            recharge, turnsWord(recharge),
+                            recharge2, turnsWord(recharge2));
                     break;
                 case CHARM_RECHARGING:
-                    sprintf(buf2, "\n\nWhen used, the charm will recharge your staffs (though not your wands or charms), after which it will recharge in %i turns. (If the charm is enchanted, it will recharge in %i turns.)",
-                            charmRechargeDelay(theItem->kind, theItem->enchant1),
-                            charmRechargeDelay(theItem->kind, theItem->enchant1 + enchantMagnitude()));
+                    sprintf(buf2, "\n\nПри использовании оберег перезарядит твои посохи (но не жезлы и не обереги), а сам перезарядится за %i %s. (Если зачаровать оберег, перезарядка займёт %i %s.)",
+                            recharge, turnsWord(recharge),
+                            recharge2, turnsWord(recharge2));
                     break;
                 case CHARM_NEGATION:
                     // +1 to match the radius used by negationBlast() in useCharm().
-                    sprintf(buf2, "\n\nWhen used, the charm will emit a wave of anti-magic up to %i spaces away, negating all magical effects on you and on creatures and dropped items in your field of view. It will recharge in %i turns. (If the charm is enchanted, it will reach up to %i spaces and recharge in %i turns.)",
-                            charmNegationRadius(enchant) + 1,
-                            charmRechargeDelay(theItem->kind, theItem->enchant1),
-                            charmNegationRadius(enchant + enchantMagnitude() * FP_FACTOR) + 1,
-                            charmRechargeDelay(theItem->kind, theItem->enchant1 + enchantMagnitude()));
+                    sprintf(buf2, "\n\nПри использовании оберег испустит волну антимагии на расстояние до %i %s и снимет все магические эффекты с тебя, а также с существ и лежащих предметов в поле зрения. Перезарядка займёт %i %s. (Если зачаровать оберег, волна достанет до %i %s, а перезарядка займёт %i %s.)",
+                            charmNegationRadius(enchant) + 1, spacesGenWord(charmNegationRadius(enchant) + 1),
+                            recharge, turnsWord(recharge),
+                            charmNegationRadius(nextEnchant) + 1, spacesGenWord(charmNegationRadius(nextEnchant) + 1),
+                            recharge2, turnsWord(recharge2));
                     break;
                 default:
                     break;
             }
             strcat(buf, buf2);
             break;
+        }
         default:
             break;
     }
@@ -6884,13 +6966,13 @@ short chooseVorpalEnemy(void) {
     return lotteryDraw(frequencies, MONSTER_CLASS_COUNT);
 }
 
-void describeMonsterClass(char *buf, const short classID, boolean conjunctionAnd) {
+void describeMonsterClass(char *buf, const short classID, boolean conjunctionAnd, enum ruCase grammaticalCase) {
     short i;
     char buf2[50];
 
     buf[0] = '\0';
     for (i = 0; monsterClassCatalog[classID].memberList[i] != 0; i++) {
-        strcpy(buf2, monsterCatalog[monsterClassCatalog[classID].memberList[i]].monsterName);
+        ruDecline(buf2, monsterCatalog[monsterClassCatalog[classID].memberList[i]].monsterName, grammaticalCase);
         if (monsterClassCatalog[classID].memberList[i + 1] != 0) {
             if (monsterClassCatalog[classID].memberList[i + 2] == 0) {
                 strcat(buf2, conjunctionAnd ? " и " : " или ");

@@ -1144,247 +1144,247 @@ creatureType monsterCatalog[NUMBER_MONSTER_KINDS] = {
 };
 
 const monsterWords monsterText[NUMBER_MONSTER_KINDS] = {
-    {"A naked adventurer in an unforgiving place, bereft of equipment and confused about the circumstances.",
+    {"Нагой искатель приключений в беспощадном месте, без снаряжения и в полном недоумении от происходящего.",
         "изучать останки", "Изучение",
         {"бьёшь", {0}}},
-    {"The rat is a scavenger of the shallows, perpetually in search of decaying animal matter.",
+    {"Крыса - падальщица верхних ярусов, вечно рыщущая в поисках гниющих останков.",
         "грызть останки", "Еда",
         {"царапает", "кусает", {0}}},
-    {"The kobold is a lizardlike humanoid of the upper dungeon.",
+    {"Кобольд - похожий на ящерицу гуманоид верхних ярусов подземелья.",
         "ковырять останки", "Изучение",
         {"бьёт дубинкой", "колотит", {0}}},
-    {"The jackal prowls the caverns for intruders to rend with $HISHER powerful jaws.",
+    {"Шакал рыщет по пещерам в поисках чужаков, чтобы растерзать их мощными челюстями.",
         "рвать останки", "Еда",
         {"царапает", "кусает", "терзает", {0}}},
-    {"The eel slips silently through the subterranean lake, waiting for unsuspecting prey to set foot in $HISHER dark waters.",
+    {"Угорь бесшумно скользит в подземном озере, поджидая беспечную добычу, которая ступит в его тёмные воды.",
         "поедать останки", "Еда",
         {"бьёт током", "кусает", {0}}},
-    {"Mischievous trickster that $HESHE is, the monkey lives to steal shiny trinkets from passing adventurers.",
+    {"Мартышка - проказливая плутовка, и вся её жизнь в том, чтобы красть блестящие безделушки у проходящих искателей приключений.",
         "разглядывать останки", "Изучение",
         {"щиплет", "кусает", "бьёт", {0}}},
-    {"A bladder of deadly gas buoys the bloat through the air, $HISHER thin veinous membrane ready to rupture at the slightest stress.",
+    {"Пузырь держится в воздухе благодаря мешку смертоносного газа; его тонкая жилистая оболочка готова лопнуть от малейшего толчка.",
         "созерцать останки", "Созерцание",
         {"толкает", {0}},
         "лопается, оставляя за собой расползающееся облако едкого газа!"},
-    {"This rare subspecies of bloat is filled with a peculiar vapor that, if released, will cause the floor to vanish out from underneath $HIMHER.",
+    {"Этот редкий подвид пузыря наполнен странным паром: если пар вырвется наружу, пол под пузырём исчезнет.",
         "созерцать останки", "Созерцание",
         {"толкает", {0}},
         "лопается, и пол на этом месте исчезает!"},
-    {"A filthy little primate, the tribalistic goblin often travels in packs and carries a makeshift stone spear.",
+    {"Грязный маленький примат, гоблин живёт племенем, часто ходит стаями и носит грубое каменное копьё.",
         "петь над останками", "Песнопение",
         {"режет", "колет", "пронзает", {0}}},
-    {"This goblin is covered with glowing sigils that pulse with power. $HESHE can call into existence phantom blades to attack $HISHER foes.",
+    {"Этот гоблин покрыт светящимися знаками, пульсирующими силой. Он умеет вызывать призрачные клинки, которые нападают на его врагов.",
         "проводить ритуал над останками", "Ритуал",
         {"стукает", "лупит", "колотит", {0}},
         {0},
         "зловеще жестикулирует!"},
-    {"This goblin carries no weapon, and $HISHER eyes sparkle with golden light. $HESHE can invoke a powerful shielding magic to protect $HISHER escorts from harm.",
+    {"Этот гоблин не носит оружия, а его глаза искрятся золотым светом. Он умеет призывать могучую защитную магию, чтобы оберегать своих спутников.",
         "проводить ритуал над останками", "Ритуал",
         {"шлёпает", "бьёт", "пинает", {0}}},
-    {"Goblins have created this makeshift totem and imbued $HIMHER with a shamanistic power.",
+    {"Гоблины соорудили этот грубый тотем и наделили его шаманской силой.",
         "созерцать останки", "Созерцание",
         {"бьёт", {0}}},
-    {"This mass of caustic pink goo slips across the ground in search of a warm meal.",
+    {"Эта масса едкой розовой слизи ползёт по земле в поисках тёплой пищи.",
         "поглощать останки", "Питание",
         {"мажет", "обдаёт слизью", "заливает слизью", {0}}},
-    {"The enormous, warty toad secretes a powerful hallucinogenic slime to befuddle the senses of any creatures that come in contact with $HIMHER.",
+    {"Огромная бородавчатая жаба выделяет сильную галлюциногенную слизь, которая затуманивает разум всякого, кто к ней прикоснётся.",
         "поедать останки", "Еда",
         {"обдаёт слизью", "бьёт", {0}}},
-    {"Often hunting in packs, leathery wings and keen senses guide the vampire bat unerringly to $HISHER prey.",
+    {"Летучая мышь часто охотится стаями; кожистые крылья и острые чувства безошибочно ведут её к добыче.",
         "высасывать останки", "Питание",
         {"покусывает", "кусает", {0}}},
-    {"A mechanical contraption embedded in the wall, the spring-loaded arrow turret will fire volley after volley of arrows at intruders.",
+    {"Механизм, встроенный в стену: пружинная стрелковая турель залп за залпом осыпает стрелами незваных гостей.",
         "созерцать останки", "Созерцание",
         {"стреляет в", {0}}},
-    {"The acid mound squelches softly across the ground, leaving a trail of hissing goo in $HISHER path.",
+    {"Кислотный ком с тихим хлюпаньем ползёт по земле, оставляя за собой след шипящей слизи.",
         "растворять останки", "Питание",
         {"обдаёт слизью", "окатывает", "заливает", {0}}},
-    {"This monstrous centipede's incisors are imbued with a horrible venom that will slowly kill $HISHER prey.",
+    {"Жвалы этой чудовищной сороконожки напитаны жутким ядом, который медленно убивает добычу.",
         "поедать останки", "Еда",
         {"колет", "жалит", {0}}},
-    {"This lumbering creature carries an enormous club that $HESHE can swing with incredible force.",
+    {"Это неуклюжее создание носит огромную дубину и обрушивает её с невероятной силой.",
         "изучать останки", "Изучение",
         {"бьёт дубиной", "колотит", "лупит", {0}}},
-    {"The horrifying bog monster dwells beneath the surface of mud-filled swamps. When $HISHER prey ventures into the mud, the bog monster will ensnare the unsuspecting victim in $HISHER pale tentacles and squeeze its life away.",
+    {"Жуткий болотник обитает под поверхностью грязевых топей. Когда добыча забредает в грязь, болотник опутывает ничего не подозревающую жертву бледными щупальцами и выдавливает из неё жизнь.",
         "высасывать останки", "Питание",
         {"сжимает", "душит", "давит", {0}}},
-    {"Ancient ogres versed in the eldritch arts have assembled this totem and imbued $HIMHER with occult power.",
+    {"Древние огры, сведущие в тайных искусствах, собрали этот тотем и наделили его оккультной силой.",
         "созерцать останки", "Созерцание",
         {"бьёт", {0}}},
-    {"The spider's red eyes pierce the darkness in search of enemies to ensnare with $HISHER projectile webs and dissolve with deadly poison.",
+    {"Красные глаза паука пронзают тьму в поисках врагов, которых можно опутать метко брошенной паутиной и растворить смертельным ядом.",
         "высасывать останки", "Питание",
         {"кусает", "жалит", {0}}},
-    {"This contraption hums with electrical charge that $HISHER embedded crystals and magical sigils can direct at intruders in deadly arcs.",
+    {"Это устройство гудит от электрического заряда, который встроенные кристаллы и магические знаки обрушивают на незваных гостей смертоносными дугами.",
         "созерцать останки", "Созерцание",
         {"бьёт током", {0}}},
-    {"An ethereal blue flame dances through the air, flickering and pulsing in time to an otherworldly rhythm.",
+    {"Призрачное синее пламя танцует в воздухе, мерцая и пульсируя в такт неземному ритму.",
         "поглощать останки", "Питание",
         {"опаляет", "обжигает", {0}}},
-    {"The wraith's hollow eye sockets stare hungrily at the world from $HISHER emaciated frame, and $HISHER long, bloodstained nails grope ceaselessly at the air for a fresh victim.",
+    {"Пустые глазницы умертвия жадно взирают на мир с иссохшего лица, а длинные окровавленные когти без устали шарят в воздухе в поисках новой жертвы.",
         "пожирать останки", "Питание",
         {"хватает", "царапает", "кусает", {0}}},
-    {"The zombie is the accursed product of a long-forgotten ritual. Perpetually decaying flesh hangs from $HISHER bones in shreds and releases a flammable stench that will induce violent nausea with one whiff.",
+    {"Зомби - проклятое порождение давно забытого ритуала. С его костей клочьями свисает вечно гниющая плоть, источая горючее зловоние: одного вдоха хватит, чтобы скрутило от тошноты.",
         "раздирать останки", "Еда",
         {"бьёт", "кусает", {0}}},
-    {"An enormous, disfigured creature covered in phlegm and warts, the troll regenerates very quickly and attacks with astonishing strength. Many adventures have ended at $HISHER misshapen hands.",
+    {"Огромное уродливое создание в слизи и бородавках, тролль очень быстро восстанавливается и бьёт с поразительной силой. Немало приключений окончилось в его корявых лапах.",
         "поедать останки", "Еда",
         {"бьёт дубиной", "колотит", "лупит", "молотит", "избивает"}},
-    {"This ogre is bent with age, but what $HESHE has lost in physical strength, $HESHE has more than gained in occult power.",
+    {"Этот огр согбен годами, но всё, что он утратил в телесной силе, он с лихвой восполнил оккультной мощью.",
         "проводить ритуал над останками", "Ритуал",
         {"бьёт дубиной", "колотит", {0}},
         {0},
         "распевает на грубом гортанном наречии!"},
-    {"The serpentine naga live beneath the subterranean waters and emerge to attack unsuspecting adventurers.",
+    {"Змееподобные наги живут под подземными водами и выныривают, чтобы напасть на беспечных искателей приключений.",
         "изучать останки", "Изучение",
         {"царапает", "кусает", "хлещет хвостом", {0}}},
-    {"A serpent wreathed in flames and carrying a burning lash, salamanders dwell in lakes of fire and emerge when they sense a nearby victim, leaving behind a trail of glowing embers.",
+    {"Змеи в венце из пламени и с пылающим бичом, саламандры обитают в огненных озёрах и выползают, почуяв поблизости жертву, а за ними тянется след тлеющих углей.",
         "изучать останки", "Изучение",
         {"хлещет", "стегает", {0}}},
-    {"This rare subspecies of bloat is little more than a thin membrane surrounding a bladder of highly explosive gases. The slightest stress will cause $HIMHER to rupture in spectacular and deadly fashion.",
+    {"Этот редкий подвид пузыря - всего лишь тонкая оболочка вокруг мешка с крайне взрывоопасными газами. От малейшего толчка он лопнет - зрелищно и смертоносно.",
         "созерцать останки", "Созерцание",
         {"толкает", {0}},
         "детонирует с чудовищной силой!"},
-    {"An elf of the deep, the dar blademaster leaps toward $HISHER enemies with frightening speed to engage in deadly swordplay.",
+    {"Эльф глубин, дарский мечник с пугающей быстротой бросается на врагов, чтобы сойтись с ними в смертельном поединке.",
         "изучать останки", "Изучение",
         {"задевает", "режет", "рассекает", "рубит", "колет"}},
-    {"The dar priestess carries a host of religious relics that jangle as $HESHE walks.",
+    {"Дарская жрица носит множество священных реликвий, которые звенят при каждом её шаге.",
         "молиться над останками", "Молитва",
         {"режет", "рассекает", {0}}},
-    {"The dar battlemage's eyes glow like embers and $HISHER hands radiate an occult heat.",
+    {"Глаза дарского боевого мага горят, как угли, а руки источают оккультный жар.",
         "преображать останки", "Преображение",
         {"режет", {0}}},
-    {"A jelly subsisting on a diet of acid mounds will eventually express the characteristics of $HISHER prey, corroding any unprotected weapons or armor that come in contact with $HIMHER.",
+    {"Желе, питающееся кислотными комами, со временем перенимает черты своей добычи и разъедает любое незащищённое оружие или броню, которые его касаются.",
         "преображать останки", "Преображение",
         {"обжигает", {0}}},
-    {"Half man and half horse, the centaur is an expert with the bow and arrow -- hunter and steed fused into a single creature.",
+    {"Наполовину человек, наполовину конь, кентавр - мастер лука и стрел: охотник и скакун, слитые в одно существо.",
         "изучать останки", "Изучение",
         {"стреляет в", {0}}},
-    {"A strange and horrifying creature of the earth's deepest places, larger than an ogre but capable of squeezing through tiny openings. When hungry, the underworm will burrow behind the walls of a cavern and lurk dormant and motionless -- often for months -- until $HESHE can feel the telltale vibrations of nearby prey.",
+    {"Странное и жуткое создание глубочайших недр: он крупнее огра, но протискивается в крошечные щели. Проголодавшись, подземный червь зарывается в стену пещеры и затаивается без движения - порой на месяцы, - пока не почует выдающую добычу дрожь.",
         "пожирать останки", "Питание",
         {"бьёт", "кусает", "хлещет хвостом", {0}}},
-    {"An ancient statue of an unrecognizable humanoid figure, the sentinel holds aloft a crystal that gleams with ancient warding magic. Sentinels are always found in groups, and each will attempt to repair any damage done to the others.",
+    {"Древняя статуя неузнаваемой человекоподобной фигуры, часовой держит над головой кристалл, сияющий древней охранной магией. Часовые всегда стоят группами, и каждый старается исцелить урон, нанесённый остальным.",
         "сосредоточиться на останках", "Сосредоточение",
         {"бьёт", {0}}},
-    {"This spring-loaded contraption fires darts that are imbued with a strength-sapping poison.",
+    {"Это пружинное устройство стреляет дротиками, пропитанными ядом, который отнимает силу.",
         "созерцать останки", "Созерцание",
         {"колет", {0}}},
-    {"This tentacled nightmare will emerge from the subterranean waters to ensnare and devour any creature foolish enough to set foot into $HISHER lake.",
+    {"Этот кошмар со щупальцами выныривает из подземных вод, чтобы схватить и сожрать любое существо, которому хватит глупости ступить в его озеро.",
         "пожирать останки", "Питание",
         {"шлёпает", "разит", "колотит", {0}}},
-    {"The desiccated form of an ancient sorcerer, animated by dark arts and lust for power, commands the obedience of the infernal planes. $HISHER essence is anchored to reality by a phylactery that is always in $HISHER possession, and the lich cannot die unless $HISHER phylactery is destroyed.",
+    {"Иссохшее тело древнего колдуна, оживлённое тёмными искусствами и жаждой власти, повелевает адскими планами. Его суть привязана к миру филактерией, которую он всегда держит при себе, и лич не может умереть, пока его филактерия цела.",
         "зачаровывать останки", "Чары",
         {"задевает", {0}},
         {0},
         "хрипло произносит жуткое заклинание!"},
-    {"This gem was the fulcrum of a dark rite, performed centuries ago, that bound the soul of an ancient and terrible sorcerer. Hurry and destroy the gem, before the lich can gather its power and regenerate its corporeal form!",
+    {"Этот самоцвет был средоточием тёмного обряда, совершённого века назад: он сковал душу древнего и страшного колдуна. Скорее уничтожь самоцвет, пока лич не собрался с силами и не восстановил своё телесное обличье!",
         "зачаровывать останки", "Чары",
         {"задевает", {0}},
         {0},
         "клубится тёмным колдовством - лич вновь обретает плоть!"},
-    {"A tiny humanoid sparkles in the gloom, the hum of $HISHER beating wings punctuated by intermittent peals of high-pitched laughter. What $HESHE lacks in physical endurance, $HESHE makes up for with $HISHER wealth of mischievous magical abilities.",
+    {"В полумраке искрится крошечное человекоподобное создание; жужжание крылышек то и дело прерывается взрывами пронзительного смеха. Чего пикси недостаёт в выносливости, то с лихвой восполняет богатый запас озорной магии.",
         "посыпать пыльцой останки", "Пыльца",
         {"колет", {0}}},
-    {"A silhouette of mournful rage against an empty backdrop, the phantom slips through the dungeon invisibly in clear air, leaving behind glowing droplets of ectoplasm and the cries of $HISHER unsuspecting victims.",
+    {"Силуэт скорбной ярости на пустом фоне, фантом невидимкой скользит по подземелью в чистом воздухе, оставляя за собой светящиеся капли эктоплазмы и крики ничего не подозревавших жертв.",
         "пронизывать останки", "Проникновение",
         {"бьёт", {0}}},
-    {"This infernal contraption spits blasts of flame at intruders.",
+    {"Это адское устройство плюётся сгустками пламени в незваных гостей.",
         "испепелять останки", "Испепеление",
         {"колет", {0}}},
-    {"This trickster demon moves with astonishing speed and delights in stealing from $HISHER enemies and blinking away.",
+    {"Этот бес-обманщик движется с поразительной быстротой и обожает обворовать врага и тут же исчезнуть.",
         "препарировать останки", "Препарирование",
         {"рассекает", "режет", {0}}},
-    {"A creature of inchoate rage made flesh, the fury's moist wings beat loudly in the darkness.",
+    {"Слепая ярость, обретшая плоть: влажные крылья фурии громко хлопают во тьме.",
         "бичевать останки", "Бичевание",
         {"лупит", "хлещет", "карает", {0}}},
-    {"This unholy specter stalks the deep places of the earth without fear, impervious to conventional attacks.",
+    {"Этот нечестивый призрак без страха бродит по глубинам земли, неуязвимый для обычных атак.",
         "осквернять останки", "Осквернение",
         {"бьёт", {0}}},
-    {"This seething, towering nightmare of fleshy tentacles slinks through the bowels of the world. The tentacle horror's incredible strength and regeneration make $HIMHER one of the most fearsome creatures of the dungeon.",
+    {"Этот бурлящий исполинский кошмар из мясистых щупалец ползает по недрам мира. Невероятная сила и способность к восстановлению делают щупальцевый ужас одним из самых страшных созданий подземелья.",
         "высасывать останки", "Питание",
         {"шлёпает", "колотит", "давит", {0}}},
-    {"A statue animated by an ancient and tireless magic, the golem does not regenerate and attacks with only moderate strength, but $HISHER stone form can withstand incredible damage before collapsing into rubble.",
+    {"Статуя, оживлённая древней и неутомимой магией: голем не восстанавливается и бьёт не так уж сильно, но его каменное тело выдерживает невероятный урон, прежде чем рассыпаться грудой щебня.",
         "баюкать останки", "Баюкание",
         {"бьёт наотмашь", "бьёт", "пинает", {0}}},
-    {"An ancient serpent of the world's deepest places, the dragon's immense form belies its lightning-quick speed and testifies to $HISHER breathtaking strength. An undying furnace of white-hot flames burns within $HISHER scaly hide, and few could withstand a single moment under $HISHER infernal lash.",
+    {"Древний змей глубочайших недр мира: громадное тело дракона обманчиво скрывает молниеносную быстроту и говорит о его поразительной силе. Под чешуйчатой шкурой пылает неугасимое горнило добела раскалённого пламени, и мало кто выдержит хоть миг под его адским бичом.",
         "пожирать останки", "Питание",
         {"царапает", "хлещет хвостом", "кусает", {0}}},
 
-    {"Taller, stronger and smarter than other goblins, the warlord commands the loyalty of $HISHER kind and can summon them into battle.",
+    {"Выше, сильнее и умнее прочих гоблинов, вождь пользуется преданностью сородичей и может призвать их в бой.",
         "петь над останками", "Песнопение",
         {"рубит", "режет", "колет", "пронзает", {0}},
         {0},
         "издаёт оглушительный боевой клич!"},
-    {"This blob of jet-black goo is as rare as $HESHE is deadly. Few creatures of the dungeon can withstand $HISHER caustic assault. Beware.",
+    {"Этот ком угольно-чёрной слизи столь же редок, сколь и смертоносен. Мало кто из обитателей подземелья выдержит его едкий натиск. Берегись.",
         "поглощать останки", "Питание",
         {"мажет", "обдаёт слизью", "заливает слизью", {0}}},
-    {"This vampire lives a solitary life deep underground, consuming any warm-blooded creature unfortunate enough to venture near $HISHER lair.",
+    {"Этот вампир живёт в одиночестве глубоко под землёй и пожирает любое теплокровное существо, которому не повезёт забрести к его логову.",
         "высасывать останки", "Питьё",
         {"задевает", "кусает", "вонзает клыки в", {0}},
         {0},
         "распахивает плащ и рассыпается стаей летучих мышей!"},
-    {"An elemental creature from another plane of existence, the infernal flamedancer burns with such intensity that $HESHE is painful to behold.",
+    {"Стихийное создание с иного плана бытия, адский огненный плясун пылает так яростно, что на него больно смотреть.",
         "сжигать останки", "Питание",
         {"опаляет", "обжигает", "испепеляет", {0}}},
 
-    {"Eldritch forces have coalesced to form this flickering, ethereal weapon.",
+    {"Тайные силы слились воедино и создали это мерцающее призрачное оружие.",
         "созерцать останки", "Созерцание",
         {"задевает", {0}}},
-    {"Eldritch energies bound up in your equipment have leapt forth to project this spectral image.",
+    {"Тайная энергия, скованная в твоём снаряжении, вырвалась наружу и создала этот призрачный образ.",
         "созерцать останки", "Созерцание",
         {"бьёт", {0}}},
-    {"Guarding the room is a weathered stone statue of a knight carrying a battleaxe, connected to the glowing glyphs on the floor by invisible strands of enchantment.",
+    {"Комнату охраняет обветренная каменная статуя рыцаря с боевым топором, связанная со светящимися знаками на полу невидимыми нитями чар.",
         "созерцать останки", "Созерцание",
         {"разит", {0}}},
-    {"A statue of a sword-wielding angel surveys the room, connected to the glowing glyphs on the floor by invisible strands of enchantment.",
+    {"Статуя ангела с мечом обозревает комнату, связанная со светящимися знаками на полу невидимыми нитями чар.",
         "созерцать останки", "Созерцание",
         {"разит", {0}}},
-    {"A spectral outline of a knight carrying a battleaxe casts an ethereal light on $HISHER surroundings.",
+    {"Призрачный силуэт рыцаря с боевым топором озаряет всё вокруг неземным светом.",
         "созерцать останки", "Созерцание",
         {"разит", {0}}},
-    {"An immortal presence stalks through the dungeon, implacably hunting that which was taken... and the one who took it.",
+    {"Бессмертное присутствие бродит по подземелью, неумолимо выслеживая то, что было взято... и того, кто это взял.",
         "созерцать останки", "Созерцание",
         {"разит", {0}}},
-    {"A prism of shoulder-high mirrored surfaces gleams in the darkness.",
+    {"Призма из зеркальных граней высотой по плечо поблёскивает во тьме.",
         "созерцать останки", "Созерцание",
         {"разит", {0}}},
 
-    {"The unicorn's flowing mane and tail shine with rainbow light, $HISHER horn glows with healing and protective magic, and $HISHER eyes implore you to always chase your dreams. Unicorns are rumored to be attracted to virgins -- is there a hint of accusation in $HISHER gaze?",
+    {"Струящиеся грива и хвост единорога сияют радужным светом, рог светится целительной и защитной магией, а глаза умоляют тебя всегда следовать за мечтой. Говорят, единорогов тянет к девственникам - уж не упрёк ли читается в его взгляде?",
         "освящать останки", "Освящение",
         {"колет", "пронзает", "поддевает рогом", {0}}},
-    {"A whirling desert storm given human shape, the ifrit's twin scimitars flicker in the darkness and $HISHER eyes burn with otherworldly zeal.",
+    {"Вихрь пустынной бури в человеческом облике: парные ятаганы ифрита сверкают во тьме, а глаза горят неземным рвением.",
         "поглощать останки", "Поглощение",
         {"режет", "рубит", "терзает", {0}}},
-    {"This legendary bird shines with a brilliant light, and $HISHER wings crackle and pop like embers as they beat the air. When $HESHE dies, legend has it that an egg will form and a newborn phoenix will rise from its ashes.",
+    {"Эта легендарная птица сияет ярким светом, а её крылья трещат и щёлкают, как угли, рассекая воздух. Легенда гласит, что после гибели феникса появляется яйцо, и из пепла восстаёт новорождённый феникс.",
         "сжигать останки", "Сожжение",
         {"клюёт", "царапает", "раздирает когтями", {0}}},
-    {"Cradled in a nest of cooling ashes, the translucent membrane of the phoenix egg reveals a yolk that glows brighter by the second.",
+    {"Яйцо феникса лежит в гнезде из остывающего пепла, и сквозь полупрозрачную оболочку видно, как желток с каждой секундой светится всё ярче.",
         "сжигать останки", "Сожжение",
         {"задевает", {0}},
         {0},
         "раскалывается, и из пепла восстаёт новорождённый феникс!"},
-    {"This mangrove dryad is as old as the earth, and $HISHER gnarled figure houses an ancient power. When angered, $HESHE can call upon the forces of nature to bind $HISHER foes and tear them to shreds.",
+    {"Эта мангровая дриада стара, как сама земля, и в её узловатом теле живёт древняя сила. В гневе она призывает силы природы, чтобы сковать врагов и разорвать их в клочья.",
         "поглощать останки", "Поглощение",
         {"хлещет", "стегает", "бьёт", "терзает", {0}}},
 };
 
 const mutation mutationCatalog[NUMBER_MUTATORS] = {
     //Title         textColor       healthFactor    moveSpdMult attackSpdMult   defMult damMult DF% DFtype  light   monstFlags  abilityFlags    forbiddenFlags      forbiddenAbilities      canBeNegated
-    {"explosive",   &orange,        50,             100,        100,            50,     100,    0,  DF_MUTATION_EXPLOSION, EXPLOSIVE_BLOAT_LIGHT, 0, MA_DF_ON_DEATH, MONST_SUBMERGES, 0,
-        "A rare mutation will cause $HIMHER to explode violently when $HESHE dies.",    true},
-    {"infested",    &lichenColor,   50,             100,        100,            50,     100,    0,  DF_MUTATION_LICHEN, 0, 0,   MA_DF_ON_DEATH, 0,               0,
-        "$HESHE has been infested by deadly lichen spores; poisonous fungus will spread from $HISHER corpse when $HESHE dies.", true},
-    {"agile",       &lightBlue,     100,            50,         100,            150,    100,    -1, 0,      0,      MONST_FLEES_NEAR_DEATH, 0, MONST_FLEES_NEAR_DEATH, 0,
-        "A rare mutation greatly enhances $HISHER mobility.",   false},
-    {"juggernaut",  &brown,         300,            200,        200,            75,     200,    -1, 0,      0,      0,          MA_ATTACKS_STAGGER, MONST_MAINTAINS_DISTANCE, 0,
-        "A rare mutation has hardened $HISHER flesh, increasing $HISHER health and power but compromising $HISHER speed.",  false},
-    {"grappling",   &tanColor,      150,            100,        100,            50,     100,    -1, 0,      0,      0,          MA_SEIZES,      MONST_MAINTAINS_DISTANCE, MA_SEIZES,
-        "A rare mutation has caused suckered tentacles to sprout from $HISHER frame, increasing $HISHER health and allowing $HIMHER to grapple with $HISHER prey.", true},
-    {"vampiric",    &red,           100,            100,        100,            100,    100,    -1, 0,      0,      0,          MA_TRANSFERENCE, MONST_MAINTAINS_DISTANCE, MA_TRANSFERENCE,
-        "A rare mutation allows $HIMHER to heal $HIMSELFHERSELF with every attack.",    true},
-    {"toxic",       &green,         100,            100,        200,            100,    20,     -1, 0,      0,      0,          (MA_CAUSES_WEAKNESS | MA_POISONS), MONST_MAINTAINS_DISTANCE, (MA_CAUSES_WEAKNESS | MA_POISONS),
-        "A rare mutation causes $HIMHER to poison $HISHER victims and sap their strength with every attack.",   true},
-    {"reflective",  &darkTurquoise, 100,            100,        100,            100,    100,    -1, 0,      0,      MONST_REFLECT_50, 0,         (MONST_REFLECT_50 | MONST_ALWAYS_USE_ABILITY), 0,
-        "A rare mutation has coated $HISHER flesh with reflective scales.",     true},
+    {"взрывной",   &orange,        50,             100,        100,            50,     100,    0,  DF_MUTATION_EXPLOSION, EXPLOSIVE_BLOAT_LIGHT, 0, MA_DF_ON_DEATH, MONST_SUBMERGES, 0,
+        "Из-за редкой мутации после смерти $HESHE яростно взорвётся.",    true},
+    {"заражённый",    &lichenColor,   50,             100,        100,            50,     100,    0,  DF_MUTATION_LICHEN, 0, 0,   MA_DF_ON_DEATH, 0,               0,
+        "$HESHE заражен$a спорами смертоносного лишайника: после смерти из $HISHER трупа расползётся ядовитый грибок.", true},
+    {"проворный",       &lightBlue,     100,            50,         100,            150,    100,    -1, 0,      0,      MONST_FLEES_NEAR_DEATH, 0, MONST_FLEES_NEAR_DEATH, 0,
+        "Редкая мутация сильно повысила $HISHER подвижность.",   false},
+    {"громила",  &brown,         300,            200,        200,            75,     200,    -1, 0,      0,      0,          MA_ATTACKS_STAGGER, MONST_MAINTAINS_DISTANCE, 0,
+        "Редкая мутация закалила $HISHER плоть: здоровье и сила выросли, но скорость упала.",  false},
+    {"хватающий",   &tanColor,      150,            100,        100,            50,     100,    -1, 0,      0,      0,          MA_SEIZES,      MONST_MAINTAINS_DISTANCE, MA_SEIZES,
+        "Из-за редкой мутации на $HISHER теле выросли щупальца с присосками: здоровья стало больше, и теперь $HESHE может хватать добычу.", true},
+    {"вампирский",    &red,           100,            100,        100,            100,    100,    -1, 0,      0,      0,          MA_TRANSFERENCE, MONST_MAINTAINS_DISTANCE, MA_TRANSFERENCE,
+        "Благодаря редкой мутации $HESHE исцеляется при каждой атаке.",    true},
+    {"ядовитый",       &green,         100,            100,        200,            100,    20,     -1, 0,      0,      0,          (MA_CAUSES_WEAKNESS | MA_POISONS), MONST_MAINTAINS_DISTANCE, (MA_CAUSES_WEAKNESS | MA_POISONS),
+        "Благодаря редкой мутации $HESHE каждой атакой отравляет жертв и отнимает у них силу.",   true},
+    {"зеркальный",  &darkTurquoise, 100,            100,        100,            100,    100,    -1, 0,      0,      MONST_REFLECT_50, 0,         (MONST_REFLECT_50 | MONST_ALWAYS_USE_ABILITY), 0,
+        "Редкая мутация покрыла $HISHER тело зеркальной чешуёй.",     true},
 };
 
 const monsterClass monsterClassCatalog[MONSTER_CLASS_COUNT] = {
@@ -1543,46 +1543,46 @@ const char itemGemsRef[NUMBER_ITEM_GEMS][30] = {
 };
 
 itemTable keyTable[NUMBER_KEY_TYPES] = {
-    {"ключ от двери",            "", "", 1, 0,   0, 0, {0,0,0}, true, false, 0, false, "The notches on this ancient iron key are well worn; its leather lanyard is battered by age. What door might it open?"},
-    {"ключ от клетки",            "", "", 1, 0,   0, 0, {0,0,0}, true, false, 0, false, "The rust accreted on this iron key has been stained with flecks of blood; it must have been used recently. What cage might it open?"},
-    {"хрустальная сфера",         "", "", 1, 0,   0, 0, {0,0,0}, true, false, 0, false, "A faceted orb, seemingly cut from a single crystal, sparkling and perpetually warm to the touch. What manner of device might such an object activate?"},
+    {"ключ от двери",            "", "", 1, 0,   0, 0, {0,0,0}, true, false, 0, false, "Бородка этого старинного железного ключа сильно стёрта, кожаный шнурок истрёпан временем. Какую дверь он открывает?"},
+    {"ключ от клетки",            "", "", 1, 0,   0, 0, {0,0,0}, true, false, 0, false, "Ржавчина на этом железном ключе в пятнышках крови - видно, им пользовались недавно. Какую клетку он открывает?"},
+    {"хрустальная сфера",         "", "", 1, 0,   0, 0, {0,0,0}, true, false, 0, false, "Гранёная сфера, словно выточенная из цельного кристалла, искрится и всегда тепла на ощупь. Какое устройство может пробудить такой предмет?"},
 };
 
 itemTable foodTable[NUMBER_FOOD_KINDS] = {
-    {"паёк",      "", "", 3, 25,  0, 1800, {0,0,0}, true, false, 0, false, "A ration of food. Was it left by former adventurers? Is it a curious byproduct of the subterranean ecosystem?"},
-    {"манго",               "", "", 1, 15,  0, 1550, {0,0,0}, true, false, 0, false, "An odd fruit to be found so deep beneath the surface of the earth, but only slightly less filling than a ration of food."}
+    {"паёк",      "", "", 3, 25,  0, 1800, {0,0,0}, true, false, 0, false, "Паёк. Оставили ли его прежние искатели приключений? Или это странный плод подземной экосистемы?"},
+    {"манго",               "", "", 1, 15,  0, 1550, {0,0,0}, true, false, 0, false, "Странный фрукт для таких глубин, но сытный - лишь немного уступает пайку."}
 };
 
 itemTable weaponTable[NUMBER_WEAPON_KINDS] = {
-    {"кинжал",              "", "", 10, 190,        12, 0, {3, 4,  1},     true, false, 0, false, "A simple iron dagger with a well-worn wooden handle. Daggers will deal quintuple damage upon a successful sneak attack instead of triple damage."},
-    {"меч",               "", "", 10, 440,        14, 0, {7, 9,  1},     true, false, 0, false, "The razor-sharp length of steel blade shines reassuringly."},
-    {"палаш",          "", "", 10, 990,        19, 0, {14, 22, 1},    true, false, 0, false, "This towering blade inflicts heavy damage by investing its heft into every cut."},
+    {"кинжал",              "", "", 10, 190,        12, 0, {3, 4,  1},     true, false, 0, false, "Простой железный кинжал с потёртой деревянной рукоятью. При удачной скрытной атаке кинжал наносит не тройной, а пятикратный урон."},
+    {"меч",               "", "", 10, 440,        14, 0, {7, 9,  1},     true, false, 0, false, "Острый как бритва стальной клинок обнадёживающе блестит."},
+    {"палаш",          "", "", 10, 990,        19, 0, {14, 22, 1},    true, false, 0, false, "Этот огромный клинок наносит тяжёлый урон, вкладывая свой вес в каждый удар."},
 
-    {"кнут",                "", "", 10, 440,        14, 0, {3, 5,  1},     true, false, 0, false, "The lash from this coil of braided leather can tear bark from trees, and it will reach opponents up to five spaces away."},
-    {"рапира",              "", "", 10, 440,        15, 0, {3, 5,  1},     true, false, 0, false, "This blade is thin and flexible, designed for deft and rapid maneuvers. It inflicts less damage than comparable weapons, but permits you to attack twice as quickly. If there is one space between you and an enemy and you step directly toward it, you will perform a devastating lunge attack, which deals triple damage and never misses."},
-    {"цеп",               "", "", 10, 440,        17, 0, {9, 15, 1},     true, false, 0, false, "This spiked iron ball can be whirled at the end of its chain in synchronicity with your movement, allowing you a free attack whenever moving between two spaces that are adjacent to an enemy."},
+    {"кнут",                "", "", 10, 440,        14, 0, {3, 5,  1},     true, false, 0, false, "Удар этого плетёного кожаного кнута сдирает кору с деревьев и достаёт противников на расстоянии до пяти клеток."},
+    {"рапира",              "", "", 10, 440,        15, 0, {3, 5,  1},     true, false, 0, false, "Этот тонкий гибкий клинок создан для ловких и быстрых движений. Он наносит меньше урона, чем сходное оружие, зато позволяет атаковать вдвое быстрее. Если между тобой и врагом одна клетка и ты шагнёшь прямо к нему, то совершишь сокрушительный выпад: тройной урон без промаха."},
+    {"цеп",               "", "", 10, 440,        17, 0, {9, 15, 1},     true, false, 0, false, "Этот шипастый железный шар на цепи можно раскручивать в такт шагам: каждый раз, когда ты переходишь между двумя клетками рядом с врагом, ты получаешь бесплатную атаку."},
 
-    {"булава",                "", "", 10, 660,        16, 0, {16, 20, 1},    true, false, 0, false, "The iron flanges at the head of this weapon inflict substantial damage with every weighty blow. Because of its heft, it takes an extra turn to recover when it hits, and will push your opponent backward if there is room."},
-    {"боевой молот",          "", "", 10, 1100,       20, 0, {25, 35, 1},    true, false, 0, false, "Few creatures can withstand the crushing blow of this towering mass of lead and steel, but only the strongest of adventurers can effectively wield it. Because of its heft, it takes an extra turn to recover when it hits, and will push your opponent backward if there is room."},
+    {"булава",                "", "", 10, 660,        16, 0, {16, 20, 1},    true, false, 0, false, "Железные перья на навершии этого оружия наносят серьёзный урон каждым увесистым ударом. Из-за тяжести после попадания нужен лишний ход, чтобы прийти в себя, а противника отбрасывает назад, если есть куда."},
+    {"боевой молот",          "", "", 10, 1100,       20, 0, {25, 35, 1},    true, false, 0, false, "Мало кто выдержит сокрушительный удар этой громадины из свинца и стали, но толком владеть ею могут лишь сильнейшие из искателей приключений. Из-за тяжести после попадания нужен лишний ход, чтобы прийти в себя, а противника отбрасывает назад, если есть куда."},
 
-    {"копьё",               "", "", 10, 330,        13, 0, {4, 5, 1},      true, false, 0, false, "A slender wooden rod tipped with sharpened iron. The reach of the spear permits you to simultaneously attack an adjacent enemy and the enemy directly behind it."},
-    {"боевая пика",            "", "", 10, 880,        18, 0, {11, 15, 1},    true, false, 0, false, "A long steel pole ending in a razor-sharp point. The reach of the pike permits you to simultaneously attack an adjacent enemy and the enemy directly behind it."},
+    {"копьё",               "", "", 10, 330,        13, 0, {4, 5, 1},      true, false, 0, false, "Тонкое деревянное древко с заострённым железным наконечником. Длина копья позволяет разом атаковать соседнего врага и врага прямо за ним."},
+    {"боевая пика",            "", "", 10, 880,        18, 0, {11, 15, 1},    true, false, 0, false, "Длинное стальное древко с острым как бритва наконечником. Длина пики позволяет разом атаковать соседнего врага и врага прямо за ним."},
 
-    {"топор",                 "", "", 10, 550,        15, 0, {7, 9, 1},      true, false, 0, false, "The blunt iron edge on this axe glints in the darkness. The arc of its swing permits you to attack all adjacent enemies simultaneously."},
-    {"секира",             "", "", 10, 990,        19, 0, {12, 17, 1},    true, false, 0, false, "The enormous steel head of this war axe puts considerable heft behind each stroke. The arc of its swing permits you to attack all adjacent enemies simultaneously."},
+    {"топор",                 "", "", 10, 550,        15, 0, {7, 9, 1},      true, false, 0, false, "Тупое железное лезвие этого топора поблёскивает во тьме. Широкий замах позволяет атаковать всех соседних врагов разом."},
+    {"секира",             "", "", 10, 990,        19, 0, {12, 17, 1},    true, false, 0, false, "Огромное стальное лезвие этой секиры придаёт каждому удару изрядную тяжесть. Широкий замах позволяет атаковать всех соседних врагов разом."},
 
-    {"дротик",                "", "", 0,  15,         10, 0, {2, 4,  1},     true, false, 0, false, "These simple metal spikes are weighted to fly true and sting their prey with a flick of the wrist."},
-    {"зажигательный дротик",     "", "", 10, 25,         12, 0, {1, 2,  1},     true, false, 0, false, "The barbed spike on each of these darts is designed to stick to its target while the compounds strapped to its length explode into flame."},
-    {"метательное копьё",             "", "", 10, 40,         15, 0, {3, 11, 3},     true, false, 0, false, "This length of metal is weighted to keep the spike at its tip foremost as it sails through the air."},
+    {"дротик",                "", "", 0,  15,         10, 0, {2, 4,  1},     true, false, 0, false, "Эти простые металлические шипы утяжелены, чтобы лететь точно и жалить добычу лёгким движением кисти."},
+    {"зажигательный дротик",     "", "", 10, 25,         12, 0, {1, 2,  1},     true, false, 0, false, "Зазубренный шип каждого из этих дротиков застревает в цели, а привязанная к древку смесь вспыхивает пламенем."},
+    {"метательное копьё",             "", "", 10, 40,         15, 0, {3, 11, 3},     true, false, 0, false, "Это металлическое древко утяжелено так, чтобы в полёте наконечник всегда смотрел вперёд."},
 };
 
 itemTable armorTable[NUMBER_ARMOR_KINDS] = {
-    {"кожаный доспех",   "", "", 10, 250,        10, 0, {30,30,0},      true, false, 0, false, "This lightweight armor offers basic protection."},
-    {"чешуйчатый доспех",      "", "", 10, 350,        12, 0, {40,40,0},      true, false, 0, false, "Bronze scales cover the surface of treated leather, offering greater protection than plain leather with minimal additional weight."},
-    {"кольчуга",      "", "", 10, 500,        13, 0, {50,50,0},      true, false, 0, false, "Interlocking metal links make for a tough but flexible suit of armor."},
-    {"пластинчатый доспех",     "", "", 10, 800,        15, 0, {70,70,0},      true, false, 0, false, "Overlapping strips of metal horizontally encircle a chain mail base, offering an additional layer of protection at the cost of greater weight."},
-    {"ламеллярный доспех",     "", "", 10, 1000,       17, 0, {90,90,0},      true, false, 0, false, "Thick plates of metal are embedded into a chain mail base, providing the wearer with substantial protection."},
-    {"латный доспех",     "", "", 10, 1300,       19, 0, {110,110,0},    true, false, 0, false, "Enormous plates of metal are joined together into a suit that provides unmatched protection to any adventurer strong enough to bear its staggering weight."}
+    {"кожаный доспех",   "", "", 10, 250,        10, 0, {30,30,0},      true, false, 0, false, "Этот лёгкий доспех даёт простейшую защиту."},
+    {"чешуйчатый доспех",      "", "", 10, 350,        12, 0, {40,40,0},      true, false, 0, false, "Бронзовые чешуйки покрывают выделанную кожу: защита лучше, чем у простой кожи, а вес почти тот же."},
+    {"кольчуга",      "", "", 10, 500,        13, 0, {50,50,0},      true, false, 0, false, "Сплетённые металлические кольца образуют прочный, но гибкий доспех."},
+    {"пластинчатый доспех",     "", "", 10, 800,        15, 0, {70,70,0},      true, false, 0, false, "Внахлёст лежащие металлические полосы опоясывают кольчужную основу и дают ещё один слой защиты ценой большего веса."},
+    {"ламеллярный доспех",     "", "", 10, 1000,       17, 0, {90,90,0},      true, false, 0, false, "В кольчужную основу вделаны толстые металлические пластины, дающие владельцу серьёзную защиту."},
+    {"латный доспех",     "", "", 10, 1300,       19, 0, {110,110,0},    true, false, 0, false, "Огромные металлические пластины соединены в доспех, дающий непревзойдённую защиту любому, кому хватит сил вынести его чудовищный вес."}
 };
 
 const char weaponRunicNames[NUMBER_WEAPON_RUNIC_KINDS][30] = {
@@ -1613,142 +1613,142 @@ const char armorRunicNames[NUMBER_ARMOR_ENCHANT_KINDS][30] = {
 };
 
 itemTable staffTable[NUMBER_STAFF_KINDS] = {
-    {"молний",       itemWoods[0], "",   15, 1300,   0, BOLT_LIGHTNING,     {2,4,1}, false, false, 1,  false, "This staff conjures forth deadly arcs of electricity to damage to any number of creatures in a straight line."},
-    {"огненных стрел",        itemWoods[1], "",   15, 1300,   0, BOLT_FIRE,          {2,4,1}, false, false, 1,  false, "This staff unleashes bursts of magical fire. It will ignite flammable terrain and burn any creature that it hits. Creatures with an immunity to fire will be unaffected by the bolt."},
-    {"яда",          itemWoods[3], "",   10, 1200,   0, BOLT_POISON,        {2,4,1}, false, false, 1,  false, "The vile blast of this twisted staff will imbue its target with a deadly venom. Each turn, a creature that is poisoned will suffer one point of damage per dose of poison it has received, and poisoned creatures will not regenerate lost health until the poison clears."},
-    {"прокладки туннелей",       itemWoods[4], "",   10, 1000,   0, BOLT_TUNNELING,     {2,4,1}, false, false, 1,  false, "Bursts of magic from this staff will pass harmlessly through creatures but will reduce most obstructions to rubble."},
-    {"скачка",        itemWoods[5], "",   11, 1200,   0, BOLT_BLINKING,      {2,4,1}, false, false, 1,  false, "This staff will allow you to teleport in the chosen direction. Creatures and inanimate obstructions will block the teleportation."},
-    {"транса",    itemWoods[6], "",   6,  1000,   0, BOLT_ENTRANCEMENT,  {2,4,1}, false, false, 1,  false, "This staff will send creatures into a temporary trance, causing them to mindlessly mirror your movements. You can use the effect to cause one creature to attack another or to step into hazardous terrain, but the spell will be broken if you attack the creature under the effect."},
-    {"преграды",     itemWoods[7], "",   10, 1000,   0, BOLT_OBSTRUCTION,   {2,4,1}, false, false, 1,  false, "This staff will conjure a mass of impenetrable green crystal, preventing anything from moving through the affected area and temporarily entombing anything that is already there. The crystal will dissolve into the air as time passes. Higher level staffs will create larger obstructions."},
-    {"раздора",         itemWoods[8], "",   10, 1000,   0, BOLT_DISCORD,       {2,4,1}, false, false, 1,  false, "This staff will alter the perception of a creature and cause it to lash out indiscriminately. Strangers and allies alike will turn on the victim."},
-    {"вызова клинков",     itemWoods[9], "",   8,  1000,   0, BOLT_CONJURATION,   {2,4,1}, false, false, 1,  false, "A flick of this staff will summon a number of phantom blades to fight on your behalf."},
-    {"исцеления",         itemWoods[10], "",  5,  1100,   0, BOLT_HEALING,       {2,4,1}, false, false, -1, false, "This staff will heal any creature, friend or foe. Unfortunately, you cannot use this or any staff on yourself except by reflecting the bolt."},
-    {"ускорения",           itemWoods[11], "",  5,  900,    0, BOLT_HASTE,         {2,4,1}, false, false, -1, false, "This staff will temporarily double the speed of any creature, friend or foe. Unfortunately, you cannot use this or any staff on yourself except by reflecting the bolt."},
-    {"защиты",      itemWoods[12], "",  5,  900,    0, BOLT_SHIELDING,     {2,4,1}, false, false, -1, false, "This staff will bathe a creature in a protective light that will absorb all damage until it is depleted. Unfortunately, you cannot use this or any staff on yourself except by reflecting the bolt."},
+    {"молний",       itemWoods[0], "",   15, 1300,   0, BOLT_LIGHTNING,     {2,4,1}, false, false, 1,  false, "Этот посох порождает смертоносные электрические дуги, поражающие сколько угодно существ на прямой линии."},
+    {"огненных стрел",        itemWoods[1], "",   15, 1300,   0, BOLT_FIRE,          {2,4,1}, false, false, 1,  false, "Этот посох выпускает сгустки магического огня. Он поджигает горючую местность и обжигает любое существо, в которое попадёт. Существа, защищённые от огня, не пострадают."},
+    {"яда",          itemWoods[3], "",   10, 1200,   0, BOLT_POISON,        {2,4,1}, false, false, 1,  false, "Мерзкий заряд этого искривлённого посоха наполняет цель смертельным ядом. Каждый ход отравленное существо получает единицу урона за каждую полученную дозу яда и не восстанавливает здоровье, пока яд не выйдет."},
+    {"прокладки туннелей",       itemWoods[4], "",   10, 1000,   0, BOLT_TUNNELING,     {2,4,1}, false, false, 1,  false, "Заряды этого посоха безвредно проходят сквозь существ, но обращают большинство преград в щебень."},
+    {"скачка",        itemWoods[5], "",   11, 1200,   0, BOLT_BLINKING,      {2,4,1}, false, false, 1,  false, "Этот посох позволяет телепортироваться в выбранном направлении. Существа и неживые преграды останавливают перемещение."},
+    {"транса",    itemWoods[6], "",   6,  1000,   0, BOLT_ENTRANCEMENT,  {2,4,1}, false, false, 1,  false, "Этот посох погружает существ во временный транс, и они бездумно повторяют твои движения. Так можно заставить одно существо напасть на другое или шагнуть в опасную местность, но чары развеются, если ты атакуешь заворожённое существо."},
+    {"преграды",     itemWoods[7], "",   10, 1000,   0, BOLT_OBSTRUCTION,   {2,4,1}, false, false, 1,  false, "Этот посох создаёт глыбу непроницаемого зелёного кристалла: через неё ничто не пройдёт, а всё, что там уже было, временно окажется замуровано. Со временем кристалл растворяется в воздухе. Посохи высокого уровня создают преграды крупнее."},
+    {"раздора",         itemWoods[8], "",   10, 1000,   0, BOLT_DISCORD,       {2,4,1}, false, false, 1,  false, "Этот посох искажает восприятие существа, и оно бросается на всех без разбора. И чужие, и союзники обратятся против жертвы."},
+    {"вызова клинков",     itemWoods[9], "",   8,  1000,   0, BOLT_CONJURATION,   {2,4,1}, false, false, 1,  false, "Взмах этого посоха призывает несколько призрачных клинков, которые сражаются на твоей стороне."},
+    {"исцеления",         itemWoods[10], "",  5,  1100,   0, BOLT_HEALING,       {2,4,1}, false, false, -1, false, "Этот посох исцеляет любое существо - друга или врага. Увы, применить этот или любой другой посох к себе можно лишь отразив заряд."},
+    {"ускорения",           itemWoods[11], "",  5,  900,    0, BOLT_HASTE,         {2,4,1}, false, false, -1, false, "Этот посох на время вдвое ускоряет любое существо - друга или врага. Увы, применить этот или любой другой посох к себе можно лишь отразив заряд."},
+    {"защиты",      itemWoods[12], "",  5,  900,    0, BOLT_SHIELDING,     {2,4,1}, false, false, -1, false, "Этот посох окутывает существо защитным светом, который поглощает весь урон, пока не иссякнет. Увы, применить этот или любой другой посох к себе можно лишь отразив заряд."},
 };
 
 itemTable ringTable[NUMBER_RING_KINDS] = {
-    {"ясновидения",    itemGems[0], "",    1,  900,    0, 0, {1,3,1}, false, false, 1, false, "This ring of eldritch scrying will permit you to see through nearby walls and doors, within a radius determined by the level of the ring. A cursed ring of clairvoyance will blind you to your immediate surroundings."},
-    {"скрытности",         itemGems[1], "",    1,  800,    0, 0, {1,3,1}, false, false, 1, false, "This ring of silent passage will reduce your stealth range, making enemies less likely to notice you and more likely to lose your trail. Staying motionless and lurking in the shadows will make you even harder to spot. Cursed rings of stealth will increase your stealth range, making you easier to spot and to track."},
-    {"регенерации",    itemGems[2], "",    1,  750,    0, 0, {1,3,1}, false, false, 1, false, "This ring of sacred life will allow you to recover lost health at an accelerated rate. Cursed rings will decrease or even halt your natural regeneration."},
-    {"переноса",    itemGems[3], "",    1,  750,    0, 0, {1,3,1}, false, false, 1, false, "This ring of blood magic will heal you in proportion to the damage you inflict on others. Cursed rings will cause you to lose health when inflicting damage."},
-    {"света",           itemGems[4], "",    1,  600,    0, 0, {1,3,1}, false, false, 1, false, "This ring of preternatural vision will allow you to see farther in the dimming light of the deeper dungeon levels. It will not make you more noticeable to enemies."},
-    {"бдительности",       itemGems[5], "",    1,  700,    0, 0, {1,3,1}, false, false, 1, false, "This ring of effortless vigilance will enable you to notice traps, secret doors and hidden levers more often and from a greater distance. Cursed rings of awareness will dull your senses, making it harder to notice secrets without actively searching for them."},
-    {"мудрости",          itemGems[6], "",    1,  700,    0, 0, {1,3,1}, false, false, 1, false, "This ring of arcane power will cause your staffs to recharge at an accelerated rate. Cursed rings of wisdom will cause your staffs to recharge more slowly."},
-    {"жатвы",         itemGems[7], "",    1,  700,    0, 0, {1,3,1}, false, false, 1, false, "This ring of blood magic will recharge your staffs and charms every time you hit an enemy. Cursed rings of reaping will drain your staffs and charms with every hit."},
+    {"ясновидения",    itemGems[0], "",    1,  900,    0, 0, {1,3,1}, false, false, 1, false, "Это кольцо тайного прозрения позволяет видеть сквозь ближние стены и двери в радиусе, зависящем от уровня кольца. Проклятое кольцо ясновидения ослепляет тебя вблизи."},
+    {"скрытности",         itemGems[1], "",    1,  800,    0, 0, {1,3,1}, false, false, 1, false, "Это кольцо тихой поступи уменьшает радиус заметности: враги реже замечают тебя и чаще теряют след. Если стоять неподвижно и таиться в тени, заметить тебя будет ещё труднее. Проклятые кольца скрытности увеличивают радиус заметности, и тебя проще заметить и выследить."},
+    {"регенерации",    itemGems[2], "",    1,  750,    0, 0, {1,3,1}, false, false, 1, false, "Это кольцо священной жизни ускоряет восстановление здоровья. Проклятые кольца замедляют или вовсе останавливают естественное восстановление."},
+    {"переноса",    itemGems[3], "",    1,  750,    0, 0, {1,3,1}, false, false, 1, false, "Это кольцо магии крови исцеляет тебя соразмерно урону, который ты наносишь другим. Проклятые кольца отнимают здоровье, когда ты наносишь урон."},
+    {"света",           itemGems[4], "",    1,  600,    0, 0, {1,3,1}, false, false, 1, false, "Это кольцо сверхъестественного зрения позволяет видеть дальше в тусклом свете глубоких уровней подземелья. Заметнее для врагов ты от него не станешь."},
+    {"бдительности",       itemGems[5], "",    1,  700,    0, 0, {1,3,1}, false, false, 1, false, "Это кольцо неусыпной бдительности помогает чаще и издалека замечать ловушки, потайные двери и скрытые рычаги. Проклятые кольца бдительности притупляют чувства, и без нарочного поиска тайны заметить труднее."},
+    {"мудрости",          itemGems[6], "",    1,  700,    0, 0, {1,3,1}, false, false, 1, false, "Это кольцо тайной силы ускоряет перезарядку твоих посохов. Проклятые кольца мудрости замедляют её."},
+    {"жатвы",         itemGems[7], "",    1,  700,    0, 0, {1,3,1}, false, false, 1, false, "Это кольцо магии крови перезаряжает твои посохи и обереги при каждом попадании по врагу. Проклятые кольца жатвы с каждым ударом разряжают посохи и обереги."},
 };
 
 const monsterBehavior monsterBehaviorCatalog[32] = {
-    {"is invisible",                    true},          // MONST_INVISIBLE
-    {"is an inanimate object",          false},         // MONST_INANIMATE
-    {"cannot move",                     false},         // MONST_IMMOBILE
+    {"невидим$a",                    true},          // MONST_INVISIBLE
+    {"неживой предмет",          false},         // MONST_INANIMATE
+    {"не может двигаться",                     false},         // MONST_IMMOBILE
     {"",                                false},         // MONST_CARRY_ITEM_100
     {"",                                false},         // MONST_CARRY_ITEM_25
     {"",                                false},         // MONST_ALWAYS_HUNTING
-    {"flees at low health",             false},         // MONST_FLEES_NEAR_DEATH
+    {"убегает, когда тяжело ранен$a",             false},         // MONST_FLEES_NEAR_DEATH
     {"",                                false},         // MONST_ATTACKABLE_THRU_WALLS
-    {"corrodes weapons when hit",       true},          // MONST_DEFEND_DEGRADE_WEAPON
-    {"is immune to weapon damage",      true},          // MONST_IMMUNE_TO_WEAPONS
-    {"flies",                           true},          // MONST_FLIES
-    {"moves erratically",               true},          // MONST_FLITS
-    {"is immune to fire",               true},          // MONST_IMMUNE_TO_FIRE
+    {"портит оружие, которым $HIMHER бьют",       true},          // MONST_DEFEND_DEGRADE_WEAPON
+    {"неуязвим$a для оружия",      true},          // MONST_IMMUNE_TO_WEAPONS
+    {"летает",                           true},          // MONST_FLIES
+    {"движется беспорядочно",               true},          // MONST_FLITS
+    {"не боится огня",               true},          // MONST_IMMUNE_TO_FIRE
     {"",                                false},         // MONST_CAST_SPELLS_SLOWLY
-    {"cannot be entangled",             false},         // MONST_IMMUNE_TO_WEBS
-    {"can reflect magic spells",        true},          // MONST_REFLECT_50
-    {"never sleeps",                    false},         // MONST_NEVER_SLEEPS
-    {"burns unceasingly",               true},          // MONST_FIERY
-    {"is invulnerable",                 false},         // MONST_INVULNERABLE
-    {"is at home in water",             false},         // MONST_IMMUNE_TO_WATER
-    {"cannot venture onto dry land",    false},         // MONST_RESTRICTED_TO_LIQUID
-    {"submerges",                       false},         // MONST_SUBMERGES
-    {"keeps $HISHER distance",          true},          // MONST_MAINTAINS_DISTANCE
+    {"не запутывается в сетях",             false},         // MONST_IMMUNE_TO_WEBS
+    {"может отражать заклинания",        true},          // MONST_REFLECT_50
+    {"никогда не спит",                    false},         // MONST_NEVER_SLEEPS
+    {"непрестанно горит",               true},          // MONST_FIERY
+    {"неуязвим$a",                 false},         // MONST_INVULNERABLE
+    {"в воде как дома",             false},         // MONST_IMMUNE_TO_WATER
+    {"не может выбраться на сушу",    false},         // MONST_RESTRICTED_TO_LIQUID
+    {"ныряет",                       false},         // MONST_SUBMERGES
+    {"держится на расстоянии",          true},          // MONST_MAINTAINS_DISTANCE
     {"",                                false},         // MONST_WILL_NOT_USE_STAIRS
-    {"is animated purely by magic",     false},         // MONST_DIES_IF_NEGATED
+    {"оживлён$a одной лишь магией",     false},         // MONST_DIES_IF_NEGATED
     {"",                                false},         // MONST_MALE
     {"",                                false},         // MONST_FEMALE
     {"",                                false},         // MONST_NOT_LISTED_IN_SIDEBAR
-    {"moves only when activated",       false},         // MONST_GETS_TURN_ON_ACTIVATION
+    {"движется, только когда $HIMHER пробуждают",       false},         // MONST_GETS_TURN_ON_ACTIVATION
 };
 
 const monsterAbility monsterAbilityCatalog[32] = {
-    {"can induce hallucinations",                   true},  // MA_HIT_HALLUCINATE
-    {"can steal items",                             true},  // MA_HIT_STEAL_FLEE
-    {"lights enemies on fire when $HESHE hits",     true},  // MA_HIT_BURN
-    {"can possess $HISHER summoned allies",         true},  // MA_ENTER_SUMMONS
-    {"corrodes armor when $HESHE hits",             true},  // MA_HIT_DEGRADE_ARMOR
-    {"can summon allies",                           true},  // MA_CAST_SUMMON
-    {"immobilizes $HISHER prey",                    true},  // MA_SEIZES
-    {"injects poison when $HESHE hits",             true},  // MA_POISONS
+    {"может вызывать галлюцинации",                   true},  // MA_HIT_HALLUCINATE
+    {"может красть предметы",                             true},  // MA_HIT_STEAL_FLEE
+    {"поджигает врагов ударами",     true},  // MA_HIT_BURN
+    {"может вселяться в призванных союзников",         true},  // MA_ENTER_SUMMONS
+    {"разъедает броню ударами",             true},  // MA_HIT_DEGRADE_ARMOR
+    {"может призывать союзников",                           true},  // MA_CAST_SUMMON
+    {"обездвиживает добычу",                    true},  // MA_SEIZES
+    {"впрыскивает яд ударами",             true},  // MA_POISONS
     {"",                                            true},  // MA_DF_ON_DEATH
-    {"divides in two when struck",                  true},  // MA_CLONE_SELF_ON_DEFEND
-    {"dies when $HESHE attacks",                    true},  // MA_KAMIKAZE
-    {"recovers health when $HESHE inflicts damage", true},  // MA_TRANSFERENCE
-    {"saps strength when $HESHE inflicts damage",   true},  // MA_CAUSE_WEAKNESS
-    {"attacks up to two opponents in a line",       false}, // MA_ATTACKS_PENETRATE
-    {"attacks all adjacent opponents at once",      false}, // MA_ATTACKS_ALL_ADJACENT
-    {"attacks with a whip",                         false}, // MA_ATTACKS_EXTEND
-    {"pushes opponents backward when $HESHE hits",  false}, // MA_ATTACKS_STAGGER
-    {"avoids attacking in corridors in a group",    true},  // MA_AVOID_CORRIDORS
+    {"делится надвое от ударов",                  true},  // MA_CLONE_SELF_ON_DEFEND
+    {"погибает, когда атакует",                    true},  // MA_KAMIKAZE
+    {"восстанавливает здоровье, нанося урон", true},  // MA_TRANSFERENCE
+    {"отнимает силу, нанося урон",   true},  // MA_CAUSE_WEAKNESS
+    {"атакует до двух врагов, стоящих в ряд",       false}, // MA_ATTACKS_PENETRATE
+    {"атакует всех соседних врагов разом",      false}, // MA_ATTACKS_ALL_ADJACENT
+    {"атакует кнутом",                         false}, // MA_ATTACKS_EXTEND
+    {"отбрасывает врагов ударами",  false}, // MA_ATTACKS_STAGGER
+    {"в стае избегает нападать в коридорах",    true},  // MA_AVOID_CORRIDORS
 };
 
 const char monsterBehaviorFlagDescriptions[32][COLS] = {
-    "is invisible",                             // MONST_INVISIBLE
-    "is an inanimate object",                   // MONST_INANIMATE
-    "cannot move",                              // MONST_IMMOBILE
+    "невидим$a",                             // MONST_INVISIBLE
+    "неживой предмет",                   // MONST_INANIMATE
+    "не может двигаться",                              // MONST_IMMOBILE
     "",                                         // MONST_CARRY_ITEM_100
     "",                                         // MONST_CARRY_ITEM_25
     "",                                         // MONST_ALWAYS_HUNTING
-    "flees at low health",                      // MONST_FLEES_NEAR_DEATH
+    "убегает, когда тяжело ранен$a",                      // MONST_FLEES_NEAR_DEATH
     "",                                         // MONST_ATTACKABLE_THRU_WALLS
-    "corrodes weapons when hit",                // MONST_DEFEND_DEGRADE_WEAPON
-    "is immune to weapon damage",               // MONST_IMMUNE_TO_WEAPONS
-    "flies",                                    // MONST_FLIES
-    "moves erratically",                        // MONST_FLITS
-    "is immune to fire",                        // MONST_IMMUNE_TO_FIRE
+    "портит оружие, которым $HIMHER бьют",                // MONST_DEFEND_DEGRADE_WEAPON
+    "неуязвим$a для оружия",               // MONST_IMMUNE_TO_WEAPONS
+    "летает",                                    // MONST_FLIES
+    "движется беспорядочно",                        // MONST_FLITS
+    "не боится огня",                        // MONST_IMMUNE_TO_FIRE
     "",                                         // MONST_CAST_SPELLS_SLOWLY
-    "cannot be entangled",                      // MONST_IMMUNE_TO_WEBS
-    "can reflect magic spells",                 // MONST_REFLECT_50
-    "never sleeps",                             // MONST_NEVER_SLEEPS
-    "burns unceasingly",                        // MONST_FIERY
-    "is invulnerable",                          // MONST_INVULNERABLE
-    "is at home in water",                      // MONST_IMMUNE_TO_WATER
-    "cannot venture onto dry land",             // MONST_RESTRICTED_TO_LIQUID
-    "submerges",                                // MONST_SUBMERGES
-    "keeps $HISHER distance",                   // MONST_MAINTAINS_DISTANCE
+    "не запутывается в сетях",                      // MONST_IMMUNE_TO_WEBS
+    "может отражать заклинания",                 // MONST_REFLECT_50
+    "никогда не спит",                             // MONST_NEVER_SLEEPS
+    "непрестанно горит",                        // MONST_FIERY
+    "неуязвим$a",                          // MONST_INVULNERABLE
+    "в воде как дома",                      // MONST_IMMUNE_TO_WATER
+    "не может выбраться на сушу",             // MONST_RESTRICTED_TO_LIQUID
+    "ныряет",                                // MONST_SUBMERGES
+    "держится на расстоянии",                   // MONST_MAINTAINS_DISTANCE
     "",                                         // MONST_WILL_NOT_USE_STAIRS
-    "is animated purely by magic",              // MONST_DIES_IF_NEGATED
+    "оживлён$a одной лишь магией",              // MONST_DIES_IF_NEGATED
     "",                                         // MONST_MALE
     "",                                         // MONST_FEMALE
     "",                                         // MONST_NOT_LISTED_IN_SIDEBAR
-    "moves only when activated",                // MONST_GETS_TURN_ON_ACTIVATION
+    "движется, только когда $HIMHER пробуждают",                // MONST_GETS_TURN_ON_ACTIVATION
 };
 
 const char monsterAbilityFlagDescriptions[32][COLS] = {
-    "can induce hallucinations",                // MA_HIT_HALLUCINATE
-    "can steal items",                          // MA_HIT_STEAL_FLEE
-    "lights enemies on fire when $HESHE hits",  // MA_HIT_BURN
-    "can possess $HISHER summoned allies",      // MA_ENTER_SUMMONS
-    "corrodes armor when $HESHE hits",          // MA_HIT_DEGRADE_ARMOR
-    "can summon allies",                        // MA_CAST_SUMMON
-    "immobilizes $HISHER prey",                 // MA_SEIZES
-    "injects poison when $HESHE hits",          // MA_POISONS
+    "может вызывать галлюцинации",                // MA_HIT_HALLUCINATE
+    "может красть предметы",                          // MA_HIT_STEAL_FLEE
+    "поджигает врагов ударами",  // MA_HIT_BURN
+    "может вселяться в призванных союзников",      // MA_ENTER_SUMMONS
+    "разъедает броню ударами",          // MA_HIT_DEGRADE_ARMOR
+    "может призывать союзников",                        // MA_CAST_SUMMON
+    "обездвиживает добычу",                 // MA_SEIZES
+    "впрыскивает яд ударами",          // MA_POISONS
     "",                                         // MA_DF_ON_DEATH
-    "divides in two when struck",               // MA_CLONE_SELF_ON_DEFEND
-    "dies when $HESHE attacks",                 // MA_KAMIKAZE
-    "recovers health when $HESHE inflicts damage",// MA_TRANSFERENCE
-    "saps strength when $HESHE inflicts damage",// MA_CAUSE_WEAKNESS
+    "делится надвое от ударов",               // MA_CLONE_SELF_ON_DEFEND
+    "погибает, когда атакует",                 // MA_KAMIKAZE
+    "восстанавливает здоровье, нанося урон",// MA_TRANSFERENCE
+    "отнимает силу, нанося урон",// MA_CAUSE_WEAKNESS
 
-    "attacks up to two opponents in a line",    // MA_ATTACKS_PENETRATE
-    "attacks all adjacent opponents at once",   // MA_ATTACKS_ALL_ADJACENT
-    "attacks with a whip",                      // MA_ATTACKS_EXTEND
-    "pushes opponents backward when $HESHE hits", // MA_ATTACKS_STAGGER
-    "avoids attacking in corridors in a group", // MA_AVOID_CORRIDORS
-    "reflects magic spells back at the caster", // MA_REFLECT_100
+    "атакует до двух врагов, стоящих в ряд",    // MA_ATTACKS_PENETRATE
+    "атакует всех соседних врагов разом",   // MA_ATTACKS_ALL_ADJACENT
+    "атакует кнутом",                      // MA_ATTACKS_EXTEND
+    "отбрасывает врагов ударами", // MA_ATTACKS_STAGGER
+    "в стае избегает нападать в коридорах", // MA_AVOID_CORRIDORS
+    "отражает заклинания обратно в заклинателя", // MA_REFLECT_100
 };
 
 const char monsterBookkeepingFlagDescriptions[32][COLS] = {
     "",                                         // MB_WAS_VISIBLE
-    "is telepathically bonded with you",        // MB_TELEPATHICALLY_REVEALED
+    "связан$a с тобой телепатически",        // MB_TELEPATHICALLY_REVEALED
     "",                                         // MB_PREPLACED
     "",                                         // MB_APPROACHING_UPSTAIRS
     "",                                         // MB_APPROACHING_DOWNSTAIRS
@@ -1756,13 +1756,13 @@ const char monsterBookkeepingFlagDescriptions[32][COLS] = {
     "",                                         // MB_LEADER
     "",                                         // MB_FOLLOWER
     "",                                         // MB_CAPTIVE
-    "has been immobilized",                     // MB_SEIZED
-    "is currently holding $HISHER prey immobile",// MB_SEIZING
-    "is submerged",                             // MB_SUBMERGED
+    "обездвижен$a",                     // MB_SEIZED
+    "держит добычу",// MB_SEIZING
+    "под водой",                             // MB_SUBMERGED
     "",                                         // MB_JUST_SUMMONED
     "",                                         // MB_WILL_FLASH
-    "is anchored to reality by $HISHER summoner",// MB_BOUND_TO_LEADER
-    "is marked for demonic sacrifice",          // MB_MARKED_FOR_SACRIFICE
+    "держится в этом мире силой призвавшего",// MB_BOUND_TO_LEADER
+    "отмечен$a для демонического жертвоприношения",          // MB_MARKED_FOR_SACRIFICE
 };
 
 const statusEffect statusEffectCatalog[NUMBER_OF_STATUS_EFFECTS] = {

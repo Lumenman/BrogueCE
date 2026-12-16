@@ -3422,7 +3422,7 @@ extern "C" {
     boolean itemCanBeCalled(const item *theItem);
     void call(item *theItem);
     short chooseVorpalEnemy(void);
-    void describeMonsterClass(char *buf, const short classID, boolean conjunctionAnd);
+    void describeMonsterClass(char *buf, const short classID, boolean conjunctionAnd, enum ruCase grammaticalCase);
     void identify(item *theItem);
     void updateIdentifiableItem(item *theItem);
     void updateIdentifiableItems(void);
