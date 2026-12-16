@@ -4572,6 +4572,9 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
         }
 
         sprintf(buf, ": %s", monstName);
+        if (strLenWithoutEscapes(buf) > STAT_BAR_WIDTH - (monst->carriedItem ? 2 : 1)) {
+            sprintf(buf, ":%s", monstName); // 18-letter names fit without the space
+        }
         while (strLenWithoutEscapes(buf) > STAT_BAR_WIDTH - (monst->carriedItem ? 2 : 1)) {
             buf[strlen(buf) - 1] = '\0'; // Russian names are longer: keep the line inside the sidebar
         }
@@ -4612,7 +4615,7 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
         if (monst->currentHP <= 0) {
             strcpy(buf, "Смерть");
         } else if (percent != 0) {
-            strcpy(buf, "      Здоровье      ");
+            strcpy(buf, "   Здоровье         ");
             sprintf(buf2, "(%s%i%%)", percent > 0 ? "+" : "", percent);
             strcpy(&(buf[20 - strlen(buf2)]), buf2);
         } else {

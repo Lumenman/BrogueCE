@@ -2117,7 +2117,7 @@ void itemDetails(char *buf, const item *theItem) {
                 damageChange    = (newDamage * 100 / currentDamage) - 100;
                 sprintf(buf2, "Если взять в руки %s%s, твоя точность %s на %s%i%%%s, а урон %s на %s%i%%%s. ",
                         theNameAcc,
-                        ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) ? "" : " (если нет скрытых свойств)",
+                        ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) ? "" : " (без учёта скрытых свойств)",
                         (((short) accuracyChange) < 0) ? "снизится" : "вырастет",
                         (((short) accuracyChange) < 0) ? badColorEscape : (accuracyChange > 0 ? goodColorEscape : ""),
                         abs((short) accuracyChange),
@@ -2147,14 +2147,14 @@ void itemDetails(char *buf, const item *theItem) {
 
                 if (theItem->flags & ITEM_EQUIPPED) {
                     sprintf(buf2, "Класс брони%s: %s%.2f%s. ",
-                            ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) ? "" : " (если нет скрытых свойств)",
+                            ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) ? "" : " (без учёта скрытых свойств)",
                             armorValue > 0 ? goodColorEscape : badColorEscape,
                             armorValue,
                             whiteColorEscape);
                 } else {
                     sprintf(buf2, "Если надеть %s%s, класс брони станет %s%.2f%s. ",
                             theNameAcc,
-                            ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) ? "" : " (если нет скрытых свойств)",
+                            ((theItem->flags & ITEM_IDENTIFIED) || rogue.playbackOmniscience) ? "" : " (без учёта скрытых свойств)",
                             (armorValue > displayedArmorValue() ? goodColorEscape : (armorValue < displayedArmorValue() ? badColorEscape : whiteColorEscape)),
                             armorValue, whiteColorEscape);
                 }
