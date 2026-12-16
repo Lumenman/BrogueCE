@@ -2248,7 +2248,7 @@ pos perimeterCoords(short n) {
             .y = (n - 31) - 4
         };
     } else {
-        message("ERROR! Bad perimeter coordinate request!", REQUIRE_ACKNOWLEDGMENT);
+        message("ОШИБКА! Неверный запрос координаты на краю карты!", REQUIRE_ACKNOWLEDGMENT);
         return (pos){ .x = 0, .y = 0 }; // garbage in, garbage out
     }
 }

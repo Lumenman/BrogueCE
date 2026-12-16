@@ -2444,7 +2444,7 @@ void nextBrogueEvent(rogueEvent *returnEvent, boolean textInput, boolean colorsD
 
     if (returnEvent->eventType == EVENT_ERROR) {
         rogue.playbackPaused = rogue.playbackMode; // pause if replaying
-        message("Event error!", REQUIRE_ACKNOWLEDGMENT);
+        message("Ошибка события!", REQUIRE_ACKNOWLEDGMENT);
     }
 }
 

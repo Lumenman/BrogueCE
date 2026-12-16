@@ -17,49 +17,49 @@ enum graphicsModes graphicsMode = TEXT_GRAPHICS;
 boolean isCsvFormat = false;
 
 static void printCommandlineHelp(void) {
-    printf("%s",
-    "--help         -h          print this help message and exit \n"
-    "--version      -V          print the version and exit\n"
-    "--scores                   dump scores to output and exit\n"
-    "-n                         start a new game, skipping the menu\n"
-    "-s seed                    start a new game with the specified numerical seed\n"
-    "-o filename[.broguesave]   open a save file (extension optional)\n"
-    "-v recording[.broguerec]   view a recording (extension optional)\n"
-    "-vn recording[.broguerec]  view a recording non-interactively (extension optional)\n"
+    printUtf8(stdout, "%s",
+    "--help         -h          показать эту справку и выйти\n"
+    "--version      -V          показать версию и выйти\n"
+    "--scores                   вывести рекорды и выйти\n"
+    "-n                         начать новую игру, минуя меню\n"
+    "-s seed                    начать новую игру с заданным сидом (числом)\n"
+    "-o filename[.broguesave]   открыть сохранение (расширение можно не писать)\n"
+    "-v recording[.broguerec]   смотреть запись (расширение можно не писать)\n"
+    "-vn recording[.broguerec]  проиграть запись без экрана (расширение можно не писать)\n"
 #ifdef BROGUE_WEB
-    "--server-mode              run the game in web-brogue server mode\n"
+    "--server-mode              запустить в режиме сервера web-brogue\n"
 #endif
 #ifdef BROGUE_SDL
-    "--size N                   starts the game at font size N (1 to 20)\n"
-    "--graphics     -G          enable graphical tiles\n"
-    "--hybrid       -H          enable hybrid graphics\n"
-    "--full-screen  -F          enable full screen\n"
-    "--no-gpu                   disable hardware-accelerated graphics and HiDPI\n"
+    "--size N                   размер шрифта N (от 1 до 20)\n"
+    "--graphics     -G          графические тайлы\n"
+    "--hybrid       -H          смешанная графика\n"
+    "--full-screen  -F          во весь экран\n"
+    "--no-gpu                   без аппаратного ускорения графики и HiDPI\n"
 #endif
 #ifdef BROGUE_CURSES
-    "--term         -t          run in ncurses-based terminal mode\n"
+    "--term         -t          играть в терминале (ncurses)\n"
 #endif
-    "--variant variant_name     run a variant game (options: rapid_brogue, bullet_brogue)\n"
-    "--stealth      -S          display stealth range\n"
-    "--no-effects   -E          disable color effects\n"
-    "--wizard       -W          run in wizard mode, invincible with powerful items\n"
-    "--hide-seed                disable seed display in game\n"
+    "--variant variant_name     вариант игры (rapid_brogue или bullet_brogue)\n"
+    "--stealth      -S          показывать радиус заметности\n"
+    "--no-effects   -E          без цветовых эффектов\n"
+    "--wizard       -W          режим волшебника: неуязвимость и сильные предметы\n"
+    "--hide-seed                не показывать сид в игре\n"
     "[--csv] --print-seed-catalog [START NUM LEVELS]\n"
-    "                           (optional csv format)\n"
-    "                           prints a catalog of the first LEVELS levels of NUM\n"
-    "                           seeds from seed START (defaults: 1 1000 5)\n"
-    "--data-dir DIRECTORY       specify directory containing game resources (experimental)\n"
+    "                           каталог первых LEVELS ярусов для NUM сидов,\n"
+    "                           начиная с сида START (по умолчанию 1 1000 5);\n"
+    "                           с --csv - в формате CSV\n"
+    "--data-dir DIRECTORY       папка с ресурсами игры (экспериментально)\n"
     );
     return;
 }
 
 static void cliError(const char *prefix, const char *errorMsg) {
-    printf("%s%s\n\n", prefix, errorMsg);
+    printUtf8(stdout, "%s%s\n\n", prefix, errorMsg);
     printCommandlineHelp();
 }
 
 static void badArgument(const char *arg) {
-    cliError("Bad argument: ", arg);
+    cliError("Неверный аргумент: ", arg);
 }
 
 boolean tryParseUint64(char *str, uint64_t *num) {
@@ -124,7 +124,7 @@ int main(int argc, char *argv[])
             // pick a seed!
             uint64_t seed;
             if (i + 1 == argc || !tryParseUint64(argv[i + 1], &seed)) {
-                printf("Invalid seed, please specify a number between 1 and 18446744073709551615\n");
+                printUtf8(stdout, "Неверный сид: нужно число от 1 до 18446744073709551615\n");
                 return 1;
             }
             if (seed != 0) {
@@ -212,11 +212,11 @@ int main(int argc, char *argv[])
             if (i + 3 < argc) {
                 numberOfLevels = atoi(argv[i + 3]);
                 if (!tryParseUint64(argv[i+1], &startingSeed)) {
-                    cliError("Bad params for seed catalog, starting seed: ", argv[i+1]);
+                    cliError("Неверные параметры каталога сидов, начальный сид: ", argv[i+1]);
                     return 1;
                 }
                 if (!tryParseUint64(argv[i+2], &numberOfSeeds)) {
-                    cliError("Bad params for seed catalog, number of seeds: ", argv[i+2]);
+                    cliError("Неверные параметры каталога сидов, число сидов: ", argv[i+2]);
                     return 1;
                 }
             } else {
@@ -230,7 +230,7 @@ int main(int argc, char *argv[])
 
             errorCode = printSeedCatalog(startingSeed, numberOfSeeds, numberOfLevels, isCsvFormat, errorMessage);
             if (errorCode) {
-                cliError("Bad params for seed catalog, ", errorMessage);
+                cliError("Неверные параметры каталога сидов: ", errorMessage);
             }
             return errorCode;
         }

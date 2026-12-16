@@ -846,7 +846,7 @@ void pickUpItemAt(pos loc) {
     theItem = itemAtLoc(loc);
 
     if (!theItem) {
-        message("Error: Expected item; item not found.", REQUIRE_ACKNOWLEDGMENT);
+        message("Ошибка: здесь должен быть предмет, но его нет.", REQUIRE_ACKNOWLEDGMENT);
         return;
     }
 
@@ -7722,7 +7722,7 @@ item *itemAtLoc(pos loc) {
         pmapAt(loc)->flags &= ~HAS_ITEM;
         hiliteCell(loc.x, loc.y, &white, 75, true);
         rogue.automationActive = false;
-        message("ERROR: An item was supposed to be here, but I couldn't find it.", REQUIRE_ACKNOWLEDGMENT);
+        message("ОШИБКА: здесь должен был лежать предмет, но его не нашлось.", REQUIRE_ACKNOWLEDGMENT);
         refreshDungeonCell(loc);
     }
     return theItem;

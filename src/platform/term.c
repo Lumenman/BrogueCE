@@ -2,11 +2,12 @@
 #include <ncurses.h>
 #include <locale.h>
 #include <wchar.h>
+#include <stdarg.h>
 #include "term.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
-#include "Rogue.h"
+#include "platform.h"
 #include <ctype.h>
 
 
@@ -146,7 +147,7 @@ static int curses_init(void) {
     initscr( );
     if (!has_colors( )) {
         endwin( );
-        fprintf (stderr, "Your terminal has no color support.\n");
+        printUtf8(stderr, "Терминал не поддерживает цвет.\n");
         return 1;
     }
 
@@ -713,6 +714,16 @@ static int term_has_key(void) {
     }
 }
 
+// Russian text for printw: the game's narrow strings are CP1251, so these are wide literals.
+static void wide_print(int y, const wchar_t *format, ...) {
+    wchar_t text[200];
+    va_list args;
+    va_start(args, format);
+    vswprintf(text, 200, format, args);
+    va_end(args);
+    mvaddwstr(y, 0, text);
+}
+
 static void ensure_size(void) {
     int w = minsize.width, h = minsize.height;
 
@@ -724,18 +735,18 @@ static void ensure_size(void) {
             erase();
             attrset(COLOR_ATTR(7));
 
-            mvprintw(1,0,"Brogue needs a terminal window that is at least [%d x %d]", w, h);
+            wide_print(1, L"Для Brogue нужно окно терминала не меньше [%d x %d]", w, h);
 
             attrset(COLOR_ATTR(15));
-            mvprintw(2,0,"If your terminal can be resized, resize it now.\n");
+            wide_print(2, L"Если окно можно растянуть, растяни его сейчас.");
 
             attrset(COLOR_ATTR(7));
-            mvprintw(3,0,"Press ctrl-c at any time to quit.\n");
+            wide_print(3, L"Выйти можно в любой момент: ctrl-c.");
 
-            printw("Width:  %d/%d\n", Term.width, w);
-            printw("Height: %d/%d\n", Term.height, h);
+            wide_print(4, L"Ширина: %d/%d", Term.width, w);
+            wide_print(5, L"Высота: %d/%d", Term.height, h);
 
-            mvprintw(10, 0, "Colors (pairs): %d (%d)\n", COLORS, COLOR_PAIRS);
+            wide_print(10, L"Цвета (пары): %d (%d)", COLORS, COLOR_PAIRS);
 
             getch();
             getmaxyx(stdscr, Term.height, Term.width);

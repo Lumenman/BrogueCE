@@ -45,7 +45,7 @@ brogueScoreEntry scoreBuffer[HIGH_SCORES_COUNT];
 
 // Game text goes to a terminal or a file: write it as UTF-8, not in the game's CP1251.
 void printUtf8(FILE *stream, const char *format, ...) {
-    char text[1000];
+    char text[4096]; // the command-line help is ~2000 bytes
     va_list args;
     va_start(args, format);
     vsnprintf(text, sizeof(text), format, args);

@@ -262,12 +262,12 @@ int printSeedCatalog(uint64_t startingSeed, uint64_t numberOfSeedsToScan, unsign
     initializeGameVariant();
 
     if (startingSeed == 0) {
-        strncpy(errorMessage, "Starting seed must be 1+", ERROR_MESSAGE_LENGTH);
+        strncpy(errorMessage, "начальный сид должен быть не меньше 1", ERROR_MESSAGE_LENGTH);
         return 1;
     }
 
     if (scanThroughDepth == 0 || scanThroughDepth > gameConst->deepestLevel) {
-        snprintf(errorMessage, ERROR_MESSAGE_LENGTH, "Depth must be between 1 and %d", gameConst->deepestLevel);
+        snprintf(errorMessage, ERROR_MESSAGE_LENGTH, "глубина должна быть от 1 до %d", gameConst->deepestLevel);
         return 1;
     }
 
