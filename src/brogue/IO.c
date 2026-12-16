@@ -2640,7 +2640,7 @@ void executeKeystroke(signed long keystroke, boolean controlKey, boolean shiftKe
             if (confirm("Quit and abandon this game? (The save will be deleted.)", false)) {
                 recordKeystroke(QUIT_KEY, false, false);
                 rogue.quit = true;
-                gameOver("Quit", true);
+                gameOver("Сдался", true);
             }
             break;
         case GRAPHICS_KEY:
@@ -4554,20 +4554,20 @@ short printMonsterInfo(const creature *monst, short y, boolean dim, boolean high
         if(monst->carriedItem) {
             plotCharWithColor(monst->carriedItem->displayChar, (windowpos) { 1, y }, &itemColor, &black);
         }
-        monsterName(monstName, monst, false);
+        monsterName(monstName, monst, false, RU_NOM);
         upperCase(monstName);
 
         if (monst == &player) {
             strcat(monstName, " xxxx");
             encodeMessageColor(monstName, strlen(monstName) - 4, &monstForeColor);
             if (player.status[STATUS_INVISIBLE]) {
-                strcat(monstName, "(invisible)");
+                strcat(monstName, "(невидим)");
             } else if (playerInDarkness()) {
                 //encodeMessageColor(monstName, strlen(monstName) - 4, &playerInDarknessColor);
-                strcat(monstName, "(dark)");
+                strcat(monstName, "(во тьме)");
             } else if (!(pmapAt(player.loc)->flags & IS_IN_SHADOW)) {
                 //encodeMessageColor(monstName, strlen(monstName) - 4, &playerInLightColor);
-                strcat(monstName, "(lit)");
+                strcat(monstName, "(на свету)");
             }
         }
 

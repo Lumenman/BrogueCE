@@ -3775,7 +3775,7 @@ boolean negate(creature *monst) {
     char buf[DCOLS * 3], monstName[DCOLS];
     boolean negated = false;
 
-    monsterName(monstName, monst, true);
+    monsterName(monstName, monst, true, RU_NOM);
 
     if (monst->info.abilityFlags & ~MA_NON_NEGATABLE_ABILITIES) {
         monst->info.abilityFlags &= MA_NON_NEGATABLE_ABILITIES; // negated monsters lose all special abilities
@@ -3790,11 +3790,11 @@ boolean negate(creature *monst) {
 
     if (monst->info.flags & MONST_DIES_IF_NEGATED) {
         if (monst->status[STATUS_LEVITATING]) {
-            sprintf(buf, "%s dissipates into thin air", monstName);
+            sprintf(buf, "%s растворяется в воздухе", monstName);
         } else if (monst->info.flags & MONST_INANIMATE) {
-            sprintf(buf, "%s shatters into tiny pieces", monstName);
+            sprintf(buf, "%s разлетается на мелкие осколки", monstName);
         } else {
-            sprintf(buf, "%s falls to the ground, lifeless", monstName);
+            sprintf(buf, "%s безжизненно падает наземь", monstName);
         }
         killCreature(monst, false);
         combatMessage(buf, messageColorFromVictim(monst));
@@ -3853,7 +3853,7 @@ boolean negate(creature *monst) {
     }
 
     if (negated && monst != &player && !(monst->info.flags & MONST_DIES_IF_NEGATED)) {
-        sprintf(buf, "%s is stripped of $HISHER special traits", monstName);
+        sprintf(buf, "%s лишается своих особых свойств", monstName);
         resolvePronounEscapes(buf, monst);
         combatMessage(buf, messageColorFromVictim(monst));
     }
@@ -4018,8 +4018,8 @@ void heal(creature *monst, short percent, boolean panacea) {
         && !panacea
         && !wasAtFullHealth) {
 
-        monsterName(monstName, monst, true);
-        sprintf(buf, "%s looks healthier", monstName);
+        monsterName(monstName, monst, true, RU_NOM);
+        sprintf(buf, "%s выглядит здоровее", monstName);
         combatMessage(buf, NULL);
     }
 }
@@ -4403,7 +4403,7 @@ static boolean updateBolt(bolt *theBolt, creature *caster, short x, short y,
 
     monst = monsterAtLoc((pos){ x, y });
     if (monst && !(monst->bookkeepingFlags & MB_SUBMERGED)) {
-        monsterName(monstName, monst, true);
+        monsterName(monstName, monst, true, RU_NOM);
 
         switch(theBolt->boltEffect) {
             case BE_ATTACK:
@@ -4457,7 +4457,7 @@ static boolean updateBolt(bolt *theBolt, creature *caster, short x, short y,
                                 monstName);
                         combatMessage(buf, messageColorFromVictim(monst));
                     } else {
-                        sprintf(buf, "you hear %s %s", monstName, ((monst->info.flags & MONST_INANIMATE) ? "get destroyed" : "die"));
+                        sprintf(buf, "ты слышишь, как %s %s", monstName, ((monst->info.flags & MONST_INANIMATE) ? "разрушается" : "погибает"));
                         combatMessage(buf, 0);
                     }
                     killCreature(monst, false);
@@ -4968,7 +4968,7 @@ static boolean zapInner(pos originLoc, pos targetLoc, bolt *theBolt, boolean hid
             alreadyReflected = true;
 
             if (boltInView) {
-                monsterName(monstName, monst, true);
+                monsterName(monstName, monst, true, RU_NOM);
                 sprintf(buf, "%s deflect%s the %s",
                         monstName,
                         (monst == &player ? "" : "s"),
@@ -5145,7 +5145,7 @@ static boolean zapInner(pos originLoc, pos targetLoc, bolt *theBolt, boolean hid
 
     if (pmap[x][y].flags & (HAS_MONSTER | HAS_PLAYER)) {
         monst = monsterAtLoc((pos){ x, y });
-        monsterName(monstName, monst, true);
+        monsterName(monstName, monst, true, RU_NOM);
     } else {
         monst = NULL;
     }
@@ -6055,7 +6055,7 @@ static boolean hitMonsterWithProjectileWeapon(creature *thrower, creature *monst
     armorRunicString[0] = '\0';
 
     itemName(theItem, theItemName, false, false, NULL);
-    monsterName(targetName, monst, true);
+    monsterName(targetName, monst, true, RU_NOM);
 
     monst->status[STATUS_ENTRANCED] = 0;
 
@@ -6141,7 +6141,7 @@ static void throwItem(item *theItem, creature *thrower, pos targetLoc, short max
     if (thrower != &player
         && (pmapAt(originLoc)->flags & IN_FIELD_OF_VIEW)) {
 
-        monsterName(buf2, thrower, true);
+        monsterName(buf2, thrower, true, RU_NOM);
         itemName(theItem, buf3, false, true, NULL);
         sprintf(buf, "%s hurls %s.", buf2, buf3);
         message(buf, 0);
@@ -6161,7 +6161,7 @@ static void throwItem(item *theItem, creature *thrower, pos targetLoc, short max
 //                  numCells = reflectBolt(-1, -1, listOfCoordinates, i, false); // otherwise reflect randomly
 //              }
 //
-//              monsterName(buf2, monst, true);
+//              monsterName(buf2, monst, true, RU_NOM);
 //              itemName(theItem, buf3, false, false, NULL);
 //              sprintf(buf, "%s deflect%s the %s", buf2, (monst == &player ? "" : "s"), buf3);
 //              combatMessage(buf, 0);
@@ -6636,7 +6636,7 @@ static boolean useStaffOrWand(item *theItem) {
 
             creature *monst = monsterAtLoc(zapTarget);
             if (monst) {
-                monsterName(buf3, monst, true);
+                monsterName(buf3, monst, true, RU_NOM);
                 sprintf(buf, "you zap your %s at %s.", buf2, buf3);
             } else {
                 sprintf(buf, "you zap your %s.", buf2);

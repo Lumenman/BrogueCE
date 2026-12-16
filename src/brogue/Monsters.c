@@ -266,35 +266,6 @@ boolean canDirectlySeeMonster(const creature *monst) {
     return false;
 }
 
-void monsterName(char *buf, const creature *monst, boolean includeArticle) {
-    short oldRNG;
-
-    if (monst == &player) {
-        strcpy(buf, "you");
-        return;
-    }
-    if (canSeeMonster(monst) || rogue.playbackOmniscience) {
-        if (player.status[STATUS_HALLUCINATING] && !rogue.playbackOmniscience && !player.status[STATUS_TELEPATHIC]) {
-
-            oldRNG = rogue.RNG;
-            rogue.RNG = RNG_COSMETIC;
-            //assureCosmeticRNG;
-            sprintf(buf, "%s%s", (includeArticle ? "the " : ""),
-                    monsterCatalog[rand_range(1, NUMBER_MONSTER_KINDS - 1)].monsterName);
-            restoreRNG;
-
-            return;
-        }
-        sprintf(buf, "%s%s", (includeArticle ? (monst->creatureState == MONSTER_ALLY ? "your " : "the ") : ""),
-                monst->info.monsterName);
-        //monsterText[monst->info.monsterID].name);
-        return;
-    } else {
-        strcpy(buf, "something");
-        return;
-    }
-}
-
 boolean monsterIsInClass(const creature *monst, const short monsterClass) {
     short i;
     for (i = 0; monsterClassCatalog[monsterClass].memberList[i] != 0; i++) {
@@ -440,41 +411,35 @@ boolean stringsMatch(const char *str1, const char *str2) {
     return true;
 }
 
-// Genders:
+// Genders (grammatical, of the Russian name):
 //  0 = [character escape sequence]
 //  1 = you
-//  2 = male
-//  3 = female
+//  2 = masculine
+//  3 = feminine
 //  4 = neuter
+// $a and $sya are past-tense endings: "убил$a" -> убил/убила/убило, "ударил$sya" -> ударился/ударилась.
 void resolvePronounEscapes(char *text, const creature *monst) {
     short pronounType, gender, i;
     char *insert, *scan;
     boolean capitalize;
     // Note: Escape sequences MUST be longer than EACH of the possible replacements.
     // That way, the string only contracts, and we don't need a buffer.
-    const char pronouns[4][5][20] = {
-        {"$HESHE", "you", "he", "she", "it"},
-        {"$HIMHER", "you", "him", "her", "it"},
-        {"$HISHER", "your", "his", "her", "its"},
-        {"$HIMSELFHERSELF", "yourself", "himself", "herself", "itself"}};
+    enum { PRONOUN_TYPES = 6 };
+    const char pronouns[PRONOUN_TYPES][5][20] = {
+        {"$HESHE", "ты", "он", "она", "оно"},
+        {"$HIMHER", "тебя", "его", "её", "его"},
+        {"$HISHER", "твой", "его", "её", "его"},
+        {"$HIMSELFHERSELF", "себя", "себя", "себя", "себя"},
+        {"$sya", "ся", "ся", "ась", "ось"},
+        {"$a", "", "", "а", "о"}};
 
-    if (monst == &player) {
-        gender = 1;
-    } else if (!canSeeMonster(monst) && !rogue.playbackOmniscience) {
-        gender = 4;
-    } else if (monst->info.flags & MONST_MALE) {
-        gender = 2;
-    } else if (monst->info.flags & MONST_FEMALE) {
-        gender = 3;
-    } else {
-        gender = 4;
-    }
+    gender = (monst == &player ? 1 : 2 + monsterGender(monst));
 
     capitalize = false;
 
     for (insert = scan = text; *scan;) {
         if (scan[0] == '$') {
-            for (pronounType=0; pronounType<4; pronounType++) {
+            for (pronounType=0; pronounType<PRONOUN_TYPES; pronounType++) {
                 if (stringsMatch(pronouns[pronounType][0], scan)) {
                     strcpy(insert, pronouns[pronounType][gender]);
                     if (capitalize) {
@@ -486,7 +451,7 @@ void resolvePronounEscapes(char *text, const creature *monst) {
                     break;
                 }
             }
-            if (pronounType == 4) {
+            if (pronounType == PRONOUN_TYPES) {
                 // Started with a '$' but didn't match an escape sequence; just copy the character and move on.
                 *(insert++) = *(scan++);
             }
@@ -561,8 +526,8 @@ void empowerMonster(creature *monst) {
     heal(monst, 100, true);
 
     if (canSeeMonster(monst)) {
-        monsterName(theMonsterName, monst, true);
-        sprintf(buf, "%s looks stronger", theMonsterName);
+        monsterName(theMonsterName, monst, true, RU_NOM);
+        sprintf(buf, "%s выглядит сильнее", theMonsterName);
         combatMessage(buf, &advancementMessageColor);
     }
 }
@@ -616,8 +581,8 @@ creature *cloneMonster(creature *monst, boolean announce, boolean placeClone) {
         pmapAt(newMonst->loc)->flags |= HAS_MONSTER;
         refreshDungeonCell(newMonst->loc);
         if (announce && canSeeMonster(newMonst)) {
-            monsterName(monstName, newMonst, false);
-            sprintf(buf, "another %s appears!", monstName);
+            monsterName(monstName, newMonst, false, RU_NOM);
+            sprintf(buf, "появляется ещё %s!", monstName);
             message(buf, 0);
         }
     }
@@ -1052,11 +1017,11 @@ static boolean summonMinions(creature *summoner) {
     }
 
     if (canSeeMonster(summoner)) {
-        monsterName(monstName, summoner, true);
+        monsterName(monstName, summoner, true, RU_NOM);
         if (monsterText[summoner->info.monsterID].summonMessage[0]) {
             sprintf(buf, "%s %s", monstName, monsterText[summoner->info.monsterID].summonMessage);
         } else {
-            sprintf(buf, "%s incants darkly!", monstName);
+            sprintf(buf, "%s произносит мрачное заклинание!", monstName);
         }
         message(buf, 0);
     }
@@ -1890,10 +1855,10 @@ void decrementMonsterStatus(creature *monst) {
                         && inflictDamage(NULL, monst, damage, &orange, true)) {
 
                         if (canSeeMonster(monst)) {
-                            monsterName(buf, monst, true);
-                            sprintf(buf2, "%s burns %s.",
+                            monsterName(buf, monst, true, RU_NOM);
+                            sprintf(buf2, "%s сгорает%s.",
                                     buf,
-                                    (monst->info.flags & MONST_INANIMATE) ? "up" : "to death");
+                                    (monst->info.flags & MONST_INANIMATE) ? "" : " заживо");
                             messageWithColor(buf2, messageColorFromVictim(monst), 0);
                         }
                         killCreature(monst, false);
@@ -1910,8 +1875,8 @@ void decrementMonsterStatus(creature *monst) {
                     if (monst->status[i] <= 0) {
                         killCreature(monst, false);
                         if (canSeeMonster(monst)) {
-                            monsterName(buf, monst, true);
-                            sprintf(buf2, "%s dissipates into thin air.", buf);
+                            monsterName(buf, monst, true, RU_NOM);
+                            sprintf(buf2, "%s растворяется в воздухе.", buf);
                             messageWithColor(buf2, &white, 0);
                         }
                         return;
@@ -1923,8 +1888,8 @@ void decrementMonsterStatus(creature *monst) {
                     monst->status[i]--;
                     if (inflictDamage(NULL, monst, monst->poisonAmount, &green, true)) {
                         if (canSeeMonster(monst)) {
-                            monsterName(buf, monst, true);
-                            sprintf(buf2, "%s dies of poison.", buf);
+                            monsterName(buf, monst, true, RU_NOM);
+                            sprintf(buf2, "%s умирает от яда.", buf);
                             messageWithColor(buf2, messageColorFromVictim(monst), 0);
                         }
                         killCreature(monst, false);
@@ -2352,8 +2317,8 @@ boolean monsterBlinkToPreferenceMap(creature *monst, short **preferenceMap, bool
 
     if (gotOne) {
         if (canDirectlySeeMonster(monst)) {
-            monsterName(monstName, monst, true);
-            sprintf(buf, "%s blinks", monstName);
+            monsterName(monstName, monst, true, RU_NOM);
+            sprintf(buf, "%s совершает скачок", monstName);
             combatMessage(buf, 0);
         }
         monst->ticksUntilTurn = monst->attackSpeed * (monst->info.flags & MONST_CAST_SPELLS_SLOWLY ? 2 : 1);
@@ -2754,7 +2719,7 @@ static void monsterCastSpell(creature *caster, creature *target, enum boltType b
     char buf[200], monstName[100];
 
     if (canDirectlySeeMonster(caster)) {
-        monsterName(monstName, caster, true);
+        monsterName(monstName, caster, true, RU_NOM);
         sprintf(buf, "%s %s", monstName, boltCatalog[boltIndex].description);
         resolvePronounEscapes(buf, caster);
         combatMessage(buf, 0);
@@ -3038,7 +3003,7 @@ static void moveAlly(creature *monst) {
     creature *closestMonster = NULL;
     short i, j, x, y, dir, shortestDistance, leashLength;
     short **enemyMap, **costMap;
-    char buf[DCOLS], monstName[DCOLS];
+    char buf[COLS * 2], monstName[DCOLS], corpse[DCOLS];
 
     x = monst->loc.x;
     y = monst->loc.y;
@@ -3210,8 +3175,9 @@ static void moveAlly(creature *monst) {
         if (posEq(monst->loc, monst->targetCorpseLoc)
             && !(monst->bookkeepingFlags & MB_ABSORBING)) {
             if (canSeeMonster(monst)) {
-                monsterName(monstName, monst, true);
-                sprintf(buf, "%s begins %s the fallen %s.", monstName, monsterText[monst->info.monsterID].absorbing, monst->targetCorpseName);
+                monsterName(monstName, monst, true, RU_NOM);
+                ruDecline(corpse, monst->targetCorpseName, RU_GEN);
+                snprintf(buf, sizeof(buf), "%s начинает %s %s.", monstName, monsterText[monst->info.monsterID].absorbing, corpse);
                 messageWithColor(buf, &goodMessageColor, 0);
             }
             monst->corpseAbsorptionCounter = 20;
@@ -3285,8 +3251,11 @@ static boolean updateMonsterCorpseAbsorption(creature *monst) {
                 monst->status[STATUS_INVISIBLE] = monst->maxStatus[STATUS_INVISIBLE] = 1000; // won't decrease
             }
             if (canSeeMonster(monst)) {
-                monsterName(buf2, monst, true);
-                sprintf(buf, "%s finished %s the %s.", buf2, monsterText[monst->info.monsterID].absorbing, monst->targetCorpseName);
+                char corpse[COLS];
+                monsterName(buf2, monst, true, RU_NOM);
+                ruDecline(corpse, monst->targetCorpseName, RU_GEN);
+                snprintf(buf, sizeof(buf), "%s закончил$a %s %s.", buf2, monsterText[monst->info.monsterID].absorbing, corpse);
+                resolvePronounEscapes(buf, monst);
                 messageWithColor(buf, &goodMessageColor, 0);
                 if (monst->absorptionBolt != BOLT_NONE) {
                     sprintf(buf, "%s %s!", buf2, boltCatalog[monst->absorptionBolt].abilityDescription);
@@ -4233,7 +4202,7 @@ static void getMonsterDominationText(char *buf, const creature *monst) {
     }
 
     char monstName[COLS], monstNamePossessive[COLS];
-    monsterName(monstName, monst, true);
+    monsterName(monstName, monst, true, RU_NOM); // shortcut: details text is still English, translate with the descriptions
     strcpy(monstNamePossessive, monstName);
     strcat(monstNamePossessive, endswith(monstName,"s") ? "'" : "'s");
 
@@ -4400,7 +4369,7 @@ static boolean staffOrWandEffectOnMonsterDescription(char *newText, const item *
     if ((theItem->category & (STAFF | WAND))
         && tableForItemCategory(theItem->category)[theItem->kind].identified) {
 
-        monsterName(monstName, monst, true);
+        monsterName(monstName, monst, true, RU_NOM);
         itemName(theItem, theItemName, false, false, NULL);
 
         switch (boltEffectForItem(theItem)) {
@@ -4516,7 +4485,7 @@ void monsterDetails(char buf[], const creature *monst) {
 
     buf[0] = '\0';
 
-    monsterName(monstName, monst, true);
+    monsterName(monstName, monst, true, RU_NOM);
     strcpy(capMonstName, monstName);
     upperCase(capMonstName);
 

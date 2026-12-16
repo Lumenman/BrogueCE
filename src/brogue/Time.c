@@ -42,8 +42,8 @@ void exposeCreatureToFire(creature *monst) {
             //updateVision(); // this screws up the firebolt visual effect by erasing it while a message is displayed
             combatMessage("you catch fire", &badMessageColor);
         } else if (canDirectlySeeMonster(monst)) {
-            monsterName(buf, monst, true);
-            sprintf(buf2, "%s catches fire", buf);
+            monsterName(buf, monst, true, RU_NOM);
+            sprintf(buf2, "%s загорается", buf);
             combatMessage(buf2, messageColorFromVictim(monst));
         }
     }
@@ -191,7 +191,7 @@ void applyInstantTileEffectsToCreature(creature *monst) {
             return;
         } else { // it's a monster
             if (canSeeMonster(monst)) {
-                monsterName(buf, monst, true);
+                monsterName(buf, monst, true, RU_NOM);
                 s = tileCatalog[pmap[*x][*y].layers[layerWithFlag(*x, *y, T_LAVA_INSTA_DEATH)]].description;
                 // Skip over articles
                 if (strncmp(s, "a ", 2) == 0) {
@@ -199,7 +199,7 @@ void applyInstantTileEffectsToCreature(creature *monst) {
                 } else if (strncmp(s, "an ", 3) == 0) {
                     s += 3;
                 }
-                sprintf(buf2, "%s is consumed by the %s instantly!", buf, s);
+                sprintf(buf2, "%s мгновенно сгорает в %s!", buf, s);
                 messageWithColor(buf2, messageColorFromVictim(monst), 0);
             }
             killCreature(monst, false);
@@ -238,12 +238,12 @@ void applyInstantTileEffectsToCreature(creature *monst) {
             refreshDungeonCell((pos){ *x, *y });
         }
         if (canSeeMonster(monst)) {
-            monsterName(buf, monst, true);
-            sprintf(buf2, "a pressure plate clicks underneath %s!", buf);
+            monsterName(buf, monst, true, RU_INS);
+            sprintf(buf2, "под %s щёлкает нажимная плита!", buf);
             message(buf2, REQUIRE_ACKNOWLEDGMENT);
         } else if (playerCanSee(*x, *y)) {
             // usually means an invisible monster
-            message("a pressure plate clicks!", 0);
+            message("щёлкает нажимная плита!", 0);
         }
         for (layer = 0; layer < NUMBER_TERRAIN_LAYERS; layer++) {
             if (tileCatalog[pmap[*x][*y].layers[layer]].flags & T_IS_DF_TRAP) {
@@ -302,8 +302,8 @@ void applyInstantTileEffectsToCreature(creature *monst) {
             }
         } else if (canDirectlySeeMonster(monst)) { // it's a monster
             if (!rogue.automationActive) {
-                monsterName(buf, monst, true);
-                sprintf(buf2, "%s is stuck fast in %s!", buf,
+                monsterName(buf, monst, true, RU_NOM);
+                sprintf(buf2, "%s накрепко застревает в %s!", buf,
                         tileCatalog[pmap[*x][*y].layers[layerWithFlag(*x, *y, T_ENTANGLES)]].description);
                 message(buf2, 0);
             }
@@ -345,14 +345,14 @@ void applyInstantTileEffectsToCreature(creature *monst) {
             if (monst->creatureState == MONSTER_SLEEPING) {
                 monst->creatureState = MONSTER_TRACKING_SCENT;
             }
-            monsterName(buf, monst, true);
+            monsterName(buf, monst, true, RU_NOM);
 
             // Get explosive layer before damage in case a death DF replaces the explosion
             strcpy(buf3, tileCatalog[pmap[*x][*y].layers[layerWithFlag(*x, *y, T_CAUSES_EXPLOSIVE_DAMAGE)]].description);
             if (inflictDamage(NULL, monst, damage, &yellow, false)) {
                 // if killed
                 sprintf(buf2, "%s %s %s.", buf,
-                        (monst->info.flags & MONST_INANIMATE) ? "is destroyed by" : "dies in",
+                        (monst->info.flags & MONST_INANIMATE) ? "разрушается от" : "погибает в",
                         buf3);
                 messageWithColor(buf2, messageColorFromVictim(monst), 0);
                 killCreature(monst, false);
@@ -360,7 +360,8 @@ void applyInstantTileEffectsToCreature(creature *monst) {
                 return;
             } else {
                 // if survived
-                sprintf(buf2, "%s engulfs %s.",
+                monsterName(buf, monst, true, RU_ACC);
+                sprintf(buf2, "%s охватывает %s.",
                         tileCatalog[pmap[*x][*y].layers[layerWithFlag(*x, *y, T_CAUSES_EXPLOSIVE_DAMAGE)]].description, buf);
                 messageWithColor(buf2, messageColorFromVictim(monst), 0);
             }
@@ -392,9 +393,9 @@ void applyInstantTileEffectsToCreature(creature *monst) {
                     monst->creatureState = MONSTER_TRACKING_SCENT;
                 }
                 flashMonster(monst, &brown, 100);
-                monsterName(buf, monst, true);
-                sprintf(buf2, "%s choke%s and gag%s on the overpowering stench of decay.", buf,
-                        (monst == &player ? "": "s"), (monst == &player ? "": "s"));
+                monsterName(buf, monst, true, RU_NOM);
+                sprintf(buf2, "%s задыха%s от невыносимого смрада разложения.", buf,
+                        (monst == &player ? "ешься" : "ется"));
                 message(buf2, 0);
             }
             monst->status[STATUS_NAUSEOUS] = monst->maxStatus[STATUS_NAUSEOUS] = max(monst->status[STATUS_NAUSEOUS], 20);
@@ -410,8 +411,9 @@ void applyInstantTileEffectsToCreature(creature *monst) {
                     monst->creatureState = MONSTER_TRACKING_SCENT;
                 }
                 flashMonster(monst, &confusionGasColor, 100);
-                monsterName(buf, monst, true);
-                sprintf(buf2, "%s %s very confused!", buf, (monst == &player ? "feel": "looks"));
+                monsterName(buf, monst, true, RU_NOM);
+                sprintf(buf2, "%s совершенно сбит$a с толку!", buf);
+                resolvePronounEscapes(buf2, monst);
                 message(buf2, 0);
             }
             monst->status[STATUS_CONFUSED] = monst->maxStatus[STATUS_CONFUSED] = max(monst->status[STATUS_CONFUSED], 25);
@@ -424,8 +426,9 @@ void applyInstantTileEffectsToCreature(creature *monst) {
 
             if (canDirectlySeeMonster(monst) && !monst->status[STATUS_PARALYZED]) {
                 flashMonster(monst, &pink, 100);
-                monsterName(buf, monst, true);
-                sprintf(buf2, "%s %s paralyzed!", buf, (monst == &player ? "are": "is"));
+                monsterName(buf, monst, true, RU_NOM);
+                sprintf(buf2, "%s парализован$a!", buf);
+                resolvePronounEscapes(buf2, monst);
                 message(buf2, (monst == &player) ? REQUIRE_ACKNOWLEDGMENT : 0);
             }
             monst->status[STATUS_PARALYZED] = monst->maxStatus[STATUS_PARALYZED] = max(monst->status[STATUS_PARALYZED], 20);
@@ -448,8 +451,8 @@ void applyInstantTileEffectsToCreature(creature *monst) {
                 monst->creatureState = MONSTER_TRACKING_SCENT;
             }
             flashMonster(monst, &green, 100);
-            monsterName(buf, monst, true);
-            sprintf(buf2, "the lichen's grasping tendrils poison %s.", buf);
+            monsterName(buf, monst, true, RU_ACC);
+            sprintf(buf2, "цепкие щупальца лишайника отравляют %s.", buf);
             messageWithColor(buf2, messageColorFromVictim(monst), 0);
         }
         damage = max(0, 5 - monst->status[STATUS_POISONED]);
@@ -545,8 +548,8 @@ static void applyGradualTileEffectsToCreature(creature *monst, short ticks) {
             }
             if (inflictDamage(NULL, monst, damage, tileCatalog[pmap[x][y].layers[layer]].backColor, true)) {
                 if (canSeeMonster(monst)) {
-                    monsterName(buf, monst, true);
-                    sprintf(buf2, "%s dies.", buf);
+                    monsterName(buf, monst, true, RU_NOM);
+                    sprintf(buf2, "%s погибает.", buf);
                     messageWithColor(buf2, messageColorFromVictim(monst), 0);
                 }
                 killCreature(monst, false);
@@ -965,8 +968,8 @@ static void addXPXPToAlly(creature *monst) {
         monst->bookkeepingFlags |= MB_TELEPATHICALLY_REVEALED;
         updateVision(true);
         char theMonsterName[100], buf[200];
-        monsterName(theMonsterName, monst, false);
-        sprintf(buf, "you have developed a telepathic bond with your %s.", theMonsterName);
+        monsterName(theMonsterName, monst, true, RU_INS);
+        sprintf(buf, "у тебя возникла телепатическая связь с %s.", theMonsterName);
         messageWithColor(buf, &advancementMessageColor, 0);
     }
 
@@ -1039,7 +1042,7 @@ static void playerFalls(void) {
             messageWithColor("You are injured by the fall.", &badMessageColor, 0);
             if (inflictDamage(NULL, &player, damage, &red, false)) {
                 killCreature(&player, false);
-                gameOver("Killed by a fall", true);
+                gameOver("Разбился при падении", true);
                 killed = true;
             }
         }
@@ -1404,8 +1407,8 @@ void monstersFall(void) {
             y = monst->loc.y;
 
             if (canSeeMonster(monst)) {
-                monsterName(buf, monst, true);
-                sprintf(buf2, "%s plunges out of sight!", buf);
+                monsterName(buf, monst, true, RU_NOM);
+                sprintf(buf2, "%s проваливается и исчезает из виду!", buf);
                 messageWithColor(buf2, messageColorFromVictim(monst), 0);
             }
 
@@ -1964,22 +1967,22 @@ static void monsterEntersLevel(creature *monst, short n) {
     refreshDungeonCell(monst->loc);
 
     if (pit) {
-        monsterName(monstName, monst, true);
+        monsterName(monstName, monst, true, RU_NOM);
         if (!monst->status[STATUS_LEVITATING]) {
             if (inflictDamage(NULL, monst, randClumpedRange(6, 12, 2), &red, false)) {
                 if (canSeeMonster(monst)) {
-                    sprintf(buf, "%s plummets from above and splatters against the ground!", monstName);
+                    sprintf(buf, "%s падает сверху и разбивается о землю!", monstName);
                     messageWithColor(buf, messageColorFromVictim(monst), 0);
                 }
                 killCreature(monst, false);
             } else {
                 if (canSeeMonster(monst)) {
-                    sprintf(buf, "%s falls from above and crashes to the ground!", monstName);
+                    sprintf(buf, "%s падает сверху и грохается о землю!", monstName);
                     message(buf, 0);
                 }
             }
         } else if (canSeeMonster(monst)) {
-            sprintf(buf, "%s swoops into the cavern from above.", monstName);
+            sprintf(buf, "%s спускается в пещеру сверху.", monstName);
             message(buf, 0);
         }
     }
@@ -2317,7 +2320,7 @@ void playerTurnEnded(void) {
         if (player.status[STATUS_NUTRITION] <= 0) {
             player.currentHP -= rogue.starveDamage;
             if (player.currentHP <= 0) {
-                gameOver("Starved to death", true);
+                gameOver("Умер от голода", true);
                 return;
             }
         } else if (player.currentHP < player.info.maxHP
@@ -2358,8 +2361,8 @@ void playerTurnEnded(void) {
 
                 killCreature(monst, false);
                 if (canSeeMonster(monst)) {
-                    monsterName(buf2, monst, true);
-                    sprintf(buf, "%s dissipates into thin air", buf2);
+                    monsterName(buf2, monst, true, RU_NOM);
+                    sprintf(buf, "%s растворяется в воздухе", buf2);
                     combatMessage(buf, messageColorFromVictim(monst));
                 }
             }
@@ -2369,7 +2372,7 @@ void playerTurnEnded(void) {
             damage = rand_range(1, 3);
             if (!(player.status[STATUS_IMMUNE_TO_FIRE]) && inflictDamage(NULL, &player, damage, &orange, true)) {
                 killCreature(&player, false);
-                gameOver("Burned to death", true);
+                gameOver("Сгорел заживо", true);
             }
             if (player.status[STATUS_BURNING] > 0) {
                 player.status[STATUS_BURNING]--;
@@ -2383,7 +2386,7 @@ void playerTurnEnded(void) {
             player.status[STATUS_POISONED]--;
             if (inflictDamage(NULL, &player, player.poisonAmount, &green, true)) {
                 killCreature(&player, false);
-                gameOver("Died from poison", true);
+                gameOver("Умер от яда", true);
             }
             if (!player.status[STATUS_POISONED]) {
                 player.poisonAmount = 0;
@@ -2550,10 +2553,9 @@ void playerTurnEnded(void) {
                         oldRNG = rogue.RNG;
                         rogue.RNG = RNG_COSMETIC;
                         //assureCosmeticRNG;
-                        monsterName(buf2, monst, false);
-                        sprintf(buf, "you %s a%s %s",
-                                playerCanDirectlySee(monst->loc.x, monst->loc.y) ? "see" : "sense",
-                                (isVowelish(buf2) ? "n" : ""),
+                        monsterName(buf2, monst, false, RU_ACC);
+                        sprintf(buf, "ты %s %s",
+                                playerCanDirectlySee(monst->loc.x, monst->loc.y) ? "видишь" : "чувствуешь",
                                 buf2);
                         if (rogue.cautiousMode) {
                             strcat(buf, ".");

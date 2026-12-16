@@ -2190,6 +2190,10 @@ typedef struct creatureType {
     unsigned long abilityFlags;
 } creatureType;
 
+// Russian grammar (Russian.c)
+enum ruCase { RU_NOM, RU_GEN, RU_DAT, RU_ACC, RU_INS, RU_PRE, RU_CASES };
+enum ruGender { RU_MASC, RU_FEM, RU_NEUT };
+
 typedef struct monsterWords {
     char flavorText[COLS*5];
     char absorbing[40];
@@ -3243,7 +3247,11 @@ extern "C" {
     boolean monsterIsHidden(const creature *monst, const creature *observer);
     boolean canSeeMonster(const creature *monst);
     boolean canDirectlySeeMonster(const creature *monst);
-    void monsterName(char *buf, const creature *monst, boolean includeArticle);
+    void monsterName(char *buf, const creature *monst, boolean includeArticle, enum ruCase grammaticalCase);
+    enum ruGender monsterGender(const creature *monst);
+    void ruDecline(char *buf, const char *nominative, enum ruCase grammaticalCase);
+    enum ruGender ruNounGender(const char *nominative);
+    boolean ruKnownNoun(const char *nominative);
     boolean monsterIsInClass(const creature *monst, const short monsterClass);
     boolean chooseTarget(pos *returnLoc, short maxDistance, enum autoTargetMode targetingMode, const item *theItem);
     fixpt strengthModifier(const item *theItem);

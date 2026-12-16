@@ -270,7 +270,7 @@ void describeLocation(char buf[DCOLS], short x, short y) {
 
     if (monst) {
 
-        monsterName(subject, monst, true);
+        monsterName(subject, monst, true, RU_NOM); // shortcut: location description stays English until terrain is translated
         strcpy(verb, monsterIsPlayer ? "are" : "is");
 
         if (pmap[x][y].layers[GAS] && monst->status[STATUS_INVISIBLE] && !monsterIsPlayer) { // phantoms in gas
@@ -499,8 +499,8 @@ void vomit(const creature *monst) {
     if (canDirectlySeeMonster(monst)
         && !rogue.automationActive) {
 
-        monsterName(monstName, monst, true);
-        sprintf(buf, "%s vomit%s profusely", monstName, (monst == &player ? "" : "s"));
+        monsterName(monstName, monst, true, RU_ACC);
+        sprintf(buf, "%s выворачивает наизнанку", monstName);
         combatMessage(buf, NULL);
     }
 }
@@ -540,8 +540,8 @@ void freeCaptive(creature *monst) {
     char buf[COLS * 3], monstName[COLS];
 
     becomeAllyWith(monst);
-    monsterName(monstName, monst, false);
-    sprintf(buf, "you free the grateful %s and gain a faithful ally.", monstName);
+    monsterName(monstName, monst, false, RU_ACC);
+    sprintf(buf, "ты освобождаешь %s и обретаешь верного союзника.", monstName);
     message(buf, 0);
 }
 
@@ -580,7 +580,7 @@ static boolean abortAttackAgainstAcidicTarget(creature *hitList[8]) {
                     || rogue.weapon->enchant2 != W_SLAYING
                     || !monsterIsInClass(hitList[i], rogue.weapon->vorpalEnemy))) {
 
-                monsterName(monstName, hitList[i], true);
+                monsterName(monstName, hitList[i], true, RU_ACC);
                 itemName(rogue.weapon, weaponName, false, false, NULL);
                 sprintf(buf, "Degrade your %s by attacking %s?", weaponName, monstName);
                 if (confirm(buf, false)) {
@@ -606,8 +606,8 @@ static boolean abortAttackAgainstDiscordantAlly(creature *hitList[8]) {
             && canSeeMonster(hitList[i])) {
 
             char monstName[COLS], buf[COLS*3];
-            monsterName(monstName, hitList[i], true);
-            sprintf(buf, "Are you sure you want to attack %s?", monstName);
+            monsterName(monstName, hitList[i], true, RU_ACC);
+            sprintf(buf, "Ты точно хочешь атаковать %s?", monstName);
             if (confirm(buf, false)) {
                 return false; // Don't abort. Attack the ally.
             } else {
@@ -962,8 +962,8 @@ boolean playerMoves(short direction) {
             // if there is a monster there
 
             if (defender->bookkeepingFlags & MB_CAPTIVE) {
-                monsterName(monstName, defender, false);
-                sprintf(buf, "Free the captive %s?", monstName);
+                monsterName(monstName, defender, false, RU_ACC);
+                sprintf(buf, "Освободить %s из плена?", monstName);
                 if (committed || confirm(buf, false)) {
                     committed = true;
                     if (cellHasTMFlag((pos){ newX, newY }, TM_PROMOTES_WITH_KEY) && keyInPackFor((pos){ newX, newY })) {
@@ -1035,16 +1035,16 @@ boolean playerMoves(short direction) {
                     && !diagonalBlocked(player.loc.x, player.loc.y, tempMonst->loc.x, tempMonst->loc.y, false)
                     && !tempMonst->status[STATUS_ENTRANCED]) {
 
-                    monsterName(monstName, tempMonst, true);
+                    monsterName(monstName, tempMonst, true, RU_NOM);
                     if (committed || !canSeeMonster(tempMonst)) {
                         committed = true;
-                        sprintf(buf, "you struggle but %s is holding your legs!", monstName);
+                        sprintf(buf, "ты вырываешься, но %s держит тебя за ноги!", monstName);
                         moveEntrancedMonsters(direction);
                         message(buf, 0);
                         playerTurnEnded();
                         return true;
                     } else {
-                        sprintf(buf, "you cannot move; %s is holding your legs!", monstName);
+                        sprintf(buf, "ты не можешь двинуться: %s держит тебя за ноги!", monstName);
                         message(buf, 0);
                         cancelKeystroke();
                         return false;

@@ -1159,10 +1159,11 @@ void gameOver(char *killedBy, boolean useCustomPhrasing) {
     }
 
     if (useCustomPhrasing) {
-        sprintf(buf, "%s on depth %i", killedBy, rogue.depthLevel);
+        sprintf(buf, "%s на глубине %i", killedBy, rogue.depthLevel);
     } else {
-        sprintf(buf, "Killed by a%s %s on depth %i", (isVowelish(killedBy) ? "n" : ""), killedBy,
-                rogue.depthLevel);
+        char killerName[COLS];
+        ruDecline(killerName, killedBy, RU_INS);
+        sprintf(buf, "Убит %s на глубине %i", killerName, rogue.depthLevel);
     }
 
     // Count gems as 500 gold each
